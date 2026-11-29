@@ -33,7 +33,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
     set({ loading: true });
     try {
       const config = await window.cockpit.config.load();
-      setKbBundlePrefix(config.knowledgeBase.rootPath);
+      setKbBundlePrefix(config.knowledgeBase.rootPath, config.knowledgeBase.additionalRoots);
       set({ config, loaded: true, loading: false });
       applyTheme(config.general.theme);
     } catch {
@@ -45,7 +45,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   saveConfig: async (config: CockpitConfig) => {
     try {
       await window.cockpit.config.save(config);
-      setKbBundlePrefix(config.knowledgeBase.rootPath);
+      setKbBundlePrefix(config.knowledgeBase.rootPath, config.knowledgeBase.additionalRoots);
       set({ config });
       applyTheme(config.general.theme);
     } catch (err) {

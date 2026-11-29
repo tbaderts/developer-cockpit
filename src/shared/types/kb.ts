@@ -1,3 +1,9 @@
+/** An additional knowledge root: the name its documents are listed under (`<name>/<path>`) and its folder. */
+export interface KbRoot {
+  name: string;
+  path: string;
+}
+
 export interface KbDocument {
   path: string;
   relativePath: string;

@@ -101,6 +101,14 @@ monitoring:
     expect(r.config).toEqual(defaultProjectConfig());
   });
 
+  it('additionalRoots_defaultEmpty_andParsed', () => {
+    expect(defaultProjectConfig().knowledgeBase.additionalRoots).toEqual([]);
+    const r = parseProjectConfig('knowledgeBase: { root: kb, additionalRoots: [openwiki, docs/wiki] }\n', FILE);
+    expect(r.errors).toEqual([]);
+    expect(r.config.knowledgeBase.additionalRoots).toEqual(['openwiki', 'docs/wiki']);
+    expect(parseProjectConfig('knowledgeBase: { additionalRoots: [""] }\n', FILE).errors).not.toEqual([]);
+  });
+
   it('storyboardRoots_defaultUnderKnowledgeBase', () => {
     expect(storyboardRoots(defaultProjectConfig())).toEqual(['knowledge-base/storyboards']);
     const r = parseProjectConfig('knowledgeBase: { root: kb }\n', FILE);

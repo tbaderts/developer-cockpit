@@ -50,7 +50,7 @@ optional; without the file the cockpit starts with empty defaults and tells you 
 | Section | Used by | Keys |
 |---|---|---|
 | `project` | Titles, AI prompts | `name`, `description` |
-| `knowledgeBase` | Knowledge Base, Requirements, KB chat | `root` (default `knowledge-base`), `checkScript` (KB health checker), `stateDiagramDoc` (storyboard links to state transitions), `serverUrl` (knowledge server, below) |
+| `knowledgeBase` | Knowledge Base, Requirements, KB chat | `root` (default `knowledge-base`), `additionalRoots` (more Markdown folders, below), `checkScript` (KB health checker), `stateDiagramDoc` (storyboard links to state transitions), `serverUrl` (knowledge server, below) |
 | `specs` | Spec Tickets, Contracts | `cli` (default `specs/tools/spec.mjs`), `openApiPaths`, `avroPaths` |
 | `codegen` | Contracts → code generation | list of `{ id, name, description, cwd, command, windowsCommand?, inputs? }`; `command` is an argument list, run in `cwd` without a shell |
 | `watch` | Live refresh | extra folders to watch |
@@ -118,6 +118,14 @@ knowledge server URL, which wins) it uses an MCP server over streamable HTTP tha
 `searchKnowledgeBase(query)`, `readKnowledgeBase(path, anchor?, offset?, limit?)` and
 `getKnowledgeBaseOverview()`; paths are given as `<knowledge base root>/<path>`. Without a server,
 or while it is unreachable, the chat uses the cockpit's own search and read tools.
+
+`knowledgeBase.additionalRoots` lists more Markdown folders, for example a generated code wiki:
+`additionalRoots: [openwiki]`.
+- The Knowledge Base view shows each one as a top-level folder named after its last path segment.
+  The tree, the type view, search and the chat's local tools all cover it.
+- Its documents are addressed as `<name>/<path>` (`openwiki/quickstart.md`), so serve it from the
+  knowledge server as a repository of that same name. KB chat citations then open in the view.
+- The KB health checker, requirements and storyboards stay on `root`.
 
 ## Spec workflow
 

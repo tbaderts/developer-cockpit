@@ -35,6 +35,7 @@ describe('kb.ipc health tools (SPEC-0064)', () => {
     const configService = {
       getWorkspaceRoot: () => root,
       getKnowledgeBasePath: () => kbPath,
+      getAdditionalKnowledgeRoots: () => [],
     } as unknown as ConfigService;
     const report = { concepts: 1, errors: [], warnings: [], stats: { documents: 1 } };
     const cli = {
@@ -93,7 +94,7 @@ describe('kb.ipc type view', () => {
       const kbPath = path.join(root, 'kb');
       fs.mkdirSync(path.join(kbPath, 'domain'), { recursive: true });
       fs.writeFileSync(path.join(kbPath, 'domain', 'order.md'), '---\ntype: Domain Concept\ntitle: Order\n---\n# Order\n');
-      const configService = { getWorkspaceRoot: () => root, getKnowledgeBasePath: () => kbPath } as unknown as ConfigService;
+      const configService = { getWorkspaceRoot: () => root, getKnowledgeBasePath: () => kbPath, getAdditionalKnowledgeRoots: () => [] } as unknown as ConfigService;
       const { ipcMain, invoke } = fakeIpcMain();
       registerKbIpc(ipcMain, configService);
 

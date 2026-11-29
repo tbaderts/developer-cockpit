@@ -60,3 +60,26 @@ describe('configured knowledge-base prefix (SPEC-0076)', () => {
     }
   });
 });
+
+describe('additional knowledge roots', () => {
+  it('finds citations under every root; additional-root paths keep their prefix', async () => {
+    const { setKbBundlePrefix, kbServerPath } = await import('../../src/shared/kbPath');
+    setKbBundlePrefix('oms-knowledge-base', ['openwiki', './docs/wiki/']);
+    try {
+      expect(normaliseKbPath('openwiki/oms-core/command-processing.md#intake')).toBe('openwiki/oms-core/command-processing.md');
+      expect(normaliseKbPath('oms-knowledge-base/domain/model/order.md')).toBe('domain/model/order.md');
+      const output = [
+        '### 1. [oms-knowledge-base] `oms-knowledge-base/domain/model/order.md#states`',
+        '### 2. [openwiki] `openwiki/quickstart.md`',
+        '### 3. [wiki] `wiki/setup.md#install`',
+        '`elsewhere/other.md`',
+      ].join('\n');
+      expect(extractSources([{ type: 'ai:tool-result', output }])).toEqual(['domain/model/order.md', 'openwiki/quickstart.md', 'wiki/setup.md']);
+      // the path to hand back to the knowledge server
+      expect(kbServerPath('domain/model/order.md')).toBe('oms-knowledge-base/domain/model/order.md');
+      expect(kbServerPath('openwiki/quickstart.md')).toBe('openwiki/quickstart.md');
+    } finally {
+      setKbBundlePrefix('knowledge-base');
+    }
+  });
+});

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { AiStatus, KbChatMessage, KbChatToolSource } from '@shared/types/ai';
-import { kbBundlePrefix } from '@shared/kbPath';
+import { kbServerPath } from '@shared/kbPath';
 import { extractSources, type KbChatToolEvent } from '@/lib/kbChatSources';
 import type { KbChatStep, KbChatTrace } from '@/lib/kbChatTrace';
 import { eventBus } from '@/lib/event-bus';
@@ -153,7 +153,7 @@ export const useKbChatStore = create<KbChatState>((set, get) => ({
   },
 
   summarise: async (path, title) => {
-    await get().send(`Summarise the knowledge base document \`${kbBundlePrefix()}${path}\` ("${title}"). Read it first.`);
+    await get().send(`Summarise the knowledge base document \`${kbServerPath(path)}\` ("${title}"). Read it first.`);
   },
 
   stop: () => {

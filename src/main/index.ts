@@ -102,23 +102,30 @@ async function initServices(): Promise<void> {
 
   const config = configService.getConfig();
   const project = configService.getProject().config;
-  setKbBundlePrefix(config.knowledgeBase.rootPath);
+  setKbBundlePrefix(config.knowledgeBase.rootPath, config.knowledgeBase.additionalRoots);
   watcherService = new WatcherService(config.general.workspaceRoot, wsServer, [
     PROJECT_CONFIG_FILE,
     config.knowledgeBase.rootPath,
+    ...(config.knowledgeBase.additionalRoots ?? []),
     ...project.watch,
   ]);
   watcherService.setExtraPaths(extraWatchPaths(config));
+}
+
+/** The assistant's local KB: the knowledge base and its additional roots (not scanned yet). */
+function newAssistantKb(): KbService {
+  return new KbService(configService.getKnowledgeBasePath(), configService.getAdditionalKnowledgeRoots());
 }
 
 function registerAllIpc(): void {
   registerConfigIpc(ipcMain, configService, (config) => {
     watcherService.setExtraPaths(extraWatchPaths(config));
     storyboards.reconfigure(configService.getConfig());
-    setKbBundlePrefix(configService.getConfig().knowledgeBase.rootPath);
+    setKbBundlePrefix(configService.getConfig().knowledgeBase.rootPath, configService.getConfig().knowledgeBase.additionalRoots);
     // A KB root change rebuilds the assistant's KB on its next run (cheap, idempotent scan).
-    if (aiKb && aiKb.searchPath !== configService.getKnowledgeBasePath()) {
-      aiKb = new KbService(configService.getKnowledgeBasePath());
+    const next = newAssistantKb();
+    if (aiKb && aiKb.searchPath !== next.searchPath) {
+      aiKb = next;
       void aiKb.scan().catch((err) => console.warn(`[ai] KB scan failed: ${(err as Error).message}`));
     }
   });
@@ -133,7 +140,7 @@ function registerAllIpc(): void {
   registerApiExplorerIpc(ipcMain, configService);
   // The AI assistant's KB follows the configured KB path (rebuilt on a settings change above);
   // scanning is idempotent, and a search before the scan lands simply returns nothing.
-  const assistantKb = () => (aiKb ??= new KbService(configService.getKnowledgeBasePath()));
+  const assistantKb = () => (aiKb ??= newAssistantKb());
   void assistantKb().scan().catch((err) => console.warn(`[ai] KB scan failed: ${(err as Error).message}`));
   aiIpc = registerAiIpc(ipcMain, {
     configService,
@@ -176,7 +183,7 @@ function registerAllIpc(): void {
   watcherService.onPath((filePath) => {
     if (path.basename(filePath) !== PROJECT_CONFIG_FILE) return;
     createApplicationMenu(configService.getProject().config.links);
-    setKbBundlePrefix(configService.getConfig().knowledgeBase.rootPath);
+    setKbBundlePrefix(configService.getConfig().knowledgeBase.rootPath, configService.getConfig().knowledgeBase.additionalRoots);
   });
 }
 

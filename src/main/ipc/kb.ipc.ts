@@ -7,7 +7,7 @@ let kbService: KbService | null = null;
 
 async function getKbService(configService: ConfigService): Promise<KbService> {
   if (!kbService) {
-    kbService = new KbService(configService.getKnowledgeBasePath());
+    kbService = new KbService(configService.getKnowledgeBasePath(), configService.getAdditionalKnowledgeRoots());
     await kbService.scan();
   }
   return kbService;

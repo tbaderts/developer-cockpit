@@ -2,22 +2,30 @@ import * as fs from 'fs';
 import * as path from 'path';
 import matter from 'gray-matter';
 import Fuse from 'fuse.js';
-import type { KbDocument, KbCategory, KbSearchResult, KbTreeEntry, KbTypeGroup } from '../../shared/types/kb';
+import type { KbDocument, KbCategory, KbRoot, KbSearchResult, KbTreeEntry, KbTypeGroup } from '../../shared/types/kb';
 
 export class KbService {
   private documents: KbDocument[] = [];
   private fuse: Fuse<KbDocument> | null = null;
 
-  constructor(private kbPath: string) {}
+  /**
+   * @param kbPath the main knowledge base; its documents are addressed relative to it
+   * @param additionalRoots more Markdown folders, each listed as a top-level folder `<name>/` (an
+   *   additional root's documents are `<name>/<path>`, as the knowledge server names them)
+   */
+  constructor(private kbPath: string, private additionalRoots: readonly KbRoot[] = []) {}
 
-  /** The path this service scans, for callers that rebuild it on a config change. */
+  /** What this service scans, for callers that rebuild it on a config change. */
   get searchPath(): string {
-    return this.kbPath;
+    return [this.kbPath, ...this.additionalRoots.map((r) => `${r.name}=${r.path}`)].join(';');
   }
 
   async scan(): Promise<void> {
     this.documents = [];
     await this.scanDirectory(this.kbPath, '');
+    for (const root of this.additionalRoots) {
+      await this.scanDirectory(root.path, root.name);
+    }
     this.fuse = new Fuse(this.documents, {
       keys: [
         { name: 'title', weight: 2 },
@@ -89,7 +97,7 @@ export class KbService {
       let n = nodes.get(id);
       if (n) return n;
       const parts = id.split('/');
-      n = { id, name: parts[parts.length - 1], path: path.join(this.kbPath, ...(id === 'root' ? [] : parts)), documentCount: 0, subcategories: [] };
+      n = { id, name: parts[parts.length - 1], path: this.folderPath(id), documentCount: 0, subcategories: [] };
       nodes.set(id, n);
       if (parts.length === 1) root.push(n);
       else node(parts.slice(0, -1).join('/')).subcategories.push(n);
@@ -108,6 +116,14 @@ export class KbService {
       return list;
     };
     return sort(root);
+  }
+
+  /** The folder on disk of a category id: under its additional root when it starts with one's name, else under the main knowledge base. */
+  private folderPath(id: string): string {
+    if (id === 'root') return this.kbPath;
+    const [first, ...rest] = id.split('/');
+    const extra = this.additionalRoots.find((r) => r.name === first);
+    return extra ? path.join(extra.path, ...rest) : path.join(this.kbPath, ...id.split('/'));
   }
 
   /** The documents directly in one folder (a category id such as `domain/model`, or `root`), navigation files left out. */

@@ -204,6 +204,24 @@ apiExplorer: { templateSources: [requests/shop.http] }
     expect(service.getProject()).toMatchObject({ present: true, errors: [], config: { project: { name: 'Acme Shop' } } });
   });
 
+  it('additional knowledge roots come from the project file, named after their folder', async () => {
+    setup('knowledgeBase: { root: handbook, additionalRoots: [openwiki, docs/team-wiki/] }\n');
+    const service = new ConfigService(dir);
+    await service.load();
+    expect(service.getConfig().knowledgeBase.additionalRoots).toEqual(['openwiki', 'docs/team-wiki/']);
+    expect(service.getAdditionalKnowledgeRoots()).toEqual([
+      { name: 'openwiki', path: path.join(ws!, 'openwiki') },
+      { name: 'team-wiki', path: path.join(ws!, 'docs', 'team-wiki') },
+    ]);
+  });
+
+  it('without additional roots in the project file there are none', async () => {
+    setup('knowledgeBase: { root: handbook }\n');
+    const service = new ConfigService(dir);
+    await service.load();
+    expect(service.getAdditionalKnowledgeRoots()).toEqual([]);
+  });
+
   it('settings the project file does not state stay the user values', async () => {
     setup('monitoring:\n  services: []\n');
     const service = new ConfigService(dir);

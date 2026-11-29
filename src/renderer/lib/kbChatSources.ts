@@ -1,4 +1,4 @@
-import { isKbDocumentPath, kbBundlePrefix, normaliseKbPath } from '@shared/kbPath';
+import { isKbDocumentPath, kbCitationPrefixes, normaliseKbPath } from '@shared/kbPath';
 
 /** The part of an `ai:*` event the source extraction looks at. */
 export interface KbChatToolEvent {
@@ -10,8 +10,11 @@ export interface KbChatToolEvent {
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** `<kb root>/<path>.md` citations in the knowledge server's Markdown output. */
-export const citationPattern = () => new RegExp(`${escapeRegExp(kbBundlePrefix())}[^\\s\`'"()<>#]+?\\.mdx?(?=[#\\s\`'")<>]|$)`, 'gi');
+/** `<kb root>/<path>.md` citations in the knowledge server's Markdown output, for the main and every additional root. */
+export const citationPattern = () => {
+  const prefixes = kbCitationPrefixes().map(escapeRegExp).join('|');
+  return new RegExp(`(?:${prefixes})[^\\s\`'"()<>#]+?\\.mdx?(?=[#\\s\`'")<>]|$)`, 'gi');
+};
 /** `"path":"<path>.md"` entries in the local search tool's JSON output. */
 const JSON_PATH = /"path"\s*:\s*"([^"]+?\.mdx?)"/gi;
 

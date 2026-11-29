@@ -41,6 +41,44 @@ describe('KbService', () => {
     expect(categories).toEqual(expect.arrayContaining(['architecture', 'capabilities', 'domain', 'framework', 'semantic-layer']));
   });
 
+  it('scans additional roots under their own name, next to the main knowledge base', async () => {
+    ws = createStoryboardWorkspace();
+    ws.write({
+      'knowledge-base/domain/order.md': md({ title: 'Order' }, '\n# Order\n'),
+      'wiki-src/index.md': '# Index\n',
+      'wiki-src/oms-core/command-processing.md': md({ title: 'Command Intake', type: 'system' }, '\n# Command Intake\nThe dispatcher routes every flibbertigibbet.\n'),
+      'wiki-src/.claims/oms-core/command-processing.json': '{}',
+    });
+    const kb = new KbService(path.join(ws.root, 'knowledge-base'), [{ name: 'openwiki', path: path.join(ws.root, 'wiki-src') }]);
+    await kb.scan();
+
+    // the main knowledge base keeps its paths; the additional root is a top-level folder named after it
+    expect(kb.getDocument('domain/order.md')?.title).toBe('Order');
+    const wikiDoc = kb.getDocument('openwiki/oms-core/command-processing.md');
+    expect(wikiDoc?.title).toBe('Command Intake');
+    expect(wikiDoc?.path).toBe(path.join(ws.root, 'wiki-src', 'oms-core', 'command-processing.md'));
+    expect(wikiDoc?.category).toBe('openwiki');
+
+    const wiki = kb.getCategories().find((c) => c.id === 'openwiki');
+    expect(wiki).toMatchObject({ name: 'openwiki', path: path.join(ws.root, 'wiki-src'), documentCount: 1 });
+    expect(wiki?.subcategories.map((c) => [c.id, c.path])).toEqual([['openwiki/oms-core', path.join(ws.root, 'wiki-src', 'oms-core')]]);
+    expect(kb.getDocuments('openwiki/oms-core').map((d) => d.title)).toEqual(['Command Intake']);
+
+    // search and the type view cover it; dot-folders such as .claims are not scanned
+    expect(kb.search('Command Intake').map((r) => r.document.relativePath)).toEqual(['openwiki/oms-core/command-processing.md']);
+    expect(kb.getTypeGroups().map((g) => g.type)).toContain('system');
+    expect(kb.getDocument('openwiki/.claims/oms-core/command-processing.json')).toBeUndefined();
+  });
+
+  it('a missing additional root is skipped, and the main knowledge base still loads', async () => {
+    ws = createStoryboardWorkspace();
+    ws.write({ 'knowledge-base/domain/order.md': md({ title: 'Order' }) });
+    const kb = new KbService(path.join(ws.root, 'knowledge-base'), [{ name: 'openwiki', path: path.join(ws.root, 'nope') }]);
+    await kb.scan();
+    expect(kb.getDocument('domain/order.md')).toBeDefined();
+    expect(kb.getCategories().map((c) => c.id)).not.toContain('openwiki');
+  });
+
   it('folders nest at every depth and list only their own documents (SPEC-0061)', async () => {
     ws = createStoryboardWorkspace();
     ws.write({

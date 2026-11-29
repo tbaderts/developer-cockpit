@@ -5,6 +5,8 @@ import { CockpitConfig, DEFAULT_CONFIG } from '../../shared/types/config';
 import type { StoryboardsConfig } from '../../shared/types/storyboards';
 import { storyboardRoots, type ProjectConfigResult } from '../../shared/projectConfig';
 import { ProjectConfigService } from './ProjectConfigService';
+import { kbRootName } from '../../shared/kbPath';
+import type { KbRoot } from '../../shared/types/kb';
 
 /**
  * Lays the project's own settings from `cockpit.yaml` over the user's config (SPEC-0076). Only the
@@ -16,7 +18,12 @@ export function applyProjectConfig(config: CockpitConfig, project: ProjectConfig
   const { declared, config: p } = project;
   return {
     ...config,
-    knowledgeBase: declared.knowledgeBaseRoot ? { ...config.knowledgeBase, rootPath: p.knowledgeBase.root } : config.knowledgeBase,
+    knowledgeBase: {
+      ...config.knowledgeBase,
+      ...(declared.knowledgeBaseRoot ? { rootPath: p.knowledgeBase.root } : {}),
+      // A project-only setting (no user preference): the file's list, empty when it states none.
+      additionalRoots: [...p.knowledgeBase.additionalRoots],
+    },
     specs: {
       ...config.specs,
       ...(declared.openApiPaths ? { openApiPaths: [...p.specs.openApiPaths] } : {}),
@@ -174,6 +181,14 @@ export class ConfigService {
     const kbRoot = config.knowledgeBase.rootPath;
     if (path.isAbsolute(kbRoot)) return kbRoot;
     return path.join(config.general.workspaceRoot, kbRoot);
+  }
+
+  /** The additional knowledge roots, each with the name it is served under and its resolved folder. */
+  getAdditionalKnowledgeRoots(): KbRoot[] {
+    const config = this.getConfig();
+    return (config.knowledgeBase.additionalRoots ?? [])
+      .map((root) => ({ name: kbRootName(root), path: path.resolve(config.general.workspaceRoot, root) }))
+      .filter((r) => r.name);
   }
 
   private merge(defaults: CockpitConfig, overrides: Partial<CockpitConfig>): CockpitConfig {

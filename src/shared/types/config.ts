@@ -57,6 +57,8 @@ export const DEFAULT_KNOWLEDGE_SERVER_URL = '';
 
 export interface KnowledgeBaseConfig {
   rootPath: string;
+  /** More Markdown folders shown next to the knowledge base, from cockpit.yaml `knowledgeBase.additionalRoots`. */
+  additionalRoots?: string[];
   fileExtensions: string[];
   excludePatterns: string[];
 }

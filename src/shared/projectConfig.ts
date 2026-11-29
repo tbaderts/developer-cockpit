@@ -111,12 +111,18 @@ export const projectConfigSchema = z.object({
   knowledgeBase: z
     .object({
       root: relPath.default('knowledge-base'),
+      /**
+       * More Markdown folders shown next to the knowledge base (tree, search, KB chat sources), each
+       * under its folder name, which is also its repository name on the knowledge server. The checker,
+       * requirements and storyboards stay on `root`.
+       */
+      additionalRoots: z.array(relPath).default([]),
       checkScript: relPath.default('tools/okf-check/okf-check.mjs'),
       stateDiagramDoc: relPath.optional(),
       /** MCP endpoint (streamable HTTP) of a knowledge server for the KB chat; see the README. */
       serverUrl: httpUrl.optional(),
     })
-    .default({ root: 'knowledge-base', checkScript: 'tools/okf-check/okf-check.mjs' }),
+    .default({ root: 'knowledge-base', additionalRoots: [], checkScript: 'tools/okf-check/okf-check.mjs' }),
   specs: z
     .object({
       cli: relPath.default('specs/tools/spec.mjs'),
