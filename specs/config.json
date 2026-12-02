@@ -1,0 +1,54 @@
+{
+  "project": "Developer Cockpit",
+  "idPrefix": "DC",
+  "baseBranch": "main",
+  "types": [
+    "feature",
+    "fix",
+    "refactor",
+    "spike",
+    "chore"
+  ],
+  "approvals": {
+    "proposal": true,
+    "design": false,
+    "plan": false,
+    "implement": false,
+    "verify": false
+  },
+  "autopilot": {
+    "maxIdleStops": 2,
+    "maxGateAttempts": 3,
+    "maxVerifyAttempts": 3
+  },
+  "git": {
+    "branchPerTicket": false,
+    "commitPerTask": false
+  },
+  "modules": {
+    "developer-cockpit": {
+      "cwd": ".",
+      "verify": [
+        "npm run typecheck",
+        "npm test"
+      ]
+    }
+  },
+  "hooks": {
+    "deny": [
+      {
+        "pattern": "^dist/",
+        "message": "{path} is build output (npm run build). Change the source under src/ instead."
+      },
+      {
+        "pattern": "^src/renderer/public/excalidraw-assets/",
+        "message": "{path} is copied in by scripts/copy-excalidraw-assets.mjs. Do not edit it."
+      },
+      {
+        "pattern": "^src/",
+        "early": true,
+        "message": "{ticket} is in the {stage} stage on autopilot, so implementation edits are blocked until the plan gate passes. Put code sketches in design.md for now."
+      }
+    ]
+  }
+}

@@ -7,16 +7,18 @@ import { WebSocketServer } from './websocket/server';
 import { registerConfigIpc } from './ipc/config.ipc';
 import { registerShellIpc } from './ipc/shell.ipc';
 import { registerEventsIpc } from './ipc/events.ipc';
-import { registerKbIpc } from './ipc/kb.ipc';
-import { registerFsIpc } from './ipc/fs.ipc';
-import { registerRequirementsIpc } from './ipc/requirements.ipc';
-import { registerGitIpc } from './ipc/git.ipc';
+import { registerKbIpc, resetKbIpc } from './ipc/kb.ipc';
+import { registerFsIpc, resetFsIpc } from './ipc/fs.ipc';
+import { registerRequirementsIpc, resetRequirementsIpc } from './ipc/requirements.ipc';
+import { registerGitIpc, resetGitIpc } from './ipc/git.ipc';
 import { registerSpecsIpc } from './ipc/specs.ipc';
-import { registerSpecTicketsIpc } from './ipc/specTickets.ipc';
+import { registerSpecTicketsIpc, resetSpecTicketsIpc } from './ipc/specTickets.ipc';
 import { registerApiExplorerIpc } from './ipc/apiExplorer.ipc';
 import { registerStoryboardsIpc, type StoryboardsIpc } from './ipc/storyboards.ipc';
 import { registerAiIpc, type AiIpc } from './ipc/ai.ipc';
 import { registerDockerIpc } from './ipc/docker.ipc';
+import { registerKubernetesIpc } from './ipc/kubernetes.ipc';
+import { registerWorkspacesIpc } from './ipc/workspaces.ipc';
 import { registerMonitorIpc } from './ipc/monitor.ipc';
 import { PROJECT_CONFIG_FILE } from '../shared/projectConfig';
 import { setKbBundlePrefix } from '../shared/kbPath';
@@ -30,6 +32,7 @@ import { expandRoots } from './storyboards/roots';
 import { parseAssetUrl, resolveAsset } from './storyboards/assets';
 import { ASSET_SCHEME } from './storyboards/StoryboardService';
 import { createApplicationMenu } from './menu';
+import { nextAssistantKb, runSwitchSteps, switchSteps } from './workspaceSwitch';
 import type { CockpitConfig } from '../shared/types/config';
 
 /** Extra API Explorer template files live outside the watched folders; watch them by path. */
@@ -42,6 +45,14 @@ const storyboardWatchPaths = (config: CockpitConfig) => {
   return sb.enabled ? expandRoots(config.general.workspaceRoot, sb.roots).roots.map((r) => r.dir) : [];
 };
 const extraWatchPaths = (config: CockpitConfig) => [...templateWatchPaths(config), ...storyboardWatchPaths(config)];
+
+/** Workspace-relative paths the watcher follows: cockpit.yaml, the knowledge bases, the project's `watch` list. */
+const projectWatchPaths = (config: CockpitConfig, watch: string[]) => [
+  PROJECT_CONFIG_FILE,
+  config.knowledgeBase.rootPath,
+  ...(config.knowledgeBase.additionalRoots ?? []),
+  ...watch,
+];
 
 // Illustrations reach <img> through this scheme only, never as file:// URLs (SPEC-0014).
 protocol.registerSchemesAsPrivileged([{ scheme: ASSET_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: false } }]);
@@ -103,12 +114,7 @@ async function initServices(): Promise<void> {
   const config = configService.getConfig();
   const project = configService.getProject().config;
   setKbBundlePrefix(config.knowledgeBase.rootPath, config.knowledgeBase.additionalRoots);
-  watcherService = new WatcherService(config.general.workspaceRoot, wsServer, [
-    PROJECT_CONFIG_FILE,
-    config.knowledgeBase.rootPath,
-    ...(config.knowledgeBase.additionalRoots ?? []),
-    ...project.watch,
-  ]);
+  watcherService = new WatcherService(config.general.workspaceRoot, wsServer, projectWatchPaths(config, project.watch));
   watcherService.setExtraPaths(extraWatchPaths(config));
 }
 
@@ -117,17 +123,46 @@ function newAssistantKb(): KbService {
   return new KbService(configService.getKnowledgeBasePath(), configService.getAdditionalKnowledgeRoots());
 }
 
+/** Moves the assistant's KB to the configured roots when they changed, and scans it. */
+function retargetAssistantKb(): void {
+  const next = nextAssistantKb(aiKb, configService.getKnowledgeBasePath(), configService.getAdditionalKnowledgeRoots());
+  if (!aiKb || !next) return; // not built yet (built on first use), or unchanged
+  aiKb = next;
+  void aiKb.scan().catch((err) => console.warn(`[ai] KB scan failed: ${(err as Error).message}`));
+}
+
+/**
+ * Moves the running app to the workspace just saved (DC-0002): every service bound to the root, the
+ * file watcher, the assistant's KB, storyboards, the KB citation prefix and the Help menu, then
+ * reloads the page so every view starts on the new workspace. Best effort per step.
+ */
+async function switchWorkspace(): Promise<void> {
+  const config = configService.getConfig();
+  const project = configService.getProject().config;
+  await runSwitchSteps(switchSteps({
+    resetCaches: () => [resetFsIpc, resetGitIpc, resetKbIpc, resetRequirementsIpc, resetSpecTicketsIpc].forEach((reset) => reset()),
+    retargetWatcher: () => {
+      watcherService.retarget(config.general.workspaceRoot, projectWatchPaths(config, project.watch));
+      watcherService.setExtraPaths(extraWatchPaths(config));
+    },
+    reconfigureStoryboards: () => storyboards.reconfigure(config),
+    retargetAssistantKb,
+    setKbPrefix: () => setKbBundlePrefix(config.knowledgeBase.rootPath, config.knowledgeBase.additionalRoots),
+    rebuildMenu: () => createApplicationMenu(project.links),
+    reload: () => {
+      if (!mainWindow) throw new Error('no window to reload');
+      mainWindow.webContents.reload();
+    },
+  }));
+}
+
 function registerAllIpc(): void {
   registerConfigIpc(ipcMain, configService, (config) => {
     watcherService.setExtraPaths(extraWatchPaths(config));
     storyboards.reconfigure(configService.getConfig());
     setKbBundlePrefix(configService.getConfig().knowledgeBase.rootPath, configService.getConfig().knowledgeBase.additionalRoots);
     // A KB root change rebuilds the assistant's KB on its next run (cheap, idempotent scan).
-    const next = newAssistantKb();
-    if (aiKb && aiKb.searchPath !== next.searchPath) {
-      aiKb = next;
-      void aiKb.scan().catch((err) => console.warn(`[ai] KB scan failed: ${(err as Error).message}`));
-    }
+    retargetAssistantKb();
   });
   registerShellIpc(ipcMain);
   registerEventsIpc(ipcMain, WS_PORT);
@@ -153,6 +188,15 @@ function registerAllIpc(): void {
   registerDockerIpc(ipcMain, {
     configService,
     dockerPath: configService.getConfig().infrastructure.dockerPath,
+  });
+  registerWorkspacesIpc(ipcMain, {
+    configService,
+    // A switch rebinds the running app and reloads the page, no restart (DC-0002).
+    switched: switchWorkspace,
+  });
+  registerKubernetesIpc(ipcMain, {
+    configService,
+    kubectlPath: configService.getConfig().infrastructure.kubectlPath,
   });
   registerMonitorIpc(ipcMain, configService);
   storyboards = registerStoryboardsIpc(ipcMain, {

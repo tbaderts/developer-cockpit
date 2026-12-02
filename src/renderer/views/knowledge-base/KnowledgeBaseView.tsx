@@ -21,7 +21,7 @@ const VIEWS: { id: CentreView; label: string; icon: typeof FileText }[] = [
 ];
 
 export function KnowledgeBaseView() {
-  const { categories, selectedDocument, loading, loadCategories, selectDocument } = useKnowledgeBaseStore();
+  const { categories, bases, selectedDocument, loading, loadCategories, selectDocument } = useKnowledgeBaseStore();
   const [tocHeadings, setTocHeadings] = useState<{ level: number; text: string; id: string }[]>([]);
   // One pane at a time, so the chat and the health panel get the full width. The chat keeps its
   // conversation in its store, so switching away and back loses nothing.
@@ -71,7 +71,7 @@ export function KnowledgeBaseView() {
         </div>
         <ScrollArea className="flex-1">
           <div className="p-2">
-            <KbTree categories={categories} onSelect={openDocument} />
+            <KbTree categories={categories} bases={bases} onSelect={openDocument} />
           </div>
         </ScrollArea>
       </div>

@@ -1,5 +1,6 @@
 import * as cp from 'child_process';
 import type { DockerContainer, DockerLogs, DockerStats } from '../../shared/types/docker';
+import { DockerFreshness } from './DockerFreshness';
 
 /** The `docker` CLI command timeout in milliseconds. */
 const CMD_TIMEOUT_MS = 10_000;
@@ -37,9 +38,14 @@ type ExecFile = (
  * tests pass a mock.
  */
 export class DockerService {
+  /**
+   * @param freshness adds each image's build time and outdated flags (SPEC-0084); its source-check
+   *   cache lives as long as this service
+   */
   constructor(
     private execFile: ExecFile,
     private dockerPath: string = 'docker',
+    private freshness: Pick<DockerFreshness, 'annotate'> = new DockerFreshness(execFile, dockerPath),
   ) {}
 
   /**
@@ -103,7 +109,13 @@ export class DockerService {
       };
     });
 
-    return { ok: true, containers };
+    // SPEC-0084: image build time and outdated flags; the plain rows still count if that fails.
+    try {
+      return { ok: true, containers: await this.freshness.annotate(containers) };
+    } catch (err) {
+      console.warn(`[docker] freshness failed: ${err instanceof Error ? err.message : String(err)}`);
+      return { ok: true, containers };
+    }
   }
 
   /**

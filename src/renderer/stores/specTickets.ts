@@ -149,7 +149,8 @@ export const useSpecTicketsStore = create<SpecTicketsState>((set, get) => ({
       // A withdrawn ticket moves to the archive; show archived tickets so it stays open, as withdrawn.
       if (action.kind === 'withdraw' && lastResult.exitCode === 0) set({ showArchived: true });
       if (action.kind === 'new' && lastResult.exitCode === 0) {
-        created = lastResult.stdout.match(/Created (SPEC-\d{4})/)?.[1] ?? null;
+        // Any repository's prefix: SPEC-0001, DC-0001, KS-0001 (SPEC-0086).
+        created = lastResult.stdout.match(/Created ([A-Z][A-Z0-9]{0,7}-\d{4})/)?.[1] ?? null;
       }
     } catch (e: unknown) {
       actionError = message(e);

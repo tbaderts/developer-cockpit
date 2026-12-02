@@ -112,4 +112,43 @@ describe('WatcherService', () => {
     expect(await changed(extraB)).toBe(true);
     expect(await changed(extraA)).toBe(false);
   });
+
+  it('retarget watches the new workspace and no longer the old one (DC-0002)', async () => {
+    ws = createWorkspace();
+    const other = createWorkspace();
+    try {
+      const fileA = path.join(ws.root, 'kb', 'a.md');
+      const fileB = path.join(other.root, 'docs', 'b.md');
+      for (const f of [fileA, fileB]) {
+        fs.mkdirSync(path.dirname(f), { recursive: true });
+        fs.writeFileSync(f, '# x\n');
+      }
+      const events: CockpitEvent[] = [];
+      const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer;
+      const seen: string[] = [];
+      watcher = new WatcherService(ws.root, broadcaster, ['kb']);
+      watcher.onPath((p) => seen.push(p));
+      watcher.start();
+      await sleep(1000);
+
+      // AC-3: after the switch, B's project folder is watched and A's is not
+      watcher.retarget(other.root, ['docs']);
+      await sleep(1000);
+      const changed = async (file: string) => {
+        events.length = 0;
+        fs.appendFileSync(file, '# y\n');
+        const start = Date.now();
+        const hit = () => events.some((e) => e.type === 'file:changed' && (e.payload as { path: string }).path === file);
+        while (!hit() && Date.now() - start < 2000) await sleep(25);
+        return hit();
+      };
+      expect(await changed(fileB)).toBe(true);
+      expect(await changed(fileA)).toBe(false);
+      // listeners registered before the switch keep working
+      expect(seen).toContain(fileB);
+    } finally {
+      watcher?.stop();
+      other.cleanup();
+    }
+  });
 });

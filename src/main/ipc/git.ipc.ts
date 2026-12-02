@@ -53,3 +53,8 @@ export function registerGitIpc(ipcMain: IpcMain, configService: ConfigService): 
     return svc.deleteBranch(name, force);
   });
 }
+
+/** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */
+export function resetGitIpc(): void {
+  gitService = null;
+}

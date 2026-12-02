@@ -1,11 +1,13 @@
 import { create } from 'zustand';
-import type { KbDocument, KbCategory, KbSearchResult, KbTypeGroup } from '@shared/types/kb';
+import type { KbBase, KbDocument, KbCategory, KbSearchResult, KbTypeGroup } from '@shared/types/kb';
 
 /** How the tree browses the knowledge base: by folder, or by OKF type as in the OKF explorer. */
 export type KbTreeView = 'folders' | 'types';
 
 interface KnowledgeBaseState {
   categories: KbCategory[];
+  /** The folder tree split by knowledge base (SPEC-0083); loaded with the categories. */
+  bases: KbBase[];
   documents: KbDocument[];
   selectedDocument: KbDocument | null;
   searchResults: KbSearchResult[];
@@ -26,6 +28,7 @@ interface KnowledgeBaseState {
 
 export const useKnowledgeBaseStore = create<KnowledgeBaseState>((set) => ({
   categories: [],
+  bases: [],
   documents: [],
   selectedDocument: null,
   searchResults: [],
@@ -38,7 +41,10 @@ export const useKnowledgeBaseStore = create<KnowledgeBaseState>((set) => ({
     set({ loading: true });
     try {
       const categories = await window.cockpit.kb.getCategories();
-      set({ categories, loading: false });
+      set({ categories });
+      // Without the grouping the tree falls back to the plain folder tree.
+      const bases = await window.cockpit.kb.getBases().catch(() => []);
+      set({ bases, loading: false });
     } catch {
       set({ loading: false });
     }

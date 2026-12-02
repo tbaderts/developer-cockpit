@@ -29,6 +29,18 @@ export interface KbCategory {
   subcategories: KbCategory[];
 }
 
+/** One knowledge base in the Folders tree: the main root or an additional root (SPEC-0083). */
+export interface KbBase {
+  /** Shown as the section header: the root's last folder name (`knowledge-base`, `openwiki`). */
+  name: string;
+  /** False when the configured folder does not exist; such a base has no categories. */
+  available: boolean;
+  /** Documents in this base, navigation files (index.md, log.md) not counted. */
+  documentCount: number;
+  /** Its folder tree with the base's own folder removed; ids are unchanged, so getDocuments works. */
+  categories: KbCategory[];
+}
+
 /** One document in the type view: what the tree shows, without the content. */
 export interface KbTreeEntry {
   path: string;
@@ -75,13 +87,39 @@ export interface KbStats {
   drift: 'checked' | 'unavailable';
 }
 
+/** Help a checker may give for its rules, by rule code (DC-0001). */
+export interface KbRuleHelp {
+  description?: string;
+  fix?: string;
+}
+
 /** `okf-check <bundle> --json`: errors fail the check, warnings ask for a review. */
 export interface KbHealthReport {
   concepts: number;
   errors: KbFinding[];
   warnings: KbFinding[];
   stats: KbStats;
+  /** Optional: what each rule checks and how to fix a finding. */
+  rules?: Record<string, KbRuleHelp>;
 }
+
+/** What the Health panel looks at: a knowledge base, or one folder (a category id from getBases) in it (DC-0001). */
+export interface KbScope {
+  /** KbBase.name */
+  base: string;
+  folder?: string;
+}
+
+/** Document counts of a scope; navigation files (index.md, log.md) not counted (DC-0001). */
+export interface KbScopeStats {
+  documents: number;
+  byType: Record<string, number>;
+  byStatus: Record<string, number>;
+  /** First folder below the scope; `root` for documents directly in it. */
+  byFolder: Record<string, number>;
+}
+
+export type KbScopeStatsResult = { ok: true; stats: KbScopeStats } | { ok: false; message: string };
 
 /** Entries the index fix adds to one folder index (bundle-relative path). */
 export interface KbIndexChange {

@@ -1,0 +1,13 @@
+# Developer Cockpit project file for the cockpit's own repository (SPEC-0086).
+# Opening this folder in the cockpit shows the cockpit's own spec tickets (DC-nnnn) and design docs.
+
+project:
+  name: Developer Cockpit
+  description: Electron desktop app for spec tickets, knowledge base, contracts, storyboards, Git, Docker and Kubernetes
+
+knowledgeBase:
+  # The cockpit's original design documents.
+  root: spec
+
+specs:
+  cli: specs/tools/spec.mjs

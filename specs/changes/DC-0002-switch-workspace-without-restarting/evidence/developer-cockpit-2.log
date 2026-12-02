@@ -1,0 +1,2041 @@
+$ npm test
+# cwd: 
+# started: 2026-12-02T11:32:16.051Z
+
+
+> developer-cockpit@0.1.0 test
+> vitest run --exclude "**/*.perf.test.ts" && vitest run .perf.test
+
+
+ RUN  v3.2.7 C:/data/workspace/developer-cockpit
+
+stdout | test/main/websocket-no-actions.test.ts > workflow actions are not reachable over the WebSocket > ws messages cannot trigger actions
+WebSocket server listening on 127.0.0.1:65097
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > advance failing gate keeps stage and returns errors
+[spec-cli] advance SPEC-0001 1 167ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument writes exactly the edited text
+[spec-cli] status SPEC-0001 0 169ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument writes exactly the edited text
+[spec-tickets] saved SPEC-0001 proposal.md 
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > advance failing gate keeps stage and returns errors
+[spec-cli] status SPEC-0001 0 160ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument writes exactly the edited text
+[spec-cli] status SPEC-0001 0 157ms
+
+ ✓ test/main/websocket-no-actions.test.ts (3 tests) 2101ms
+   ✓ workflow actions are not reachable over the WebSocket > ws messages cannot trigger actions  2036ms
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: invalid document "ticket"
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: invalid document "ticket.md"
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: invalid document "evidence/last-run.json"
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: invalid document "../SPEC-0002-done/verification"
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: invalid document "../../../x"
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > advance passing gate moves stage or awaits approval
+[spec-cli] advance SPEC-0001 3 186ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-cli] status SPEC-0001 0 189ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: proposal.md is not editable at stage design
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > advance passing gate moves stage or awaits approval
+[spec-cli] status SPEC-0001 0 171ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-cli] status SPEC-0001 0 171ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: tasks.md is not editable at stage design
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > advance passing gate moves stage or awaits approval
+[spec-cli] advance SPEC-0002 0 178ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-cli] status SPEC-0002 0 167ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: SPEC-0002 is done; its documents are read-only
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-cli] status SPEC-0003 0 159ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: SPEC-0003 is archived; its documents are read-only
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: document is too large (max 1 MB)
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents
+[spec-tickets] refused: document content must be text
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > advance passing gate moves stage or awaits approval
+[spec-cli] status SPEC-0002 0 501ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] note SPEC-0001 0 150ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > save and tick report a conflict when the file changed on disk
+[spec-cli] status SPEC-0001 0 489ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > save and tick report a conflict when the file changed on disk
+[spec-tickets] conflict SPEC-0001 tasks.md
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] autopilot SPEC-0001 0 172ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > save and tick report a conflict when the file changed on disk
+[spec-cli] status SPEC-0001 0 478ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] autopilot SPEC-0001 0 162ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] block SPEC-0001 0 181ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] unblock SPEC-0001 0 153ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] reopen SPEC-0001 0 151ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] status SPEC-0001 0 165ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument refuses a missing document, even with force
+[spec-cli] status SPEC-0001 0 172ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument refuses a missing document, even with force
+[spec-tickets] refused: SPEC-0001: proposal.md does not exist
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > listTickets maps front-matter of active and archived tickets
+[spec-cli] list --json 0 5357ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument refuses a missing document, even with force
+[spec-cli] status SPEC-0001 0 220ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > saveDocument refuses a missing document, even with force
+[spec-tickets] refused: SPEC-0001: proposal.md does not exist
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI
+[spec-cli] new Same title 0 347ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > listTickets maps front-matter of active and archived tickets
+[spec-cli] list --all 0 340ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > overwrite with force
+[spec-cli] status SPEC-0001 0 164ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > overwrite with force
+[spec-tickets] saved SPEC-0001 proposal.md (overwrite)
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > invalid input is rejected by the CLI without file change
+[spec-cli] reopen SPEC-0001 1 162ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > invalid input is rejected by the CLI without file change
+[spec-cli] block SPEC-0001 1 143ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0001 0 154ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0001 0 157ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] gate SPEC-0001 0 181ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0002 0 162ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0002 0 170ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] gate SPEC-0002 1 184ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0003 0 212ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0003 0 196ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] gate SPEC-0003 0 182ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > text starting with -- is rejected before the CLI
+[spec-cli] note SPEC-0001 0 168ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0004 0 185ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0004 0 224ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] gate SPEC-0004 1 248ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-cli] status SPEC-0001 0 146ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged
+[spec-tickets] refused: design.md is not editable at stage proposal
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] status SPEC-0001 0 204ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] list --json 0 327ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draft gate result is available within 2 s of the last keystroke
+[spec-cli] status SPEC-0001 0 162ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > listTickets returns the last 20 log entries per ticket
+[spec-cli] list --json 0 270ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draft gate result is available within 2 s of the last keystroke
+[spec-cli] gate SPEC-0001 0 167ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > listTickets returns the last 20 log entries per ticket
+[spec-cli] list --json 0 261ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draft gate result is available within 2 s of the last keystroke
+[spec-cli] status SPEC-0001 0 165ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > draft gate result is available within 2 s of the last keystroke
+[spec-cli] gate SPEC-0001 0 167ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > listTickets returns the configured ticket types
+[spec-cli] list --json 0 296ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-cli] status SPEC-0001 0 590ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-tickets] saved SPEC-0001 tasks.md 
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > getTicket reports stage, tasks, ACs and the CLI gate result
+[spec-cli] status SPEC-0001 0 196ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-cli] status SPEC-0001 0 583ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-cli] status SPEC-0001 0 578ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-tickets] saved SPEC-0001 tasks.md 
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-cli] status SPEC-0001 0 588ms
+
+ ✓ test/main/spec-cli-withdraw.test.ts (5 tests) 15498ms
+   ✓ spec.mjs withdraw (SPEC-0040) > withdraws a ticket at any stage before done  1517ms
+   ✓ spec.mjs withdraw (SPEC-0040) > refuses without a reason, for done, unknown or archived tickets  7211ms
+   ✓ spec.mjs withdraw (SPEC-0040) > refuses when the archive target exists, and an unmoved withdrawn ticket  1872ms
+   ✓ spec.mjs withdraw (SPEC-0040) > a withdrawn ticket leaves the active views and ci  3295ms
+   ✓ spec.mjs withdraw (SPEC-0040) > the pre-tool hook denies withdraw like approve  1600ms
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > getTicket returns goal, documents, log and evidence freshness
+[spec-cli] status SPEC-0001 0 208ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] advance SPEC-0001 3 5221ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] status SPEC-0001 0 226ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-cli] status SPEC-0001 0 622ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-tickets] refused: SPEC-0001: T-9 not found in tasks.md
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask flips only that marker
+[spec-tickets] refused: invalid task id "T-1; rm"
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] list --json 0 365ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] approve SPEC-0001 0 250ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve requires awaiting and records git user
+[spec-cli] status SPEC-0001 0 190ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > getTicket returns goal, documents, log and evidence freshness
+[spec-cli] status SPEC-0001 0 325ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > getTicket returns goal, documents, log and evidence freshness
+[spec-cli] status SPEC-0001 0 306ms
+
+ ✓ test/main/EvidenceService.test.ts (11 tests) 19780ms
+   ✓ EvidenceService > reports current when the cited lines are unchanged since the pinned commit  2045ms
+   ✓ EvidenceService > reports drifted after a committed change inside the cited lines  1774ms
+   ✓ EvidenceService > ignores uncommitted changes  1700ms
+   ✓ EvidenceService > reports missing when the cited file no longer exists at HEAD  1771ms
+   ✓ EvidenceService > an unknown commit is broken evidence with drift unknown  1390ms
+   ✓ EvidenceService > a human verification gives the human-verified tier; tool actors do not  2420ms
+   ✓ EvidenceService > a kb_link to a missing document is broken evidence  2064ms
+   ✓ EvidenceService > builds backlinks from card kb_links and step requirement links  1482ms
+   ✓ EvidenceService > a git timeout leaves drift unknown and is never reported as an unknown commit  1268ms
+   ✓ EvidenceService > a cardless storyboard has no evidence and drift none  1318ms
+   ✓ EvidenceService > evaluates many sources with a bounded number of git processes, each with its own drift  2544ms
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask is refused outside implement
+[spec-cli] status SPEC-0001 0 186ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask is refused outside implement
+[spec-tickets] refused: SPEC-0001: tasks can be ticked only at the implement stage
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve refuses without a git user
+[spec-cli] status SPEC-0001 0 203ms
+
+stdout | test/main/SpecTicketsService.actions.test.ts > SpecTicketsService actions > approve refuses without a git user
+[spec-cli] list --json 0 326ms
+
+ ✓ test/main/SpecTicketsService.actions.test.ts (8 tests) 20793ms
+   ✓ SpecTicketsService actions > advance failing gate keeps stage and returns errors  1833ms
+   ✓ SpecTicketsService actions > advance passing gate moves stage or awaits approval  2129ms
+   ✓ SpecTicketsService actions > new, reopen, block, unblock, note, autopilot match the CLI  3447ms
+   ✓ SpecTicketsService actions > invalid input is rejected by the CLI without file change  1333ms
+   ✓ SpecTicketsService actions > withdraw requires a reason and runs spec withdraw  1108ms
+   ✓ SpecTicketsService actions > text starting with -- is rejected before the CLI  1404ms
+   ✓ SpecTicketsService actions > approve requires awaiting and records git user  7955ms
+   ✓ SpecTicketsService actions > approve refuses without a git user  1581ms
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > bad ticket folders become error entries without breaking others
+[spec-cli] list --json 0 352ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > bad ticket folders become error entries without breaking others
+[spec-cli] status SPEC-0001 0 161ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService > bad ticket folders become error entries without breaking others
+[spec-cli] note SPEC-0001 0 193ms
+
+ ✓ test/fixtures/workspace.test.ts (2 tests) 2507ms
+   ✓ fixture workspace > runs the copied spec CLI against an empty workspace  1274ms
+   ✓ fixture workspace > lists a ticket written by writeTicket  1231ms
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService ticket ids (SPEC-0086) > accepts ticket ids with any prefix (SPEC-0086 AC-8)
+[spec-cli] list --json 0 264ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService ticket ids (SPEC-0086) > accepts ticket ids with any prefix (SPEC-0086 AC-8)
+[spec-cli] status DC-0001 0 173ms
+
+ ✓ test/main/WatcherService.test.ts (4 tests) 24279ms
+   ✓ WatcherService > broadcasts specs:tickets-changed within 2s of a ticket change  4387ms
+   ✓ WatcherService > watchesConfiguredPaths  5320ms
+   ✓ WatcherService > watches project paths and the extra template paths  7740ms
+   ✓ WatcherService > retarget watches the new workspace and no longer the old one (DC-0002)  6830ms
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService ticket ids (SPEC-0086) > accepts ticket ids with any prefix (SPEC-0086 AC-8)
+[spec-cli] new Second one 0 292ms
+
+stdout | test/main/SpecTicketsService.test.ts > SpecTicketsService ticket ids (SPEC-0086) > accepts ticket ids with any prefix (SPEC-0086 AC-8)
+[spec-cli] status DC-0002 0 189ms
+
+ ✓ test/main/SpecTicketsService.test.ts (7 tests) 24590ms
+   ✓ SpecTicketsService > listTickets maps front-matter of active and archived tickets  7222ms
+   ✓ SpecTicketsService > listTickets returns the last 20 log entries per ticket  6748ms
+   ✓ SpecTicketsService > listTickets returns the configured ticket types  1333ms
+   ✓ SpecTicketsService > getTicket reports stage, tasks, ACs and the CLI gate result  1603ms
+   ✓ SpecTicketsService > getTicket returns goal, documents, log and evidence freshness  2764ms
+   ✓ SpecTicketsService > bad ticket folders become error entries without breaking others  2518ms
+   ✓ SpecTicketsService ticket ids (SPEC-0086) > accepts ticket ids with any prefix (SPEC-0086 AC-8)  2399ms
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask is refused outside implement
+[spec-cli] status SPEC-0002 0 5255ms
+
+stderr | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask is refused outside implement
+[spec-tickets] refused: SPEC-0002: tasks can be ticked only at the implement stage
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > scans and reads by id; paths and malformed ids are not found
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 20 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > create accepts only a rootId from the scan, never a path
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 11 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > create accepts only a rootId from the scan, never a path
+[storyboards] wrote knowledge-base/storyboards/x/t/steps/a.md
+[storyboards] wrote knowledge-base/storyboards/x/t/story.md
+[storyboards] created knowledge-base/storyboards/x/t
+[storyboards] scanned 2 storyboard(s), 0 error(s) in 27 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > passes writes through, and rejects them when read-only
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 13 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > reads an editable illustration back as text, and nothing else
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 19 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > exports Mermaid and HTML, saving to the chosen file only when asked; PDF through the printer
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 10 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > exports Mermaid and HTML, saving to the chosen file only when asked; PDF through the printer
+[storyboards] exported buy-gold-mobile to C:\Users\tbade\AppData\Local\Temp\out.file
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > exports Mermaid and HTML, saving to the chosen file only when asked; PDF through the printer
+[storyboards] exported buy-gold-mobile to C:\Users\tbade\AppData\Local\Temp\out.file
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > a cancelled save dialog writes nothing
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 7 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > serves links and backlinks, and AI is unavailable without a key
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 13 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > turns a file-system error inside a write into { ok: false } instead of a rejected call
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 12 ms
+
+stderr | test/main/storyboards.ipc.test.ts > storyboards IPC > turns a file-system error inside a write into { ok: false } instead of a rejected call
+[storyboards] storyboards:saveStep failed: Error: EPERM: operation not permitted, rename
+    at StoryboardService.runtime.service.saveStep (C:\data\workspace\developer-cockpit\test\main\storyboards.ipc.test.ts:137:27)
+    at C:\data\workspace\developer-cockpit\src\main\ipc\storyboards.ipc.ts:124:92
+    at C:\data\workspace\developer-cockpit\src\main\ipc\storyboards.ipc.ts:112:22
+    at invoke (C:\data\workspace\developer-cockpit\test\main\storyboards.ipc.test.ts:17:12)
+    at C:\data\workspace\developer-cockpit\test\main\storyboards.ipc.test.ts:139:18
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///C:/data/workspace/developer-cockpit/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20 {
+  code: 'EPERM'
+}
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > reacts to config changes and watcher events
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 11 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > reacts to config changes and watcher events
+[storyboards] scanned 0 storyboard(s), 1 error(s) in 1 ms
+[storyboards] scanned 0 storyboard(s), 1 error(s) in 1 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > reconfigure on another workspace lists its storyboards (DC-0002)
+[storyboards] scanned 1 storyboard(s), 0 error(s) in 9 ms
+
+stdout | test/main/storyboards.ipc.test.ts > storyboards IPC > reconfigure on another workspace lists its storyboards (DC-0002)
+[storyboards] scanned 0 storyboard(s), 0 error(s) in 3 ms
+[storyboards] scanned 0 storyboard(s), 0 error(s) in 0 ms
+
+ ✓ test/main/storyboards.ipc.test.ts (11 tests) 1122ms
+   ✓ storyboards IPC > exports Mermaid and HTML, saving to the chosen file only when asked; PDF through the printer  589ms
+stdout | test/main/workspaceSwitch.test.ts > workspace-bound IPC caches (DC-0002) > reset IPC caches answer from the new workspace
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-spec-7ZljP5\cockpit.yaml
+
+stdout | test/fixtures/storyboards.test.ts > storyboard fixtures > creates symlinks when the OS allows it, and says so when it does not
+[fixtures] file symlinks unsupported here; file-symlink cases are skipped
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask ignores the commented template example
+[spec-cli] status SPEC-0001 0 640ms
+
+stdout | test/main/SpecTicketsService.documents.test.ts > SpecTicketsService documents > toggleTask ignores the commented template example
+[spec-tickets] saved SPEC-0001 tasks.md 
+
+ ✓ test/main/SpecTicketsService.documents.test.ts (10 tests) 27186ms
+   ✓ SpecTicketsService documents > saveDocument writes exactly the edited text  1793ms
+   ✓ SpecTicketsService documents > saveDocument rejects ticket.md, evidence, traversal, other-stage, archived and done documents  1802ms
+   ✓ SpecTicketsService documents > save and tick report a conflict when the file changed on disk  1981ms
+   ✓ SpecTicketsService documents > saveDocument refuses a missing document, even with force  1416ms
+   ✓ SpecTicketsService documents > overwrite with force  1255ms
+   ✓ SpecTicketsService documents > draftGate equals gate after writing the same text and leaves the file unchanged  4000ms
+   ✓ SpecTicketsService documents > draft gate result is available within 2 s of the last keystroke  2313ms
+   ✓ SpecTicketsService documents > toggleTask flips only that marker  4057ms
+   ✓ SpecTicketsService documents > toggleTask is refused outside implement  6708ms
+   ✓ SpecTicketsService documents > toggleTask ignores the commented template example  1858ms
+ ✓ test/main/StoryboardService.watch.test.ts (6 tests) 2735ms
+   ✓ StoryboardService change notifications > broadcasts when a new storyboard folder appears, and ignores paths outside the roots  301ms
+   ✓ WatcherService path listeners > passes every change under the watched folders to onPath listeners  1689ms
+stdout | test/main/workspaceSwitch.test.ts > workspace-bound IPC caches (DC-0002) > reset IPC caches answer from the new workspace
+[spec-cli] list --json 0 366ms
+
+stdout | test/main/workspaceSwitch.test.ts > workspace-bound IPC caches (DC-0002) > reset IPC caches answer from the new workspace
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-spec-gW6jk0\cockpit.yaml
+
+ ✓ test/fixtures/storyboards.test.ts (5 tests) 1464ms
+   ✓ storyboard fixtures > initialises a git repository on request  1377ms
+stdout | test/main/workspaceSwitch.test.ts > workspace-bound IPC caches (DC-0002) > reset IPC caches answer from the new workspace
+[spec-cli] list --json 0 332ms
+
+ ✓ test/main/StoryboardExport.test.ts (5 tests) 823ms
+   ✓ StoryboardExportService.html > produces a standalone, script-free handout with every step in order  606ms
+ ✓ test/main/workspaceSwitch.test.ts (5 tests) 4211ms
+   ✓ workspace-bound IPC caches (DC-0002) > reset IPC caches answer from the new workspace  4183ms
+ ✓ test/main/ApiHistoryService.test.ts (6 tests) 950ms
+   ✓ ApiHistoryService > keeps the newest 100 across instances  898ms
+ ✓ test/main/checkStoryboards.test.ts (6 tests | 2 skipped) 10436ms
+   ✓ check:storyboards > passes both modes for a clean, evidenced corpus and lists provenance  2215ms
+   ✓ check:storyboards > normal mode fails on a structural error  1702ms
+   ✓ check:storyboards > normal mode fails on scan errors and on broken evidence  2425ms
+   ✓ check:storyboards > strict mode also fails on warnings, drift and unevidenced storyboards; normal mode does not  4091ms
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > starts a kb-chat run and streams the answer (AC-1)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+ ✓ test/vitest-config.test.ts (1 test) 556ms
+   ✓ vitest.config.ts worker limit > caps workers at half the CPUs, between 2 and 6  554ms
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > completes with local tools when the server is down (AC-3)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > completes with local tools when the server is down (AC-3)
+[kb-chat] knowledge server http://127.0.0.1:1/mcp unavailable, using local tools: fetch failed
+
+ ✓ test/main/spec-cli-draft.test.ts (3 tests) 9734ms
+   ✓ spec.mjs gate --draft > outputs without --draft match the pre-change snapshots  3483ms
+   ✓ spec.mjs gate --draft > gate --draft equals gate after write and writes nothing  4605ms
+   ✓ spec.mjs gate --draft > rejects unknown --draft file  1644ms
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > a tool call made by the model reaches the knowledge server (AC-2)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > with the server down, the model reads a document through the local read tool (AC-3)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > with the server down, the model reads a document through the local read tool (AC-3)
+[kb-chat] knowledge server http://127.0.0.1:1/mcp unavailable, using local tools: fetch failed
+
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > passes the conversation to the model in order (AC-6)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > passes the conversation to the model in order (AC-6)
+[kb-chat] knowledge server http://127.0.0.1:1/mcp unavailable, using local tools: fetch failed
+
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > provider failure ends the run and records usage once (AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > provider failure ends the run and records usage once (AC-8)
+[kb-chat] knowledge server http://127.0.0.1:1/mcp unavailable, using local tools: fetch failed
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > provider failure ends the run and records usage once (AC-8)
+Error: provider exploded
+    at Object.doStream (C:\data\workspace\developer-cockpit\test\main\kbChat.ipc.test.ts:90:76)
+    at execute (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-language-model-call.ts:367:27)
+    at runWithTracingChannelSpan (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/telemetry/tracing-channel-publisher.ts:77:12)
+    at executeLanguageModelCall (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/telemetry/create-telemetry-dispatcher.ts:282:14)
+    at streamLanguageModelCall (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-language-model-call.ts:364:7)
+    at retryWithExponentialBackoffInternal (file:///C:/data/workspace/developer-cockpit/node_modules/@ai-sdk/provider-utils/src/retry-with-exponential-backoff.ts:87:12)
+    at streamStep (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-text.ts:2772:44)
+    at file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-text.ts:3495:7
+[ai] run kb-f failed: provider exploded
+
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > provider failure ends the run and records usage once (AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > provider failure ends the run and records usage once (AC-8)
+[kb-chat] knowledge server http://127.0.0.1:1/mcp unavailable, using local tools: fetch failed
+
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > a stop that arrives while the tools are being built ends the run without calling the model (AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+ ✓ test/main/RequirementsService.test.ts (6 tests | 1 skipped) 1147ms
+   ✓ RequirementsService (SPEC-0061 layout) > no legacy knowledge base folder names remain in src/  1020ms
+ ✓ test/main/StoryboardAiService.test.ts (9 tests) 460ms
+ ✓ test/main/StoryboardService.writes.test.ts (22 tests) 1269ms
+stderr | test/main/StoryboardService.scan.test.ts > StoryboardService > does not throw when the workspace root does not exist; the scan degrades to an empty catalogue
+[storyboards] workspace root not found, no roots resolved: /nonexistent-posix-home/oms
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > a stop that arrives while the tools are being built ends the run without calling the model (AC-8)
+[kb-chat] knowledge server http://127.0.0.1:49167/mcp unavailable, using local tools: Streamable HTTP error: Error POSTing to endpoint: 
+
+stdout | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > stop aborts a kb-chat run (AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stderr | test/main/kbChat.ipc.test.ts > ai:kbChat (SPEC-0062) > stop aborts a kb-chat run (AC-8)
+[kb-chat] knowledge server http://127.0.0.1:1/mcp unavailable, using local tools: fetch failed
+
+ ✓ test/main/kbChat.ipc.test.ts (9 tests) 866ms
+   ✓ ai:kbChat (SPEC-0062) > a stop that arrives while the tools are being built ends the run without calling the model (AC-8)  330ms
+ ✓ test/main/StoryboardService.scan.test.ts (7 tests | 1 skipped) 339ms
+stderr | test/main/AiService.test.ts > AiService provider stream errors (SPEC-0062 AC-8) > an error stream part in an Assistant run yields ai:error{provider} then exactly one ai:done
+Error: rate limited
+    at Object.doStream (C:\data\workspace\developer-cockpit\test\main\AiService.test.ts:379:15)
+    at execute (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-language-model-call.ts:367:27)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at runWithTracingChannelSpan (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/telemetry/tracing-channel-publisher.ts:77:12)
+    at executeLanguageModelCall (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/telemetry/create-telemetry-dispatcher.ts:282:14)
+    at streamLanguageModelCall (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-language-model-call.ts:364:7)
+    at retryWithExponentialBackoffInternal (file:///C:/data/workspace/developer-cockpit/node_modules/@ai-sdk/provider-utils/src/retry-with-exponential-backoff.ts:87:12)
+    at streamStep (file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-text.ts:2772:44)
+    at file:///C:/data/workspace/developer-cockpit/node_modules/ai/src/generate-text/stream-text.ts:3495:7
+
+ ✓ test/main/AiService.test.ts (10 tests) 313ms
+stdout | test/main/ConfigService.test.ts > ConfigService contract paths > an empty workspace root is filled from the repo the app runs inside (needs the cockpit inside a git repository)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/ConfigService.test.ts > ConfigService key migration (SPEC-0063 AC-7) > load runs the key migration before saving
+[config] moved plain-text AI keys into the encrypted key store
+
+stdout | test/main/ConfigService.test.ts > ConfigService key migration (SPEC-0063 AC-7) > a key migration alone also saves
+[config] moved plain-text AI keys into the encrypted key store
+
+stdout | test/main/ConfigService.test.ts > ConfigService project file (SPEC-0076) > projectFileOverridesUserProjectSettings
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-H2gGHx\cockpit.yaml
+
+stdout | test/main/ConfigService.test.ts > ConfigService project file (SPEC-0076) > additional knowledge roots come from the project file, named after their folder
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-khlRcP\cockpit.yaml
+
+stdout | test/main/ConfigService.test.ts > ConfigService project file (SPEC-0076) > without additional roots in the project file there are none
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-mDhTFk\cockpit.yaml
+
+stdout | test/main/ConfigService.test.ts > ConfigService project file (SPEC-0076) > settings the project file does not state stay the user values
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-0KjPab\cockpit.yaml
+
+stdout | test/main/ConfigService.test.ts > ConfigService project file (SPEC-0076) > an invalid project file changes nothing and reports its errors
+[config] cockpit.yaml 1 error(s): C:\Users\tbade\AppData\Local\Temp\cockpit-ws-4w1yP9\cockpit.yaml
+
+stdout | test/main/ConfigService.test.ts > ConfigService project file (SPEC-0076) > an edited project file applies to the next read
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-zpRMCM\cockpit.yaml
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-zpRMCM\cockpit.yaml
+
+ ✓ test/main/ConfigService.test.ts (18 tests) 172ms
+ ✓ test/main/storyboardContainment.test.ts (5 tests) 334ms
+ ✓ test/main/MonitorService.test.ts (9 tests) 405ms
+ ✓ test/main/KbService.test.ts (12 tests | 1 skipped) 276ms
+ ✓ test/main/McpToolRegistry.test.ts (7 tests) 191ms
+ ✓ test/main/HttpRequestService.test.ts (6 tests) 325ms
+stdout | test/main/OkfCli.test.ts > OkfCli > runs the checker at the configured script path
+[okf-cli] report 0 174ms
+
+ ✓ test/main/OkfCli.test.ts (5 tests | 4 skipped) 188ms
+ ✓ test/main/StoryboardService.detail.test.ts (5 tests) 216ms
+ ✓ test/main/storyboardAssets.test.ts (8 tests | 1 skipped) 277ms
+ ✓ test/main/aiAdapters.test.ts (6 tests) 190ms
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > no IPC result contains a key (AC-3)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > status reports the env fallback and none (AC-3, AC-5, AC-6)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > status reports the env fallback and none (AC-3, AC-5, AC-6)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > config:save never changes saved keys (AC-4)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > config:save keeps a leftover key the renderer cannot see, and cannot remove it (AC-4, AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > config:save rejects an invalid variable name (AC-9)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > set reports encryption-unavailable (AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > a pasted key left in the variable-name field never crosses to the renderer (review finding 4)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/aiKeys.ipc.test.ts > AI key IPC (SPEC-0063) > a kept pasted key survives a settings round trip from the renderer (delta review, AC-8)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+ ✓ test/main/aiKeys.ipc.test.ts (9 tests) 189ms
+ ✓ test/main/storyboardSymlinks.test.ts (3 tests) 169ms
+ ✓ test/main/KbChatTools.test.ts (8 tests) 258ms
+ ✓ test/main/stepDraft.roundtrip.test.ts (4 tests) 259ms
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > lists the current workspace and its siblings
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-8ARAOo\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select saves the workspace and switches without relaunching (DC-0002)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-YFF4KH\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select saves the workspace and switches without relaunching (DC-0002)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-YFF4KH\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select refuses a path that is not listed (SPEC-0086 AC-6)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-i8jvSl\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > a failed save is reported, not thrown, and does not switch (review)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-1zvCLo\workspace\oms\cockpit.yaml
+
+stderr | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > a failed save is reported, not thrown, and does not switch (review)
+[workspaces] could not save the workspace: EACCES: permission denied
+
+stdout | test/main/ai.ipc.test.ts > ai IPC > ai:available reflects the configuration
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/ai.ipc.test.ts > ai IPC > ai:available reflects the configuration
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select refuses a saved workspace whose folder is gone (SPEC-0086 AC-7)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-gjk2Sh\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select refuses a saved workspace whose folder is gone (SPEC-0086 AC-7)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-gjk2Sh\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/ai.ipc.test.ts > ai IPC > ai:available reflects the configuration
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select refuses a saved workspace whose folder is gone (SPEC-0086 AC-7)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-gjk2Sh\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > select refuses a saved workspace whose folder is gone (SPEC-0086 AC-7)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-gjk2Sh\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/ai.ipc.test.ts > ai IPC > ai:available reflects the configuration
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/ai.ipc.test.ts > ai IPC > ai:run starts a run and returns its id; ai:stop on an unknown runId is a no-op, not a throw
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > selecting the current workspace does nothing (DC-0002)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-yebcWG\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > a failing switch is logged and still resolves ok (DC-0002)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-JhF9vv\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > after a switch the list marks the new workspace current (DC-0002)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-tLqQjj\workspace\oms\cockpit.yaml
+
+stdout | test/main/workspaces.ipc.test.ts > workspaces.ipc (SPEC-0086) > after a switch the list marks the new workspace current (DC-0002)
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-wsipc-tLqQjj\workspace\developer-cockpit\cockpit.yaml
+
+ ✓ test/main/workspaces.ipc.test.ts (9 tests) 239ms
+stdout | test/main/ai.ipc.test.ts > ai IPC > the tool sets follow the assistant KB after a workspace switch (DC-0002)
+[config] cockpit.yaml valid: C:\data\workspace\developer-cockpit\cockpit.yaml
+
+stdout | test/main/apiExplorer.ipc.test.ts > API Explorer IPC > lists the operations of the APIs in cockpit.yaml
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-RpWUT9\cockpit.yaml
+
+ ✓ test/main/ai.ipc.test.ts (6 tests) 260ms
+stdout | test/main/apiExplorer.ipc.test.ts > API Explorer IPC > lists and saves templates in the configured files
+[config] cockpit.yaml valid: C:\Users\tbade\AppData\Local\Temp\cockpit-ws-vPz3Cd\cockpit.yaml
+
+stdout | test/main/apiExplorer.ipc.test.ts > API Explorer IPC > lists and saves templates in the configured files
+[api-explorer] template saved Second → api/shop.http
+
+stdout | test/main/apiExplorer.ipc.test.ts > API Explorer IPC > lists and saves templates in the configured files
+[api-explorer] template saved Third → api/more.http
+
+ ✓ test/main/apiExplorer.ipc.test.ts (6 tests) 119ms
+ ✓ test/main/LinkIndexService.test.ts (5 tests | 1 skipped) 113ms
+stdout | test/main/websocket-server.test.ts > WebSocket server address (SPEC-0036) > binds IPv4 loopback only
+WebSocket server listening on 127.0.0.1:50894
+
+stdout | test/main/websocket-server.test.ts > WebSocket server address (SPEC-0036) > greets a client on 127.0.0.1
+WebSocket server listening on 127.0.0.1:50896
+
+ ✓ test/main/websocket-server.test.ts (3 tests) 119ms
+ ✓ test/main/keyMigration.test.ts (13 tests) 100ms
+ ✓ test/main/kb.ipc.test.ts (8 tests) 112ms
+stderr | test/main/AiUsageTracker.test.ts > AiUsageTracker (AC-7) > treats a corrupt file as empty instead of throwing
+[ai] usage file unreadable, starting empty: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+ ✓ test/main/AiUsageTracker.test.ts (4 tests) 109ms
+ ✓ test/main/WorkspacesService.test.ts (4 tests) 89ms
+ ✓ test/main/aiKeyResolution.test.ts (9 tests) 80ms
+ ✓ test/main/KeyStore.test.ts (10 tests) 86ms
+ ✓ test/shared/projectConfig.test.ts (9 tests) 70ms
+ ✓ test/main/ApiCatalogService.test.ts (7 tests) 70ms
+ ✓ test/main/ApiTemplateService.test.ts (4 tests) 74ms
+ ✓ test/main/noProjectSpecifics.test.ts (2 tests) 66ms
+ ✓ test/main/SpecsService.contracts.test.ts (3 tests | 1 skipped) 53ms
+ ✓ test/main/frontMatter.test.ts (7 tests) 32ms
+stderr | test/main/workspaceRoot.test.ts > expandRoots > an unresolvable (foreign-platform) root degrades to no roots instead of throwing
+[storyboards] workspace root not found, no roots resolved: /nonexistent-posix-home/oms
+
+ ✓ test/main/workspaceRoot.test.ts (8 tests) 36ms
+ ✓ test/main/ProjectConfigService.test.ts (3 tests) 30ms
+stderr | test/main/DockerFreshness.test.ts > DockerFreshness: image build time and newer image (SPEC-0084) > a failing image lookup leaves only the image fields empty (SPEC-0084 AC-7)
+[docker] freshness image inspect failed: image failed
+
+stderr | test/main/DockerFreshness.test.ts > DockerFreshness: image build time and newer image (SPEC-0084) > a failing container inspect returns the rows unchanged (SPEC-0084 AC-7)
+[docker] freshness inspect failed: inspect failed
+
+stderr | test/main/DockerFreshness.test.ts > DockerFreshness: source changed since the build (SPEC-0084) > a failing compose or git lookup leaves only sourceChange empty (SPEC-0084 AC-7)
+[docker] freshness compose config failed: compose failed
+
+stderr | test/main/DockerFreshness.test.ts > DockerFreshness: source changed since the build (SPEC-0084) > a failing compose or git lookup leaves only sourceChange empty (SPEC-0084 AC-7)
+[docker] freshness git log failed: git failed
+
+stderr | test/main/DockerFreshness.test.ts > DockerFreshness: source check cache (SPEC-0084) > caches a failed source check too, so a broken project is not retried every refresh (SPEC-0084 AC-8)
+[docker] freshness compose config failed: compose failed
+
+ ✓ test/main/DockerFreshness.test.ts (12 tests) 25ms
+ ✓ test/main/specs.ipc.test.ts (1 test) 28ms
+ ✓ test/renderer/signalsStore.test.ts (7 tests) 31ms
+ ✓ test/renderer/signals.test.ts (17 tests) 38ms
+stderr | test/main/DockerService.test.ts > DockerService > AC-3: listContainers returns unavailable when the CLI is missing (ENOENT)
+[docker] ps failed: spawn docker ENOENT
+
+stderr | test/main/DockerService.test.ts > DockerService > AC-7: listContainers returns unavailable when docker ps fails with non-ENOENT error
+[docker] ps failed: Cannot connect to the Docker daemon
+
+stderr | test/main/DockerService.test.ts > DockerService > getLogs returns unavailable when the CLI is missing
+[docker] logs failed: spawn docker ENOENT
+
+stderr | test/main/DockerService.test.ts > DockerService > SPEC-0084 AC-7: listContainers still returns ok when freshness throws
+[docker] freshness failed: unexpected
+
+ ✓ test/main/DockerService.test.ts (9 tests) 21ms
+ ✓ test/main/svgSafety.test.ts (14 tests | 1 skipped) 26ms
+stderr | test/main/KubernetesService.test.ts > KubernetesService: contexts and status (SPEC-0085) > selects the saved context, else docker-desktop, else the current one (SPEC-0085 AC-6)
+[k8s] config current-context failed: current-context is not set
+
+stderr | test/main/KubernetesService.test.ts > KubernetesService: contexts and status (SPEC-0085) > reports kubectl missing or the cluster unreachable (SPEC-0085 AC-7)
+[k8s] version -o failed: kubectl not found on PATH.
+
+stderr | test/main/KubernetesService.test.ts > KubernetesService: contexts and status (SPEC-0085) > reports kubectl missing or the cluster unreachable (SPEC-0085 AC-7)
+[k8s] version -o failed: Unable to connect to the server: dial tcp 127.0.0.1:6443: connectex: refused
+
+stderr | test/main/KubernetesService.test.ts > KubernetesService: logs (SPEC-0085) > fetches the last 200 log lines of a pod container (SPEC-0085 AC-5)
+[k8s] logs -n failed: Error from server (NotFound): pods "gone" not found
+
+ ✓ test/main/KubernetesService.test.ts (11 tests) 17ms
+ ✓ test/main/prompts.test.ts (2 tests) 21ms
+ ✓ test/main/menu.test.ts (2 tests) 26ms
+ ✓ test/renderer/kbChatTrace.test.ts (9 tests) 15ms
+stdout | test/main/CodeGenService.test.ts > CodeGenService > runs each task with its command in its folder (posix)
+[codegen] models 0 1ms
+
+stdout | test/main/CodeGenService.test.ts > CodeGenService > runs each task with its command in its folder (posix)
+[codegen] client 0 0ms
+
+stdout | test/main/CodeGenService.test.ts > CodeGenService > uses the Windows command, through cmd.exe for a .bat
+[codegen] models 0 0ms
+
+stdout | test/main/CodeGenService.test.ts > CodeGenService > reports failures with output
+[codegen] models 1 0ms
+
+stderr | test/main/CodeGenService.test.ts > CodeGenService > keeps the output collected before a killed or failed process
+[codegen] models failed 0ms Command failed: timed out
+
+ ✓ test/main/CodeGenService.test.ts (7 tests) 17ms
+ ✓ test/shared/storyboardValidate.test.ts (14 tests) 16ms
+ ✓ test/renderer/api-schema.test.ts (5 tests) 10ms
+ ✓ test/renderer/event-bus.test.ts (3 tests) 14ms
+ ✓ test/shared/storyboardIds.test.ts (6 tests) 10ms
+ ✓ test/main/kubernetes.ipc.test.ts (3 tests) 9ms
+ ✓ test/shared/httpFile.test.ts (5 tests) 9ms
+ ✓ test/shared/storyboardMermaid.test.ts (8 tests) 14ms
+stderr | test/main/docker.ipc.test.ts > docker.ipc > AC-7: docker:list returns unavailable when the CLI is missing
+[docker] ps failed: spawn docker ENOENT
+
+ ✓ test/main/docker.ipc.test.ts (3 tests) 13ms
+ ✓ test/shared/prometheusParser.test.ts (6 tests) 9ms
+ ✓ test/renderer/kbChatSources.test.ts (5 tests) 10ms
+ ✓ test/renderer/stageColors.test.ts (2 tests) 6ms
+ ✓ test/renderer/spec-tickets-lib.test.ts (6 tests) 9ms
+ ✓ test/renderer/api-templates.test.ts (3 tests) 8ms
+ ✓ test/renderer/spec-tickets-kpis.test.ts (3 tests) 9ms
+ ✓ test/renderer/csp.test.ts (1 test) 6ms
+ ✓ test/renderer/imageAge.test.ts (3 tests) 6ms
+ ✓ test/shared/apiExplorer.test.ts (3 tests) 4ms
+ ✓ test/renderer/k8sAge.test.ts (2 tests) 7ms
+ ✓ test/shared/editableDocument.test.ts (3 tests) 6ms
+ ✓ test/shared/mcpText.test.ts (1 test) 5ms
+ ↓ test/main/omsSampleConfig.test.ts (3 tests | 3 skipped)
+stderr | test/renderer/KbChatPanel.test.tsx > KbChatPanel (SPEC-0062) > sends a question and shows the streamed answer (AC-1)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KbChatPanel (SPEC-0062) > shows the fallback notice (AC-3)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KbChatPanel (SPEC-0062) > lists sources and opens one in the viewer (AC-4)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/SettingsAiKeys.test.tsx (6 tests) 3717ms
+   ✓ SettingsView Save with an invalid variable name (SPEC-0063 AC-9) > is disabled from any tab while the draft holds an invalid name  3209ms
+stderr | test/renderer/KbChatPanel.test.tsx > KbChatPanel (SPEC-0062) > shows an error and re-enables input; Stop stops the run (AC-8)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > Knowledge Base view: document and chat take turns in the centre > switches between the document and the chat, keeping the conversation
+An update to KbSearchBar inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbTree inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KnowledgeBaseView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbSearchBar inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbTree inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KnowledgeBaseView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Presence inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > Knowledge Base view: document and chat take turns in the centre > switches between the document and the chat, keeping the conversation
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > Knowledge Base view: document and chat take turns in the centre > switches between the document and the chat, keeping the conversation
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > Knowledge Base view: document and chat take turns in the centre > opening a source from the chat shows that document
+An update to KbSearchBar inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbTree inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KnowledgeBaseView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbSearchBar inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbTree inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KnowledgeBaseView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ScrollArea inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > details are closed by default (AC-8)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > each source shows its best match, and its toggle lists every match (AC-1)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > details from the server text as it was JSON-encoded (AC-10)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > local sources show rank and distance, and a read document shows read (AC-2)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > run details show model, tokens, tool calls, duration and steps (AC-5)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > run details without usage say not reported (AC-5)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/MermaidDiagram.security.test.tsx (2 tests) 1789ms
+   ✓ MermaidDiagram security > sanitises script and handlers in diagram text  1785ms
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > run details show stopped, step limit and failed outcomes (AC-6)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/KbChatPanel.test.tsx > KB chat source and run details (SPEC-0065) > each answer keeps its own run details; clear removes them (AC-7)
+An update to KbChatPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/KbChatPanel.test.tsx (16 tests) 4267ms
+   ✓ KbChatPanel (SPEC-0062) > sends a question and shows the streamed answer (AC-1)  429ms
+   ✓ Knowledge Base view: document and chat take turns in the centre > switches between the document and the chat, keeping the conversation  747ms
+   ✓ Knowledge Base view: document and chat take turns in the centre > opening a source from the chat shows that document  386ms
+   ✓ KB chat source and run details (SPEC-0065) > run details show stopped, step limit and failed outcomes (AC-6)  615ms
+   ✓ KB chat source and run details (SPEC-0065) > each answer keeps its own run details; clear removes them (AC-7)  359ms
+stderr | test/renderer/StoryboardStepEditor.test.tsx > Step editor > limits the continuation of an alternate path to later steps plus retry and end, and flags duplicate ids
+Encountered two children with the same key, `Alternate path "alternate" needs both When and Then.`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+ ✓ test/renderer/KbHealthPanel.test.tsx (21 tests) 5761ms
+   ✓ KbHealthPanel (SPEC-0064) > shows stats and findings grouped by rule, errors first  484ms
+   ✓ Knowledge Base view health toggle (SPEC-0064) > opens the health panel, and a finding opens its document in the explorer  1719ms
+   ✓ Knowledge Base view and the health panel (SPEC-0064 review) > picking a document in the tree closes the health panel and shows it  453ms
+   ✓ Knowledge Base view and the health panel (SPEC-0064 review) > applying the index fix reloads the document tree (review)  453ms
+   ✓ Knowledge Base view and the health panel (SPEC-0064 review) > a finding for a file the explorer does not have keeps the panel open  563ms
+stderr | test/renderer/Dashboard.test.tsx > Dashboard > live refresh updates donut, legend and tiles
+An update to TicketTable inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/Dashboard.test.tsx > Dashboard > live refresh adds a new activity entry marked new
+An update to TicketTable inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/Dashboard.test.tsx (15 tests) 7944ms
+   ✓ Dashboard > shows the portfolio and no quick links or getting started  624ms
+   ✓ Dashboard > ticket progress card holds donut, your turn and activity  366ms
+   ✓ Dashboard > activity stays expanded after leaving and returning  665ms
+   ✓ Dashboard > signals feed lists entries newest first when expanded  412ms
+   ✓ Dashboard > your turn lists awaiting and blocked, mine first, and opens tickets  601ms
+   ✓ Dashboard > clicking a table row or Your turn entry opens the ticket  367ms
+   ✓ Dashboard > clicking a donut segment, legend entry or tile filters the ticket table and Clear resets it  957ms
+   ✓ Dashboard > the Active, In progress and Awaiting approval tiles filter the table; Task completion does not  456ms
+   ✓ Dashboard > clicking In progress or Awaiting approval again removes the filter  503ms
+   ✓ Dashboard > the stage select's cross-stage views list the same tickets as their tiles  1277ms
+   ✓ Dashboard > live refresh updates donut, legend and tiles  437ms
+   ✓ Dashboard > live refresh adds a new activity entry marked new  601ms
+ ✓ test/renderer/StoryboardStepEditor.test.tsx (14 tests) 7680ms
+   ✓ Step editor > saves the edited front matter and body with the step revision, then closes  1162ms
+   ✓ Step editor > on a stale revision, Overwrite resends the same patch with the latest revision  580ms
+   ✓ Step editor > on a stale revision, Reload drops the draft and shows the version on disk  1060ms
+   ✓ Step editor > keeps an unsaved draft in session storage and restores it when the editor reopens  995ms
+   ✓ Step editor > limits the continuation of an alternate path to later steps plus retry and end, and flags duplicate ids  538ms
+   ✓ Step editor > adds an input from an earlier output with its origin  360ms
+   ✓ Step editor > a drawn sketch is saved as an asset at once and referenced only on step save  734ms
+   ✓ Structure: wizard, reorder, insert, remove > the wizard creates a storyboard from a scanned root, domain, title, lanes and step titles  641ms
+   ✓ Structure: wizard, reorder, insert, remove > removing a step keeps its files unless the user explicitly chooses to delete them  766ms
+ ✓ test/renderer/StoryboardReader.test.tsx (15 tests) 3784ms
+   ✓ Storyboard reader > walks the journey with the keyboard and stops at the boundaries  646ms
+   ✓ Storyboard reader > keeps selection and hover in sync between Strip and Lanes  444ms
+   ✓ Storyboard reader > keeps presentation and reader layers in one state  358ms
+stderr | test/renderer/TicketTable.test.tsx > TicketTable (Dashboard) > new ticket from the dashboard opens it in Spec Tickets
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+ ✓ test/renderer/TicketTable.test.tsx (6 tests) 3425ms
+   ✓ TicketTable (Dashboard) > lists only my tickets by default and all after toggle  621ms
+   ✓ TicketTable (Dashboard) > stage, module and search filters and show archived drive the table  1625ms
+   ✓ TicketTable (Dashboard) > new ticket from the dashboard opens it in Spec Tickets  522ms
+ ✓ test/renderer/StoryboardPresentation.test.tsx (6 tests) 2558ms
+   ✓ Presentation mode > shows the title, the illustration or a placeholder, only "What happens" and a progress indicator  641ms
+   ✓ Presentation mode > moves with the arrow keys and shows an illustration when the step has one  385ms
+   ✓ Presentation mode > can overlay the alternate paths of a step  304ms
+   ✓ Presentation mode > shows each alternate path with its own sketch  351ms
+   ✓ Presentation mode > shows the step data with D or the Data button, and starts from the reader layers  607ms
+ ✓ test/renderer/StoryboardAiMenu.test.tsx (5 tests) 2573ms
+   ✓ AI assists in the step editor > are hidden when no provider is configured  905ms
+   ✓ AI assists in the step editor > apply a proposal to the draft only; nothing is saved until Save  1048ms
+   ✓ AI assists in the step editor > shows the error when an assist fails  359ms
+ ✓ test/renderer/DockerView.test.tsx (7 tests) 2267ms
+   ✓ DockerView > AC-6: updates container status on refresh without full reload  1032ms
+   ✓ DockerView > AC-8: retains last known list on transient failure  1026ms
+stderr | test/renderer/ApiExplorer.operations.test.tsx > API Explorer > saves the request as a template, writing undeclared file variables as values
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+ ✓ test/renderer/ApiExplorer.operations.test.tsx (9 tests) 2232ms
+   ✓ API Explorer > lists the operations per API and reports a spec that could not be read  340ms
+   ✓ API Explorer > send stays enabled with findings and is disabled for invalid JSON  333ms
+   ✓ API Explorer > path and query parameters build the URL; a GET has no body editor  309ms
+   ✓ API Explorer > saves the request as a template, writing undeclared file variables as values  382ms
+ ✓ test/renderer/TicketDetail.edit.test.tsx (8 tests) 1949ms
+   ✓ TicketDetail editing > offers Edit only on the current stage document  968ms
+stderr | test/renderer/TicketActions.test.tsx > TicketActions > runs note, block and reopen through input dialogs
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+stderr | test/renderer/TicketActions.test.tsx > TicketActions > runs note, block and reopen through input dialogs
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+stderr | test/renderer/TicketActions.test.tsx > TicketActions > runs note, block and reopen through input dialogs
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+stderr | test/renderer/TicketActions.test.tsx > TicketActions > unblock, autopilot and reopen of a blocked ticket
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+ ✓ test/renderer/SettingsView.test.tsx (7 tests) 1803ms
+   ✓ Settings > projectCard_showsValidationErrors  393ms
+   ✓ Settings > edits the storyboard roots, write access and size limits  384ms
+stderr | test/renderer/TicketActions.test.tsx > TicketActions > Withdraw… asks for a reason and runs the action; not offered when done or archived
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+stderr | test/renderer/TicketActions.test.tsx > TicketActions > approve needs confirmation and is hidden unless awaiting
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+ ✓ test/renderer/TicketActions.test.tsx (5 tests) 1377ms
+   ✓ TicketActions > shows exit code and output  304ms
+   ✓ TicketActions > runs note, block and reopen through input dialogs  457ms
+ ✓ test/renderer/KbTree.test.tsx (10 tests) 1299ms
+   ✓ Knowledge base tree: folders or types > shows folders by default, and types when switched  417ms
+ ✓ test/renderer/KubernetesView.test.tsx (10 tests) 1197ms
+ ✓ test/renderer/SignalsShell.test.tsx (2 tests) 1062ms
+   ✓ signals in the shell > status bar counts new critical and attention signals and opens the dashboard (AC-5)  876ms
+ ✓ test/renderer/StoryboardBrowser.test.tsx (6 tests) 1092ms
+   ✓ Storyboards browser > groups by domain and shows step count, status, trust and drift badges and a thumbnail strip  356ms
+ ✓ test/renderer/RequirementsView.test.tsx (5 tests) 790ms
+   ✓ Requirements view (SPEC-0061) > opens on a Capabilities tab listing each capability with its maturity  329ms
+stderr | test/renderer/ContractsView.test.tsx > Contracts view > Dashboard does not link to the removed views
+An update to SpecOverview inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SpecOverview inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to NewTicketDialog inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TicketTable inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Switch inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItem inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItem inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Switch inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItem inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItemText inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SelectItem inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Select inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/ContractsView.test.tsx (3 tests) 750ms
+   ✓ Contracts view > Contracts shows Editor, Domain Model and Code Generation tabs with their content  319ms
+stderr | test/renderer/NewTicketDialog.test.tsx > NewTicketDialog > shows the CLI rejection of a new ticket
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+stderr | test/renderer/NewTicketDialog.test.tsx > NewTicketDialog > shows the CLI rejection of a new ticket
+An update to SpecTicketsView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to NewTicketDialog inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SpecTicketsView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to NewTicketDialog inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SpecTicketsView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/NewTicketDialog.test.tsx > NewTicketDialog > selects the created ticket and shows the output
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+stderr | test/renderer/NewTicketDialog.test.tsx > NewTicketDialog > selects the created ticket and shows the output
+An update to SpecTicketsView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to NewTicketDialog inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SpecTicketsView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to NewTicketDialog inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SpecTicketsView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/NewTicketDialog.test.tsx (2 tests) 804ms
+   ✓ NewTicketDialog > shows the CLI rejection of a new ticket  541ms
+ ✓ test/renderer/AssistantView.test.tsx (7 tests) 743ms
+ ✓ test/renderer/TicketDetail.test.tsx (4 tests) 679ms
+   ✓ TicketDetail > main region and status rail  339ms
+ ✓ test/renderer/TicketSwitcher.test.tsx (5 tests) 663ms
+   ✓ TicketSwitcher > filters by id or title and selects with Enter or click  403ms
+stderr | test/renderer/MermaidDiagram.test.tsx > MermaidDiagram in MarkdownContent > shows error and source for invalid syntax and keeps rendering the rest
+Mermaid rendering failed: Error: Parse error on line 1
+    at Object.<anonymous> (C:\data\workspace\developer-cockpit\test\renderer\MermaidDiagram.test.tsx:13:43)
+    at Object.mockCall (file:///C:/data/workspace/developer-cockpit/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as render] (file:///C:/data/workspace/developer-cockpit/node_modules/tinyspy/dist/index.js:47:80)
+    at C:\data\workspace\developer-cockpit\src\renderer\components\MermaidDiagram.tsx:26:37
+
+stderr | test/renderer/MermaidDiagram.test.tsx > MermaidDiagram in MarkdownContent > copies the exact source to the clipboard
+An update to MermaidDiagram inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/WorkspaceSwitcher.test.tsx (5 tests) 802ms
+   ✓ WorkspaceSwitcher (SPEC-0086) > shows each workspace with its repo and switches after confirming (SPEC-0086 AC-6)  442ms
+ ✓ test/renderer/MermaidDiagram.test.tsx (7 tests) 691ms
+ ✓ test/renderer/DocumentEditor.guards.test.tsx (3 tests) 657ms
+   ✓ unsaved-edit guards > selecting another ticket, tab or view asks to confirm; cancel keeps edits and selection  479ms
+ ✓ test/renderer/Signals.test.tsx (4 tests) 550ms
+   ✓ Signals > activity starts collapsed with a summary of the latest entry (AC-2)  324ms
+ ✓ test/renderer/SpecTicketsView.test.tsx (2 tests) 469ms
+   ✓ SpecTicketsView (workspace) > workspace has a header with switcher, New ticket and All tickets, and no list  407ms
+ ✓ test/renderer/DocumentEditor.test.tsx (2 tests) 429ms
+ ✓ test/renderer/StageDonut.test.tsx (7 tests) 503ms
+stderr | test/renderer/MonitorView.test.tsx > MonitorView > the timeline lists status changes between polls
+An update to MonitorView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | test/renderer/MonitorView.test.tsx > MonitorView > the timeline lists status changes between polls
+An update to MonitorView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ test/renderer/MonitorView.test.tsx (4 tests) 597ms
+   ✓ MonitorView > showsOneTilePerServiceGroupedWithUpCount  397ms
+ ✓ test/renderer/TicketDetail.mermaid.test.tsx (1 test) 453ms
+   ✓ TicketDetail mermaid > renders a mermaid block in design.md as a diagram  450ms
+ ✓ test/renderer/specTickets-store.test.ts (10 tests) 116ms
+ ✓ test/renderer/FrontMatterPanel.test.tsx (8 tests) 345ms
+ ✓ test/renderer/monaco-loader.test.ts (2 tests) 49ms
+ ✓ test/renderer/docEditor-store.test.ts (8 tests) 28ms
+ ✓ test/renderer/MonitorTiles.test.tsx (4 tests) 267ms
+ ✓ test/renderer/CategoryTree.test.tsx (2 tests) 174ms
+ ✓ test/renderer/kbChatStore.test.ts (10 tests) 16ms
+ ✓ test/renderer/monitor-store.test.ts (8 tests) 14ms
+ ✓ test/renderer/specs-store.test.ts (2 tests) 6ms
+
+ Test Files  130 passed | 1 skipped (131)
+      Tests  834 passed | 16 skipped (850)
+   Start at  12:32:17
+   Duration  81.87s (transform 4.97s, setup 2.21s, collect 129.83s, tests 247.28s, environment 38.63s, prepare 21.13s)
+
+
+ RUN  v3.2.7 C:/data/workspace/developer-cockpit
+
+stdout | test/main/SpecTicketsService.perf.test.ts > SpecTicketsService performance > lists 50 tickets in under 1s
+[spec-cli] list --json 0 249ms
+
+stdout | test/main/SpecTicketsService.perf.test.ts > SpecTicketsService performance > lists 50 tickets in under 1s
+[spec-cli] list --json 0 247ms
+
+ ✓ test/main/SpecTicketsService.perf.test.ts (1 test) 1473ms
+   ✓ SpecTicketsService performance > lists 50 tickets in under 1s  510ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:33:40
+   Duration  1.92s (transform 88ms, setup 35ms, collect 84ms, tests 1.47s, environment 0ms, prepare 105ms)
+

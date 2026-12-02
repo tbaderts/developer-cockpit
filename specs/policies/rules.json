@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "id": "R01",
+      "policy": "P-04",
+      "type": "forbid-pattern",
+      "severity": "error",
+      "paths": ["src/main/**/*.ts"],
+      "pattern": "\\b(?:cp|child_process)\\.exec(?:Sync)?\\(|\\bexecSync\\(|shell:\\s*true",
+      "message": "run external commands with execFile/spawn and an argument list, never through a shell"
+    },
+    {
+      "id": "R02",
+      "policy": "P-03",
+      "type": "forbid-pattern",
+      "severity": "error",
+      "paths": ["src/renderer/**/*.{ts,tsx}"],
+      "pattern": "from ['\"](?:node:)?(?:fs|child_process)['\"]",
+      "message": "the renderer reaches the system only through the preload IPC (window.cockpit)"
+    }
+  ]
+}

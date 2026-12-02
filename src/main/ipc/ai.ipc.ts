@@ -59,7 +59,9 @@ interface Runtime {
   /** The config the current tools were built from (a config change rebuilds them). */
   toolsConfigKey: string | null;
   /** The KB chat's tool set, the URL it was built for and when (SPEC-0062). */
-  kbChat?: { url: string; set: KbChatToolSet; builtAt: number };
+  kbChat?: { url: string; set: KbChatToolSet; builtAt: number; kb: unknown };
+  /** The KB instance `tools` was built with (DC-0002). */
+  toolsKb?: unknown;
   /** KB chat runs whose tools are still being built (not yet in `services`). */
   starting: Set<string>;
   /** Runs stopped while starting: they end with `ai:done{aborted}` and never call the model. */
@@ -99,18 +101,21 @@ export function registerAiIpc(ipcMain: IpcMain, deps: AiIpcDeps): AiIpc {
    */
   const toolsFor = async (config: AiConfig): Promise<McpTools> => {
     const key = configKey(config);
-    if (runtime.tools && runtime.toolsConfigKey === key) return runtime.tools;
+    const kb = deps.kb();
+    // A workspace switch or KB root change gives the assistant a new KB: rebuild (DC-0002).
+    if (runtime.tools && runtime.toolsConfigKey === key && runtime.toolsKb === kb) return runtime.tools;
     await runtime.tools?.close().catch(() => {});
     let built: McpTools;
     try {
-      built = await McpToolRegistry.build(deps.kb(), config.mcpServers ?? [], console.warn);
+      built = await McpToolRegistry.build(kb, config.mcpServers ?? [], console.warn);
     } catch (err) {
       // MCP is the extension point; the KB tool alone keeps the assistant usable.
       console.warn(`[ai] tool registry failed, using KB search only: ${(err as Error).message}`);
-      built = await McpToolRegistry.build(deps.kb(), [], console.warn);
+      built = await McpToolRegistry.build(kb, [], console.warn);
     }
     runtime.tools = built;
     runtime.toolsConfigKey = key;
+    runtime.toolsKb = kb;
     return built;
   };
 
@@ -157,13 +162,15 @@ export function registerAiIpc(ipcMain: IpcMain, deps: AiIpcDeps): AiIpc {
   const kbChatToolsFor = async (config: AiConfig): Promise<KbChatToolSet> => {
     // The user's setting wins; else the project's knowledge server; else none (local tools).
     const url = config.knowledgeServerUrl?.trim() || deps.configService.getProject().config.knowledgeBase.serverUrl || DEFAULT_KNOWLEDGE_SERVER_URL;
+    const kb = deps.kb();
     const cached = runtime.kbChat;
-    if (cached && cached.url === url && (cached.set.source === 'knowledge-server' || Date.now() - cached.builtAt < KB_CHAT_RETRY_MS)) {
+    // A local set searches one KB instance: a switch to another workspace's KB rebuilds it (DC-0002).
+    if (cached && cached.url === url && (cached.set.source === 'knowledge-server' || (cached.kb === kb && Date.now() - cached.builtAt < KB_CHAT_RETRY_MS))) {
       return cached.set;
     }
     await cached?.set.close().catch(() => {});
-    const set = await KbChatTools.build(url, deps.kb(), console.warn);
-    runtime.kbChat = { url, set, builtAt: Date.now() };
+    const set = await KbChatTools.build(url, kb, console.warn);
+    runtime.kbChat = { url, set, builtAt: Date.now(), kb };
     return set;
   };
 

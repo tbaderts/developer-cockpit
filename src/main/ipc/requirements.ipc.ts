@@ -32,3 +32,8 @@ export function registerRequirementsIpc(ipcMain: IpcMain, configService: ConfigS
     return getReqService(configService).getActors();
   });
 }
+
+/** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */
+export function resetRequirementsIpc(): void {
+  reqService = null;
+}

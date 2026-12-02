@@ -154,3 +154,30 @@ describe('SpecTicketsService', () => {
     expect(ci.stdout).toContain('Policy check');
   });
 });
+
+describe('SpecTicketsService ticket ids (SPEC-0086)', () => {
+  let ws: Workspace;
+  afterEach(() => ws?.cleanup());
+
+  it('accepts ticket ids with any prefix (SPEC-0086 AC-8)', async () => {
+    ws = createWorkspace({ config: { idPrefix: 'DC' } });
+    ws.writeTicket('changes/DC-0001-first', ticketMeta('DC-0001', { status: 'plan', approvals: ['proposal'] }), {
+      proposal: proposalDoc(2),
+      tasks: tasksDoc(1, 2),
+    });
+    const svc = new SpecTicketsService(ws.root);
+
+    const list = await svc.listTickets();
+    expect(list.tickets.map((t) => t.id)).toEqual(['DC-0001']);
+    const detail = await svc.getTicket('DC-0001');
+    expect(detail).toMatchObject({ id: 'DC-0001', status: 'plan', tasks: { done: 1, total: 2 } });
+
+    const created = await svc.runAction({ kind: 'new', title: 'Second one', type: 'feature', modules: ['oms-core'], goal: 'A second ticket.' } as never);
+    expect(created.exitCode).toBe(0);
+    expect(created.stdout).toMatch(/Created DC-0002/);
+    expect((await svc.getTicket('DC-0002')).status).toBe('proposal');
+    // still a ticket id, never a path or a flag
+    await expect(svc.getTicket('../DC-0001')).rejects.toThrow(/invalid ticket id/);
+    await expect(svc.getTicket('dc-0001')).rejects.toThrow(/invalid ticket id/);
+  });
+});

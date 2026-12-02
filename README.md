@@ -21,7 +21,8 @@ comes from a `cockpit.yaml` file in the project's repository.
 | | Requirements | Capabilities, use cases, functional and non-functional requirements, actors |
 | | Storyboards | End-to-end journeys with sketches, prose and evidence |
 | | File Explorer | The workspace's files |
-| Infrastructure | Docker | Containers, stats and logs from the local Docker daemon |
+| Infrastructure | Docker | Containers, stats and logs from the local Docker daemon; image build age and outdated images (see below) |
+| | Kubernetes | Read-only view of a local cluster (`docker-desktop` by default): pods, deployments, services, pod logs (see below) |
 | | Monitoring | The project's services and metric panels (see below) |
 | System | AI Assistant, Settings | An agent with MCP tools; personal settings and AI keys |
 
@@ -38,8 +39,23 @@ npm test           # unit and component tests (Vitest)
 npm run typecheck
 ```
 
-The cockpit opens the Git repository it is started from. To point it at another project, set the
-workspace root in Settings, or start it with `COCKPIT_WORKSPACE_ROOT=/path/to/project`.
+The cockpit opens the Git repository it is started from. To point it at another project, use the
+workspace selector in the status bar, set the workspace root in Settings, or start it with
+`COCKPIT_WORKSPACE_ROOT=/path/to/project`.
+
+**Workspace selector.** The project name at the right of the status bar opens a list of
+repositories:
+- the current workspace;
+- the saved ones (`general.workspaces` in your settings);
+- the folders next to it that contain a `cockpit.yaml`.
+
+Each is shown with its project name and its GitHub `owner/name` (from the `origin` remote).
+Picking one asks for confirmation, saves it and moves the running cockpit to it without a restart:
+the knowledge base, files, Git, requirements, spec tickets, storyboards, file watching and the Help
+menu follow the new workspace, then the window reloads (in development `npm run dev` keeps running).
+Open documents and selections reset with the reload. Picking the current workspace does nothing. A
+saved folder that no longer exists is listed as unavailable. While `COCKPIT_WORKSPACE_ROOT` is set,
+the workspace cannot be switched. Changing the workspace root in Settings applies at the next start.
 
 ## The project file: `cockpit.yaml`
 
@@ -70,6 +86,49 @@ repository with the cockpit is like running its build: only open repositories yo
 Personal settings — theme, AI provider and keys, the workspace root — stay in
 `~/.developer-cockpit/config.json` (override the folder with `COCKPIT_CONFIG_DIR`). Settings that
 `cockpit.yaml` states are shown read-only there.
+
+## Docker
+
+The Docker view lists the local containers (`docker ps -a`, `docker stats`) and their logs. It is
+read-only. For each container it also shows whether the image is stale:
+
+- **Build age:** "built 2 d ago" under the image name, with the exact UTC time on hover.
+- **newer image:** the container's tag now resolves to a newer image than the one it runs. Recreate
+  the container.
+- **source changed:** for a service docker compose builds, its `build.context` has a commit, or a
+  modified uncommitted file, newer than the image. The hover text names the commit. Rebuild the
+  image.
+- A summary line counts the containers running an outdated image.
+
+Everything comes from Docker (`inspect`, `image inspect`, the `com.docker.compose.*` labels,
+`docker compose config`) and `git` in the build context, so it works for any compose project. The
+git and compose lookups run at most once a minute per project.
+
+Not checked:
+- services only in a non-default compose profile, or whose compose file needs environment variables
+  the cockpit was not started with (`docker compose config` runs with the cockpit's environment);
+- files a Dockerfile takes from outside its build context;
+- services that run an image another service builds;
+- newer tags or digests in remote registries.
+
+## Kubernetes
+
+The Kubernetes view is a read-only look at a local cluster through `kubectl` (on PATH, or
+`infrastructure.kubectlPath`). Turn it on in Settings → Infrastructure. It uses the kubeconfig
+context `docker-desktop` (Docker Desktop's cluster) unless you pick another one, for example a
+`k3d-…` cluster. The choice is saved in your personal settings.
+
+It shows:
+- the server version and ready nodes;
+- a namespace filter;
+- **Pods**: status as kubectl shows it, ready, restarts, age, node. Unhealthy pods and restarts are
+  highlighted. Click a pod for its last 200 log lines.
+- **Deployments** and **Services**.
+
+It refreshes every 5 s while open, and every kubectl call has a 10 s request timeout.
+
+Not included yet: actions (delete, scale, restart, apply, port-forward, exec), live log following,
+events, resource usage, and other resource kinds.
 
 ## Monitoring
 
@@ -121,17 +180,47 @@ or while it is unreachable, the chat uses the cockpit's own search and read tool
 
 `knowledgeBase.additionalRoots` lists more Markdown folders, for example a generated code wiki:
 `additionalRoots: [openwiki]`.
-- The Knowledge Base view shows each one as a top-level folder named after its last path segment.
-  The tree, the type view, search and the chat's local tools all cover it.
+- The Knowledge Base view's Folders tree shows one collapsible section per knowledge base, as
+  kb-explorer does: the main knowledge base first, then each additional root, each named after its
+  last path segment and showing its own folders. A root whose folder is missing is listed as unavailable. With no
+  additional roots, the tree is the plain folder tree. The type view, search and the chat's local
+  tools cover every root.
 - Its documents are addressed as `<name>/<path>` (`openwiki/quickstart.md`), so serve it from the
   knowledge server as a repository of that same name. KB chat citations then open in the view.
 - The KB health checker, requirements and storyboards stay on `root`.
+
+### Knowledge base health
+
+The Knowledge Base view's **Health** panel runs the project's checker (`knowledgeBase.checkScript`,
+`<script> <root> --repo <workspace> --json`) on the main knowledge base and shows its findings.
+- **Scope**: pick a knowledge base as a whole (`<name> (all)`) or one of its folders (subfolders
+  included; `root` is the knowledge base's own files). Documents, By type, By status and By folder
+  count the documents in the scope (front matter `type` and `status`; index.md and log.md not
+  counted), for every knowledge base, additional roots included. Errors, warnings and their counts
+  are limited to the scope. If a re-check finds the selected folder gone, the scope goes back to its
+  knowledge base.
+- The checker's requirement and review-age statistics cover the whole main knowledge base, so they
+  show only when it is selected as a whole.
+- Additional roots are not checked: their scope shows statistics only.
+- Findings are grouped by rule, errors first. A group with more than 10 findings starts collapsed;
+  click its rule to show them.
+- **Rule help**: a checker may add a `rules` object to its JSON report, and the panel then shows
+  each rule's text under its group:
+  `"rules": { "<RULE>": { "description": "what it checks", "fix": "how to clear a finding" } }`.
+  Both fields are optional.
 
 ## Spec workflow
 
 The Spec Tickets view drives the project's own spec CLI (`specs.cli`); the cockpit only calls it
 and shows the result, so the workflow rules live with the project. Approvals are recorded by the
 CLI under the Git user.
+
+Ticket ids carry the repository's prefix from its `specs/config.json` → `idPrefix` (`SPEC-0001`,
+`DC-0001`, …), and the view accepts any of them. This repository has its own tickets (`DC-nnnn`)
+in [specs/](specs/). Its policies are in `specs/policies/architecture-policies.md`, and
+`specs/project.md` is the guide for agents. The workflow engine is installed from the oms
+repository: `node ../oms/specs/tools/spec.mjs install . --check` reports whether it is current.
+Cockpit tickets before SPEC-0086 are in the oms archive.
 
 ## Other environment variables
 

@@ -12,6 +12,8 @@ export interface CockpitConfig {
 
 export interface GeneralConfig {
   workspaceRoot: string;
+  /** Repositories the workspace selector offers, newest first (SPEC-0086). */
+  workspaces?: string[];
   theme: 'light' | 'dark' | 'system';
   fontSize: number;
   sidebarCollapsed: boolean;
@@ -70,6 +72,10 @@ export interface InfrastructureConfig {
   /** Path to the `docker` CLI. Defaults to `docker` (found on PATH). Override for non-standard installs. */
   dockerPath?: string;
   kubernetesEnabled: boolean;
+  /** The kubeconfig context the Kubernetes view uses (SPEC-0085); unset: `docker-desktop`, else the current one. */
+  kubernetesContext?: string;
+  /** Path to the `kubectl` CLI. Defaults to `kubectl` (found on PATH). */
+  kubectlPath?: string;
   /** Extra `.http` files the API Explorer lists as templates, workspace-relative or absolute. */
   apiTemplateSources: string[];
 }

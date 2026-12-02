@@ -2,11 +2,13 @@ import * as fs from 'fs';
 import * as path from 'path';
 import matter from 'gray-matter';
 import Fuse from 'fuse.js';
-import type { KbDocument, KbCategory, KbRoot, KbSearchResult, KbTreeEntry, KbTypeGroup } from '../../shared/types/kb';
+import type { KbBase, KbDocument, KbCategory, KbRoot, KbScope, KbScopeStats, KbSearchResult, KbTreeEntry, KbTypeGroup } from '../../shared/types/kb';
 
 export class KbService {
   private documents: KbDocument[] = [];
   private fuse: Fuse<KbDocument> | null = null;
+  /** Roots whose folder was missing at the last scan (main root included). */
+  private missingRoots = new Set<string>();
 
   /**
    * @param kbPath the main knowledge base; its documents are addressed relative to it
@@ -22,6 +24,9 @@ export class KbService {
 
   async scan(): Promise<void> {
     this.documents = [];
+    this.missingRoots = new Set(
+      [this.kbPath, ...this.additionalRoots.map((r) => r.path)].filter((p) => !fs.existsSync(p)),
+    );
     await this.scanDirectory(this.kbPath, '');
     for (const root of this.additionalRoots) {
       await this.scanDirectory(root.path, root.name);
@@ -118,6 +123,40 @@ export class KbService {
     return sort(root);
   }
 
+  /**
+   * The folder tree split by knowledge base, as kb-explorer shows repositories (SPEC-0083): the main
+   * knowledge base first, then each additional root in configured order. An additional root's own
+   * folder is removed; its root-level documents go in a `root` folder, as the main base's do.
+   * Category ids stay those of getCategories, so getDocuments is unchanged.
+   */
+  getBases(): KbBase[] {
+    const categories = this.getCategories();
+    const extraNames = new Set(this.additionalRoots.map((r) => r.name));
+    const mainCategories = categories.filter((c) => !extraNames.has(c.id));
+    const main: KbBase = {
+      // the configured root's last folder, the name kb-server serves it under
+      name: path.basename(this.kbPath),
+      available: !this.missingRoots.has(this.kbPath),
+      documentCount: mainCategories.reduce((n, c) => n + c.documentCount, 0),
+      categories: mainCategories,
+    };
+    const extras = this.additionalRoots.map((root): KbBase => {
+      const own = categories.find((c) => c.id === root.name);
+      if (this.missingRoots.has(root.path) || !own) {
+        return { name: root.name, available: !this.missingRoots.has(root.path), documentCount: 0, categories: [] };
+      }
+      const rootDocs = this.getDocuments(root.name).length;
+      const rootFolder: KbCategory = { id: root.name, name: 'root', path: root.path, documentCount: rootDocs, subcategories: [] };
+      return {
+        name: root.name,
+        available: true,
+        documentCount: own.documentCount,
+        categories: rootDocs > 0 ? [...own.subcategories, rootFolder] : own.subcategories,
+      };
+    });
+    return [main, ...extras];
+  }
+
   /** The folder on disk of a category id: under its additional root when it starts with one's name, else under the main knowledge base. */
   private folderPath(id: string): string {
     if (id === 'root') return this.kbPath;
@@ -131,6 +170,50 @@ export class KbService {
     return this.documents
       .filter((d) => d.folder === folder && !isNavigation(d))
       .sort((x, y) => x.title.localeCompare(y.title));
+  }
+
+  /**
+   * Document counts of one knowledge base, or one folder of it, for the health panel (DC-0001); null
+   * when the base or folder is unknown. A folder counts its subfolders, except a base's `root` entry
+   * (`root`, or an additional root's own name), which holds only the base's own files.
+   */
+  getScopeStats(scope: KbScope): KbScopeStats | null {
+    const base = this.getBases().find((b) => b.name === scope.base);
+    if (!base) return null;
+    const extra = this.additionalRoots.find((r) => r.name === scope.base);
+    const extraNames = this.additionalRoots.map((r) => r.name);
+    const inBase = (doc: KbDocument) =>
+      extra ? doc.relativePath.startsWith(`${extra.name}/`) : !extraNames.some((n) => doc.relativePath.startsWith(`${n}/`));
+
+    // The folder the scope stands for, as a document's `folder` prefix; null for the whole base.
+    let folder: string | null = null;
+    let ownFilesOnly = false;
+    if (scope.folder !== undefined) {
+      const ids: string[] = [];
+      const collect = (list: KbCategory[]) => list.forEach((c) => { ids.push(c.id); collect(c.subcategories); });
+      collect(base.categories);
+      if (!ids.includes(scope.folder)) return null;
+      folder = scope.folder;
+      ownFilesOnly = folder === 'root' || folder === extra?.name;
+    }
+    // The base's own files: `root` in the main base, `<name>` in an additional one.
+    const baseFolder = extra ? extra.name : 'root';
+    const top = folder ?? baseFolder;
+
+    const stats: KbScopeStats = { documents: 0, byType: {}, byStatus: {}, byFolder: {} };
+    const add = (counts: Record<string, number>, key: string) => { counts[key] = (counts[key] ?? 0) + 1; };
+    for (const doc of this.documents) {
+      if (isNavigation(doc) || !inBase(doc)) continue;
+      const below = doc.folder === top ? '' : doc.folder.startsWith(`${top}/`) ? doc.folder.slice(top.length + 1) : null;
+      // the whole main base: every folder that is not root is below it
+      const rel = folder === null && !extra ? (doc.folder === 'root' ? '' : doc.folder) : below;
+      if (rel === null || (ownFilesOnly && rel !== '')) continue;
+      stats.documents++;
+      add(stats.byType, stringField(doc, 'type') ?? UNTYPED);
+      add(stats.byStatus, stringField(doc, 'status') ?? 'none');
+      add(stats.byFolder, rel === '' ? 'root' : rel.split('/')[0]);
+    }
+    return stats;
   }
 
   /**

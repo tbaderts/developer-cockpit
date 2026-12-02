@@ -2,6 +2,7 @@ import type { IpcMain } from 'electron';
 import type { ConfigService } from '../services/ConfigService';
 import { KbService } from '../services/KbService';
 import { OkfCli } from '../services/OkfCli';
+import type { KbScope, KbScopeStatsResult } from '../../shared/types/kb';
 
 let kbService: KbService | null = null;
 
@@ -28,6 +29,12 @@ export function registerKbIpc(ipcMain: IpcMain, configService: ConfigService, de
   ipcMain.handle('kb:getCategories', async () => {
     const svc = await getKbService(configService);
     return svc.getCategories();
+  });
+
+  // SPEC-0083: the folder tree split by knowledge base (main root, then additional roots).
+  ipcMain.handle('kb:getBases', async () => {
+    const svc = await getKbService(configService);
+    return svc.getBases();
   });
 
   ipcMain.handle('kb:getDocuments', async (_event, category: string) => {
@@ -58,6 +65,25 @@ export function registerKbIpc(ipcMain: IpcMain, configService: ConfigService, de
     return report;
   });
 
+  // DC-0001: document counts of one knowledge base or folder, for the health panel's scope.
+  ipcMain.handle('kb:getScopeStats', async (_event, scope: unknown): Promise<KbScopeStatsResult> => {
+    const s = scope as Partial<Record<keyof KbScope, unknown>> | null;
+    const nonEmpty = (v: unknown) => typeof v === 'string' && v.length > 0;
+    if (typeof s !== 'object' || s === null || !nonEmpty(s.base) || (s.folder !== undefined && !nonEmpty(s.folder))) {
+      return { ok: false, message: 'Invalid scope' };
+    }
+    const valid = { base: s.base as string, ...(s.folder !== undefined ? { folder: s.folder as string } : {}) };
+    try {
+      const stats = (await getKbService(configService)).getScopeStats(valid);
+      return stats
+        ? { ok: true, stats }
+        : { ok: false, message: `Unknown knowledge base or folder: ${valid.base}${valid.folder ? `/${valid.folder}` : ''}` };
+    } catch (e) {
+      console.warn('[kb] scope statistics failed:', e);
+      return { ok: false, message: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
   ipcMain.handle('kb:fixIndexes', async (_event, apply: unknown) => {
     const result = await okfCli().fixIndexes(configService.getKnowledgeBasePath(), apply === true);
     if (result.applied) {
@@ -67,4 +93,9 @@ export function registerKbIpc(ipcMain: IpcMain, configService: ConfigService, de
     }
     return result;
   });
+}
+
+/** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */
+export function resetKbIpc(): void {
+  kbService = null;
 }

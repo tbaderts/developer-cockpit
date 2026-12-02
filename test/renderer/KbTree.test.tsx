@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { KbTree } from '../../src/renderer/views/knowledge-base/KbTree';
 import { useKnowledgeBaseStore } from '../../src/renderer/stores/knowledgeBase';
-import type { KbCategory, KbTypeGroup } from '../../src/shared/types/kb';
+import type { KbBase, KbCategory, KbTypeGroup } from '../../src/shared/types/kb';
 
 const categories: KbCategory[] = [
   { id: 'domain', name: 'domain', path: '/kb/domain', documentCount: 1, subcategories: [] },
@@ -103,5 +103,92 @@ describe('Knowledge base tree: folders or types', () => {
     render(<KbTree categories={categories} onSelect={vi.fn()} />);
 
     expect(await screen.findByText('No documents found')).toBeTruthy();
+  });
+});
+
+describe('Knowledge base tree: one section per knowledge base (SPEC-0083)', () => {
+  const cat = (id: string, name: string, documentCount: number, subcategories: KbCategory[] = []): KbCategory => ({
+    id, name, path: `/x/${id}`, documentCount, subcategories,
+  });
+  const mainBase: KbBase = {
+    name: 'oms-knowledge-base', available: true, documentCount: 3,
+    categories: [cat('capabilities', 'capabilities', 1), cat('domain', 'domain', 1), cat('root', 'root', 1)],
+  };
+  const wikiBase: KbBase = {
+    name: 'openwiki', available: true, documentCount: 2,
+    categories: [cat('openwiki/oms-core', 'oms-core', 2)],
+  };
+  const flat = [...mainBase.categories, cat('openwiki', 'openwiki', 2, wikiBase.categories)];
+
+  const section = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+
+  it('shows one expanded section per knowledge base (SPEC-0083)', () => {
+    render(<KbTree categories={flat} bases={[mainBase, wikiBase]} onSelect={vi.fn()} />);
+
+    const sections = screen.getAllByRole('button').filter((b) => b.hasAttribute('data-kb-base'));
+    expect(sections.map((b) => b.getAttribute('data-kb-base'))).toEqual(['oms-knowledge-base', 'openwiki']);
+    expect(sections.every((b) => b.getAttribute('aria-expanded') === 'true')).toBe(true);
+    // each header shows its document count (AC-6)
+    expect(section('oms-knowledge-base').textContent).toContain('3');
+    expect(section('openwiki').textContent).toContain('2');
+
+    const main = section('oms-knowledge-base').parentElement!;
+    expect(within(main).getByText('domain')).toBeTruthy();
+    expect(within(main).queryByText('oms-core')).toBeNull();
+    const wiki = section('openwiki').parentElement!;
+    expect(within(wiki).getByText('oms-core')).toBeTruthy();
+    expect(within(wiki).queryByText('domain')).toBeNull();
+    // openwiki is a section, not a folder inside the main knowledge base
+    expect(screen.getAllByText('openwiki')).toHaveLength(1);
+  });
+
+  it('opens a document of an additional knowledge base (SPEC-0083)', async () => {
+    const getDocuments = vi.fn(async (id: string) =>
+      id === 'openwiki/oms-core'
+        ? [{ path: '/wiki/oms-core/outbox.md', relativePath: 'openwiki/oms-core/outbox.md', title: 'Outbox', frontmatter: {} }]
+        : [],
+    );
+    (window as unknown as { cockpit: { kb: Record<string, unknown> } }).cockpit.kb.getDocuments = getDocuments;
+    const onSelect = vi.fn();
+    render(<KbTree categories={flat} bases={[mainBase, wikiBase]} onSelect={onSelect} />);
+
+    fireEvent.click(within(section('openwiki').parentElement!).getByText('oms-core'));
+    fireEvent.click(await screen.findByText('Outbox'));
+
+    expect(getDocuments).toHaveBeenCalledWith('openwiki/oms-core');
+    expect(onSelect).toHaveBeenCalledWith('/wiki/oms-core/outbox.md');
+  });
+
+  it('collapses and expands a knowledge base section on its own (SPEC-0083)', () => {
+    render(<KbTree categories={flat} bases={[mainBase, wikiBase]} onSelect={vi.fn()} />);
+
+    fireEvent.click(section('openwiki'));
+    expect(section('openwiki').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('oms-core')).toBeNull();
+    expect(section('oms-knowledge-base').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('domain')).toBeTruthy();
+
+    fireEvent.click(section('openwiki'));
+    expect(section('openwiki').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('oms-core')).toBeTruthy();
+  });
+
+  it('shows an unavailable knowledge base disabled (SPEC-0083)', () => {
+    const missing: KbBase = { name: 'openwiki', available: false, documentCount: 0, categories: [] };
+    render(<KbTree categories={mainBase.categories} bases={[mainBase, missing]} onSelect={vi.fn()} />);
+
+    const row = screen.getByText('openwiki').closest('[aria-disabled]')!;
+    expect(row.getAttribute('aria-disabled')).toBe('true');
+    expect(row.tagName).not.toBe('BUTTON');
+    expect(row.textContent).toContain('unavailable');
+    expect(screen.queryByRole('button', { name: /^openwiki/ })).toBeNull();
+  });
+
+  it('keeps the plain folder tree with a single knowledge base (SPEC-0083)', () => {
+    render(<KbTree categories={mainBase.categories} bases={[mainBase]} onSelect={vi.fn()} />);
+
+    expect(screen.queryByText('oms-knowledge-base')).toBeNull();
+    expect(screen.getByText('capabilities')).toBeTruthy();
+    expect(screen.getByText('domain')).toBeTruthy();
   });
 });

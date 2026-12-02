@@ -1,7 +1,9 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { McpToolRegistry } from '../../src/main/ai/McpToolRegistry';
+import { KbChatTools } from '../../src/main/ai/KbChatTools';
 import type { IpcMain } from 'electron';
 import { registerAiIpc, type AiIpcDeps } from '../../src/main/ipc/ai.ipc';
 import { ConfigService } from '../../src/main/services/ConfigService';
@@ -127,6 +129,46 @@ describe('ai IPC', () => {
     expect(await ctx.invoke('ai:run', 'run-x', '')).toMatchObject({ ok: false, code: 'invalid' });
     await expect(ctx.invoke('ai:stop')).resolves.toBeUndefined();
     ctx.runtime.dispose();
+  });
+
+  it('the tool sets follow the assistant KB after a workspace switch (DC-0002)', async () => {
+    const ctx = await setup();
+    const kbA = fakeKb();
+    const kbB = fakeKb();
+    let current = kbA;
+    ctx.runtime.dispose();
+    const { ipcMain, invoke } = fakeIpcMain();
+    const builtWith: unknown[] = [];
+    const chatBuiltWith: unknown[] = [];
+    const build = vi.spyOn(McpToolRegistry, 'build').mockImplementation(async (kb) => {
+      builtWith.push(kb);
+      return { tools: {}, close: async () => {} } as never;
+    });
+    const chatBuild = vi.spyOn(KbChatTools, 'build').mockImplementation(async (_url, kb) => {
+      chatBuiltWith.push(kb);
+      return { source: 'local', tools: {}, close: async () => {} } as never;
+    });
+    const ai = registerAiIpc(ipcMain, { configService: ctx.configService, env: {}, kb: () => current, usage: ctx.tracker, broadcast: () => {} });
+    try {
+      const chat = [{ role: 'user', content: 'what is a fill?' }];
+      await invoke('ai:run', 'run-a', 'q');
+      await invoke('ai:kbChat', 'chat-a', chat);
+      await invoke('ai:run', 'run-a2', 'q');
+      await invoke('ai:kbChat', 'chat-a2', chat);
+      // same KB: the cached tool sets are reused
+      expect(builtWith).toEqual([kbA]);
+      expect(chatBuiltWith).toEqual([kbA]);
+      // AC-5: the switch gives the assistant B's KB; the next runs search B, not A
+      current = kbB;
+      await invoke('ai:run', 'run-b', 'q');
+      await invoke('ai:kbChat', 'chat-b', chat);
+      expect(builtWith).toEqual([kbA, kbB]);
+      expect(chatBuiltWith).toEqual([kbA, kbB]);
+    } finally {
+      ai.dispose();
+      build.mockRestore();
+      chatBuild.mockRestore();
+    }
   });
 
   it('ai:usage returns the accumulated usage summary', async () => {

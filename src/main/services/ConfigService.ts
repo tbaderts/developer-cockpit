@@ -55,6 +55,16 @@ export function resolveStoryboardsConfig(config: StoryboardsConfig, env: NodeJS.
 }
 
 /** COCKPIT_WORKSPACE_ROOT replaces the configured workspace for this process only (end-to-end runs); it is never saved. */
+/**
+ * Optional `infrastructure` settings: absent from DEFAULT_CONFIG, so `load` must not mistake them for
+ * removed ones (SPEC-0085 review). Add each new optional infrastructure key here.
+ */
+const OPTIONAL_INFRASTRUCTURE_KEYS: ReadonlySet<string> = new Set<keyof CockpitConfig['infrastructure']>([
+  'dockerPath',
+  'kubernetesContext',
+  'kubectlPath',
+]);
+
 function withWorkspaceOverride(config: CockpitConfig): CockpitConfig {
   const root = process.env.COCKPIT_WORKSPACE_ROOT;
   return root ? { ...config, general: { ...config.general, workspaceRoot: root } } : config;
@@ -116,7 +126,7 @@ export class ConfigService {
         const merged = this.merge(DEFAULT_CONFIG, loaded);
         // Settings the cockpit no longer has (API base URLs now come from cockpit.yaml).
         const infra = merged.infrastructure as unknown as Record<string, unknown>;
-        const removed = Object.keys(infra).filter((k) => !(k in DEFAULT_CONFIG.infrastructure) && k !== 'dockerPath');
+        const removed = Object.keys(infra).filter((k) => !(k in DEFAULT_CONFIG.infrastructure) && !OPTIONAL_INFRASTRUCTURE_KEYS.has(k));
         for (const k of removed) delete infra[k];
         const keys = options.migrateKeys?.(merged) ?? { config: merged, changed: false };
         const config = keys.config;
@@ -140,6 +150,14 @@ export class ConfigService {
       fs.mkdirSync(this.configDir, { recursive: true });
     }
     fs.writeFileSync(this.configFile, JSON.stringify(config, null, 2), 'utf-8');
+  }
+
+  /**
+   * Switches the saved workspace (SPEC-0086): only `general.workspaceRoot` and `general.workspaces`
+   * change in the user's own settings, so nothing the project file states is written into them.
+   */
+  async saveWorkspace(root: string, workspaces: string[]): Promise<void> {
+    await this.save({ ...this.config, general: { ...this.config.general, workspaceRoot: root, workspaces } });
   }
 
   getConfig(): CockpitConfig {

@@ -65,6 +65,18 @@ export class WatcherService {
     return () => this.pathListeners.delete(listener);
   }
 
+  /**
+   * Watches another workspace (DC-0002): closes the current watcher and starts again on the new root
+   * and project paths if it was running. Path listeners and extra paths are kept.
+   */
+  retarget(workspaceRoot: string, projectPaths: string[]): void {
+    const running = this.watcher !== null;
+    this.stop();
+    this.workspaceRoot = workspaceRoot;
+    this.projectPaths = [...projectPaths];
+    if (running) this.start();
+  }
+
   /** Files outside the fixed folders, such as extra API Explorer template sources; replaces the previous set. */
   setExtraPaths(paths: string[]): void {
     const previous = this.extraPaths;

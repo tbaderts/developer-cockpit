@@ -47,3 +47,8 @@ export function registerSpecTicketsIpc(ipcMain: IpcMain, configService: ConfigSe
     },
   );
 }
+
+/** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */
+export function resetSpecTicketsIpc(): void {
+  specTicketsService = null;
+}

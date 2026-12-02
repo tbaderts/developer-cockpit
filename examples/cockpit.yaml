@@ -7,7 +7,7 @@ project:
 
 knowledgeBase:
   root: knowledge-base                       # Markdown documentation the Knowledge Base view reads
-  # additionalRoots: [wiki]                  # optional: more Markdown folders, shown as <name>/ next to it
+  # additionalRoots: [wiki]                  # optional: more Markdown folders, each its own section in the tree
   checkScript: tools/okf-check/okf-check.mjs # optional checker the KB health panel runs
   # stateDiagramDoc: domain/order-state.md   # optional: steps may link to its stateDiagram transitions
   # serverUrl: http://localhost:8091/mcp     # optional knowledge server (MCP) for the KB chat

@@ -157,4 +157,21 @@ describe('storyboards IPC', () => {
     runtime!.onWatcherPath(path.join(ws.root, 'knowledge-base/capabilities/functional-requirements/FR-002-x.md'), 'add');
     expect((await invoke('storyboards:links')).requirements).toEqual(['FR-001', 'FR-002']);
   });
+
+  it('reconfigure on another workspace lists its storyboards (DC-0002)', async () => {
+    const { invoke, configService } = await setup();
+    expect((await invoke('storyboards:scan')).catalogue.map((s: { id: string }) => s.id)).toEqual(['buy-gold-mobile']);
+    // workspace B: no storyboards, its own requirement
+    const other = createStoryboardWorkspace();
+    try {
+      other.write({ 'knowledge-base/capabilities/functional-requirements/FR-009-other.md': md({ id: 'FR-009', title: 'Other' }) });
+      await configService.saveWorkspace(other.root, [other.root, ws.root]);
+      runtime!.reconfigure(configService.getConfig());
+      // AC-5
+      expect((await invoke('storyboards:scan')).catalogue).toEqual([]);
+      expect((await invoke('storyboards:links')).requirements).toEqual(['FR-009']);
+    } finally {
+      other.cleanup();
+    }
+  });
 });

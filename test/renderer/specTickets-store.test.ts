@@ -94,6 +94,19 @@ describe('useSpecTicketsStore', () => {
     expect(api.list).toHaveBeenCalled();
   });
 
+  it('picks up the created id of any prefix (SPEC-0086 AC-8)', async () => {
+    const api = mockCockpit();
+    api.run.mockResolvedValue({ exitCode: 0, stdout: 'Created KS-0012 in specs/changes/KS-0012-x\nNext: Fill proposal.md', stderr: '', awaitingApproval: false });
+    api.list.mockResolvedValue({ user: 'Alice', types: ['feature'], errors: [], tickets: [summary('KS-0012')] });
+    api.get.mockResolvedValue(detail('KS-0012'));
+
+    const created = await useSpecTicketsStore.getState().run({ kind: 'new', title: 'X', type: 'feature', modules: ['kb-server'] } as never);
+
+    expect(created).toBe('KS-0012');
+    expect(useSpecTicketsStore.getState().selectedId).toBe('KS-0012');
+    expect(api.get).toHaveBeenCalledWith('KS-0012');
+  });
+
   // SPEC-0040: a withdrawn ticket moves to the archive; the open detail stays, now showing it withdrawn.
   it('keeps a withdrawn ticket open by showing archived tickets', async () => {
     const api = mockCockpit();

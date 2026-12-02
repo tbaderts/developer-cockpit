@@ -59,13 +59,15 @@ export interface Workspace {
  * A throw-away git workspace containing a copy of the spec tooling (specs/tools, templates,
  * policies, config.json) from the toolkit fixture. Tests never touch a repository's own specs/.
  */
-export function createWorkspace(opts: { user?: string } = {}): Workspace {
+export function createWorkspace(opts: { user?: string; config?: Record<string, unknown> } = {}): Workspace {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-spec-'));
   const specs = path.join(root, 'specs');
   for (const dir of ['tools', 'templates', 'policies']) {
     fs.cpSync(path.join(SPEC_TOOLKIT, dir), path.join(specs, dir), { recursive: true });
   }
-  fs.copyFileSync(path.join(SPEC_TOOLKIT, 'config.json'), path.join(specs, 'config.json'));
+  // `config` overrides keys of the toolkit's config.json, e.g. `{ idPrefix: 'DC' }` (SPEC-0086).
+  const config = { ...JSON.parse(fs.readFileSync(path.join(SPEC_TOOLKIT, 'config.json'), 'utf8')), ...(opts.config ?? {}) };
+  fs.writeFileSync(path.join(specs, 'config.json'), JSON.stringify(config, null, 2));
   fs.mkdirSync(path.join(specs, 'changes'), { recursive: true });
   fs.mkdirSync(path.join(specs, 'archive'), { recursive: true });
   fs.writeFileSync(path.join(specs, 'changes', '.gitkeep'), '');

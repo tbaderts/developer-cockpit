@@ -87,6 +87,38 @@ describe('kb.ipc health tools (SPEC-0064)', () => {
   });
 });
 
+describe('kb.ipc knowledge bases (SPEC-0083)', () => {
+  it('kb:getBases returns the grouped tree (SPEC-0083)', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-ipc-bases-'));
+    try {
+      const kbPath = path.join(root, 'oms-knowledge-base');
+      fs.mkdirSync(path.join(kbPath, 'domain'), { recursive: true });
+      fs.writeFileSync(path.join(kbPath, 'domain', 'order.md'), doc('Order'));
+      const wikiPath = path.join(root, 'openwiki');
+      fs.mkdirSync(path.join(wikiPath, 'oms-core'), { recursive: true });
+      fs.writeFileSync(path.join(wikiPath, 'oms-core', 'outbox.md'), doc('Outbox'));
+      const configService = {
+        getWorkspaceRoot: () => root,
+        getKnowledgeBasePath: () => kbPath,
+        getAdditionalKnowledgeRoots: () => [
+          { name: 'openwiki', path: wikiPath },
+          { name: 'later', path: path.join(root, 'later') },
+        ],
+      } as unknown as ConfigService;
+      const { ipcMain, invoke } = fakeIpcMain();
+      registerKbIpc(ipcMain, configService);
+
+      expect(await invoke('kb:getBases')).toEqual([
+        { name: 'oms-knowledge-base', available: true, documentCount: 1, categories: [expect.objectContaining({ id: 'domain' })] },
+        { name: 'openwiki', available: true, documentCount: 1, categories: [expect.objectContaining({ id: 'openwiki/oms-core' })] },
+        { name: 'later', available: false, documentCount: 0, categories: [] },
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('kb.ipc type view', () => {
   it('kb:getTypeGroups groups the configured knowledge base by OKF type', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-ipc-types-'));
@@ -103,6 +135,56 @@ describe('kb.ipc type view', () => {
       ]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('kb.ipc scope statistics (DC-0001)', () => {
+  it('kb:getScopeStats returns the counts, and ok false for an unknown or invalid scope', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-ipc-scope-'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const kbPath = path.join(root, 'kb');
+      fs.mkdirSync(path.join(kbPath, 'domain'), { recursive: true });
+      fs.writeFileSync(path.join(kbPath, 'domain', 'order.md'), '---\ntype: Domain Concept\nstatus: draft\ntitle: Order\n---\n# Order\n');
+      const configService = { getWorkspaceRoot: () => root, getKnowledgeBasePath: () => kbPath, getAdditionalKnowledgeRoots: () => [] } as unknown as ConfigService;
+      const { ipcMain, invoke } = fakeIpcMain();
+      registerKbIpc(ipcMain, configService);
+
+      expect(await invoke('kb:getScopeStats', { base: 'kb', folder: 'domain' })).toEqual({
+        ok: true,
+        stats: { documents: 1, byType: { 'Domain Concept': 1 }, byStatus: { draft: 1 }, byFolder: { root: 1 } },
+      });
+      expect(await invoke('kb:getScopeStats', { base: 'kb', folder: 'nope' })).toEqual({
+        ok: false,
+        message: 'Unknown knowledge base or folder: kb/nope',
+      });
+      for (const bad of [undefined, 'kb', { base: '' }, { base: 'kb', folder: 3 }, { base: 'kb', folder: '' }]) {
+        expect(await invoke('kb:getScopeStats', bad)).toEqual({ ok: false, message: 'Invalid scope' });
+      }
+    } finally {
+      warn.mockRestore();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('kb.ipc scope statistics errors (DC-0001 review)', () => {
+  it('kb:getScopeStats logs and returns ok false when scanning fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const configService = {
+        getWorkspaceRoot: () => os.tmpdir(),
+        getKnowledgeBasePath: () => { throw new Error('no knowledge base configured'); },
+        getAdditionalKnowledgeRoots: () => [],
+      } as unknown as ConfigService;
+      const { ipcMain, invoke } = fakeIpcMain();
+      registerKbIpc(ipcMain, configService);
+
+      expect(await invoke('kb:getScopeStats', { base: 'kb' })).toEqual({ ok: false, message: 'no knowledge base configured' });
+      expect(warn).toHaveBeenCalledWith('[kb] scope statistics failed:', expect.any(Error));
+    } finally {
+      warn.mockRestore();
     }
   });
 });

@@ -24,6 +24,24 @@ export interface DockerContainer {
   memory: string;
   /** Published ports, e.g. "0.0.0.0:8090->8090/tcp". '' when none. */
   ports: string;
+  /** When the container's image was built (RFC 3339, `docker image inspect` `.Created`). Absent if unknown (SPEC-0084). */
+  imageCreated?: string;
+  /** True when the container's tag now resolves to a different image than the one it runs (SPEC-0084). */
+  newerImage?: boolean;
+  /** Set when the compose build context changed after the image was built (SPEC-0084). */
+  sourceChange?: DockerSourceChange;
+}
+
+/** A change to a compose service's build context made after its image was built (SPEC-0084). */
+export interface DockerSourceChange {
+  /** `commit`: a commit touched the context; `uncommitted`: a modified working-tree file did. */
+  kind: 'commit' | 'uncommitted';
+  /** When the newest change happened (RFC 3339). */
+  at: string;
+  /** Short hash, for `commit`. */
+  commit?: string;
+  /** Commit subject, for `commit`. */
+  subject?: string;
 }
 
 /** The result of `docker:list`. `ok: false` with `code` and `message` when the daemon is unreachable. */

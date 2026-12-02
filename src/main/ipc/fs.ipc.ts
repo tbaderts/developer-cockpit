@@ -24,3 +24,8 @@ export function registerFsIpc(ipcMain: IpcMain, configService: ConfigService): v
     return getFsService(configService).stat(path);
   });
 }
+
+/** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */
+export function resetFsIpc(): void {
+  fsService = null;
+}

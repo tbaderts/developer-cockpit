@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, FileText, Folder, Layers } from 'lucide-react';
-import type { KbCategory, KbTreeEntry, KbTypeGroup } from '@shared/types/kb';
+import { ChevronDown, ChevronRight, Database, FileText, Folder, Layers } from 'lucide-react';
+import type { KbBase, KbCategory, KbTreeEntry, KbTypeGroup } from '@shared/types/kb';
 import { useKnowledgeBaseStore, type KbTreeView } from '@/stores/knowledgeBase';
 import { cn } from '@/lib/utils';
 import { CategoryTree } from './CategoryTree';
 
 interface KbTreeProps {
   categories: KbCategory[];
+  /** The folder tree per knowledge base (SPEC-0083); with fewer than two, the plain folder tree shows. */
+  bases?: KbBase[];
   onSelect: (path: string) => void;
 }
 
@@ -19,7 +21,7 @@ const VIEWS: { id: KbTreeView; label: string; icon: typeof Folder }[] = [
  * The knowledge base tree: browse by folder, or by OKF type as in the OKF explorer (capabilities by
  * maturity, requirements functional / non-functional). The type groups load when first shown.
  */
-export function KbTree({ categories, onSelect }: KbTreeProps) {
+export function KbTree({ categories, bases = [], onSelect }: KbTreeProps) {
   const { treeView, setTreeView, typeGroups, loadTypeGroups } = useKnowledgeBaseStore();
   const [typesLoaded, setTypesLoaded] = useState(false);
 
@@ -55,8 +57,22 @@ export function KbTree({ categories, onSelect }: KbTreeProps) {
       </div>
 
       {treeView === 'folders' ? (
-        <CategoryTree categories={categories} onSelect={onSelect} />
-      ) : !typesLoaded && typeGroups.length === 0 ? null : typeGroups.length === 0 ? (
+        bases.length > 1 ? (
+          <div className="space-y-1">
+            {bases.map((base) =>
+              base.available ? (
+                <BaseSection key={base.name} base={base}>
+                  <CategoryTree categories={base.categories} onSelect={onSelect} />
+                </BaseSection>
+              ) : (
+                <UnavailableBase key={base.name} name={base.name} />
+              ),
+            )}
+          </div>
+        ) : (
+          <CategoryTree categories={categories} onSelect={onSelect} />
+        )
+      ) :!typesLoaded && typeGroups.length === 0 ? null : typeGroups.length === 0 ? (
         <p className="px-2 py-4 text-sm text-muted-foreground">No documents found</p>
       ) : (
         <div className="space-y-1">
@@ -65,6 +81,43 @@ export function KbTree({ categories, onSelect }: KbTreeProps) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** One knowledge base in the Folders tree, collapsible, as kb-explorer shows a repository (SPEC-0083). */
+function BaseSection({ base, children }: { base: KbBase; children: React.ReactNode }) {
+  const [expanded, setExpanded] = useState(true);
+  return (
+    <div>
+      <button
+        onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+        data-kb-base={base.name}
+        className="flex w-full items-center gap-2 rounded px-2 py-1 text-sm font-medium hover:bg-accent"
+      >
+        {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        <Database className="h-4 w-4 text-muted-foreground" />
+        <span className="flex-1 text-left truncate">{base.name}</span>
+        <span className="text-xs font-normal text-muted-foreground">{base.documentCount}</span>
+      </button>
+      {expanded && <div className="ml-2">{children}</div>}
+    </div>
+  );
+}
+
+/** A configured knowledge base whose folder is missing: listed, but nothing to open. */
+function UnavailableBase({ name }: { name: string }) {
+  return (
+    <div
+      aria-disabled="true"
+      title="The knowledge base folder was not found"
+      className="flex w-full items-center gap-2 px-2 py-1 text-sm font-medium text-muted-foreground"
+    >
+      <span className="h-3 w-3" />
+      <Database className="h-4 w-4" />
+      <span className="flex-1 truncate">{name}</span>
+      <span className="rounded border border-border px-1.5 text-[10px] font-normal">unavailable</span>
     </div>
   );
 }

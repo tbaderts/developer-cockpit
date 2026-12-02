@@ -10,12 +10,14 @@ const api: CockpitAPI = {
   },
   kb: {
     getCategories: () => ipcRenderer.invoke('kb:getCategories'),
+    getBases: () => ipcRenderer.invoke('kb:getBases'),
     getDocuments: (category) => ipcRenderer.invoke('kb:getDocuments', category),
     getTypeGroups: () => ipcRenderer.invoke('kb:getTypeGroups'),
     getDocument: (path) => ipcRenderer.invoke('kb:getDocument', path),
     search: (query) => ipcRenderer.invoke('kb:search', query),
     health: () => ipcRenderer.invoke('kb:health'),
     fixIndexes: (apply) => ipcRenderer.invoke('kb:fixIndexes', apply),
+    getScopeStats: (scope) => ipcRenderer.invoke('kb:getScopeStats', scope),
   },
   fs: {
     readDir: (path) => ipcRenderer.invoke('fs:readDir', path),
@@ -107,6 +109,17 @@ const api: CockpitAPI = {
   docker: {
     list: () => ipcRenderer.invoke('docker:list'),
     logs: (container: string, lines?: number) => ipcRenderer.invoke('docker:logs', container, lines),
+  },
+  workspaces: {
+    list: () => ipcRenderer.invoke('workspaces:list'),
+    select: (path) => ipcRenderer.invoke('workspaces:select', path),
+  },
+  k8s: {
+    contexts: () => ipcRenderer.invoke('k8s:contexts'),
+    status: (context) => ipcRenderer.invoke('k8s:status', context),
+    namespaces: (context) => ipcRenderer.invoke('k8s:namespaces', context),
+    list: (context, kind, namespace) => ipcRenderer.invoke('k8s:list', context, kind, namespace),
+    logs: (context, namespace, pod, container) => ipcRenderer.invoke('k8s:logs', context, namespace, pod, container),
   },
   monitor: {
     config: () => ipcRenderer.invoke('monitor:config'),

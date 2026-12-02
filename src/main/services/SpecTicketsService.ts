@@ -47,7 +47,8 @@ interface CliStatus extends CliTicket {
   next: string;
 }
 
-const ID_PATTERN = /^SPEC-\d{4}$/;
+/** `<PREFIX>-nnnn`: the prefix is the repository's `specs/config.json` → `idPrefix` (SPEC-0086). */
+const ID_PATTERN = /^[A-Z][A-Z0-9]{0,7}-\d{4}$/;
 const TASK_PATTERN = /^T-\d+$/;
 const MAX_DOCUMENT_BYTES = 1024 * 1024;
 // Log entries per ticket in the list; the Dashboard's activity feed shows at most this many in total.

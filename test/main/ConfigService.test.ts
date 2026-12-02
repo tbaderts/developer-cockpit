@@ -41,6 +41,16 @@ describe('ConfigService contract paths', () => {
     expect(readSaved().infrastructure).not.toHaveProperty('omsCoreUrl');
   });
 
+  it('keeps the optional Docker and Kubernetes settings across a restart (SPEC-0085 AC-6)', async () => {
+    const infrastructure = { ...DEFAULT_CONFIG.infrastructure, dockerPath: 'C:/d/docker.exe', kubernetesContext: 'k3d-dev', kubectlPath: 'C:/k/kubectl.exe' };
+    writeSaved({ ...DEFAULT_CONFIG, infrastructure });
+
+    const config = await new ConfigService(dir).load();
+
+    expect(config.infrastructure).toMatchObject({ dockerPath: 'C:/d/docker.exe', kubernetesContext: 'k3d-dev', kubectlPath: 'C:/k/kubectl.exe' });
+    expect(readSaved().infrastructure).toMatchObject({ kubernetesContext: 'k3d-dev', kubectlPath: 'C:/k/kubectl.exe' });
+  });
+
   it.skipIf(!fs.existsSync(path.join(REPO_ROOT, '.git')))('an empty workspace root is filled from the repo the app runs inside (needs the cockpit inside a git repository)', async () => {
     const saved = { ...DEFAULT_CONFIG, general: { ...DEFAULT_CONFIG.general, workspaceRoot: '' } };
     writeSaved(saved);

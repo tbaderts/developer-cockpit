@@ -5,6 +5,7 @@ import { useConfigStore } from '@/stores/config';
 import { useSignalsStore } from '@/stores/signals';
 import { useNavigationStore } from '@/stores/navigation';
 import { cn } from '@/lib/utils';
+import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
 export function StatusBar() {
   const connected = useConnectionStatus();
@@ -26,7 +27,11 @@ export function StatusBar() {
         <SignalsIndicator />
       </div>
       <div className="flex min-w-0 items-center gap-4">
-        <span className="truncate max-w-80" title={workspaceRoot}>{workspaceRoot}</span>
+        {window.cockpit?.workspaces ? (
+          <WorkspaceSwitcher />
+        ) : (
+          <span className="truncate max-w-80" title={workspaceRoot}>{workspaceRoot}</span>
+        )}
       </div>
     </footer>
   );

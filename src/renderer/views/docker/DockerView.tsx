@@ -2,7 +2,56 @@ import React, { useEffect, useRef } from 'react';
 import { Container, Terminal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDockerStore } from '@/stores/docker';
-import type { DockerContainer } from '@shared/types/docker';
+import type { DockerContainer, DockerSourceChange } from '@shared/types/docker';
+import { formatImageAge, formatUtc } from '@/lib/imageAge';
+
+/** A container runs an outdated image when its tag moved on or its source changed since the build (SPEC-0084). */
+function isOutdated(c: DockerContainer): boolean {
+  return !!c.newerImage || !!c.sourceChange;
+}
+
+function sourceChangeTitle(change: DockerSourceChange): string {
+  const what = change.kind === 'commit' ? `Commit ${change.commit ?? ''} ${change.subject ?? ''}`.replace(/\s+/g, ' ').trim() : 'Uncommitted changes';
+  return `${what} at ${formatUtc(change.at)}, after the image was built; rebuild the image`;
+}
+
+function Badge({ children, title, testId }: { children: React.ReactNode; title: string; testId: string }) {
+  return (
+    <span
+      title={title}
+      data-testid={testId}
+      className="rounded border border-amber-300 bg-amber-50 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** The image name, when it was built (exact UTC time on hover) and the outdated badges (SPEC-0084). */
+function ImageCell({ c }: { c: DockerContainer }) {
+  const age = formatImageAge(c.imageCreated);
+  const exact = formatUtc(c.imageCreated);
+  return (
+    <td className="px-3 py-2 text-muted-foreground" title={exact ? `Built ${exact}` : undefined}>
+      <div>{c.image}</div>
+      {(age || isOutdated(c)) && (
+        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs">
+          {age && <span>{age}</span>}
+          {c.newerImage && (
+            <Badge testId={`docker-newer-image-${c.name}`} title="The tag now points to a newer image; recreate the container">
+              newer image
+            </Badge>
+          )}
+          {c.sourceChange && (
+            <Badge testId={`docker-source-changed-${c.name}`} title={sourceChangeTitle(c.sourceChange)}>
+              source changed
+            </Badge>
+          )}
+        </div>
+      )}
+    </td>
+  );
+}
 
 /** Maps a container status to a CSS class for the status dot. */
 function statusColor(status: string): string {
@@ -121,6 +170,12 @@ export function DockerView() {
         <p className="text-sm text-muted-foreground">Loading containers…</p>
       )}
 
+      {containers && containers.some(isOutdated) && (
+        <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="docker-outdated-summary">
+          {containers.filter(isOutdated).length} of {containers.length} containers run an outdated image
+        </p>
+      )}
+
       {containers && (
         <div className="overflow-x-auto rounded-md border border-border">
           <table className="w-full text-left text-sm">
@@ -154,7 +209,7 @@ export function DockerView() {
                       {c.name}
                     </button>
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">{c.image}</td>
+                  <ImageCell c={c} />
                   <td className="px-3 py-2">{c.health || '—'}</td>
                   <td className="px-3 py-2">{c.cpu || '—'}</td>
                   <td className="px-3 py-2">{c.memory || '—'}</td>

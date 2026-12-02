@@ -1,7 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { useNavigationStore, type ViewId } from '@/stores/navigation';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
-import { PlaceholderView } from '@/components/PlaceholderView';
 
 const DashboardView = lazy(() => import('@/views/dashboard/DashboardView').then(m => ({ default: m.DashboardView })));
 const SettingsView = lazy(() => import('@/views/settings/SettingsView').then(m => ({ default: m.SettingsView })));
@@ -28,7 +27,7 @@ const VIEW_MAP: Record<ViewId, React.LazyExoticComponent<React.FC>> = {
   'git-overview': GitOverviewView,
   'branch-manager': BranchManagerView,
   docker: lazy(() => import('@/views/docker/DockerView').then(m => ({ default: m.DockerView }))),
-  kubernetes: lazy(() => Promise.resolve({ default: () => <PlaceholderView name="Kubernetes" /> })),
+  kubernetes: lazy(() => import('@/views/kubernetes/KubernetesView').then(m => ({ default: m.KubernetesView }))),
   monitoring: lazy(() => import('@/views/monitor/MonitorView').then(m => ({ default: m.MonitorView }))),
   'ai-chat': lazy(() => import('@/views/assistant/AssistantView').then((m) => ({ default: m.AssistantView }))),
 };

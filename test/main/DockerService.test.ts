@@ -130,4 +130,26 @@ describe('DockerService', () => {
     expect(result.ok).toBe(false);
     expect(result.code).toBe('unavailable');
   });
+
+  it('SPEC-0084: listContainers returns the rows with their image freshness', async () => {
+    const { execFile } = makeExecFile({ psOutput: PS_OUTPUT.slice(0, 1), statsOutput: STATS_OUTPUT });
+    const annotate = vi.fn(async (rows: DockerContainer[]) => rows.map((r) => ({ ...r, imageCreated: '2026-11-29T15:54:40Z', newerImage: true })));
+    const svc = new DockerService(execFile as never, 'docker', { annotate } as never);
+    const result = await svc.listContainers();
+    expect(annotate).toHaveBeenCalledOnce();
+    expect(result.containers?.[0]).toMatchObject({ name: 'oms-core', cpu: '0.42%', imageCreated: '2026-11-29T15:54:40Z', newerImage: true });
+  });
+
+  it('SPEC-0084 AC-7: listContainers still returns ok when freshness throws', async () => {
+    const { execFile } = makeExecFile({ psOutput: PS_OUTPUT, statsOutput: STATS_OUTPUT });
+    const annotate = vi.fn(async () => {
+      throw new Error('unexpected');
+    });
+    const svc = new DockerService(execFile as never, 'docker', { annotate } as never);
+    const result = await svc.listContainers();
+    expect(result.ok).toBe(true);
+    expect(result.containers).toHaveLength(PS_OUTPUT.length);
+    expect(result.containers?.[0]).toMatchObject({ name: 'oms-core', image: 'oms-core:latest', cpu: '0.42%' });
+    expect(result.containers?.[0].imageCreated).toBeUndefined();
+  });
 });

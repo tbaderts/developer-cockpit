@@ -1,9 +1,11 @@
 import type { CockpitConfig } from './config';
 import type { ApiCatalog, ApiRequest, ApiResponse, HistoryEntry, SaveTemplateRequest, SaveTemplateResult, TemplateSource } from '../apiExplorer';
-import type { KbDocument, KbCategory, KbSearchResult, KbHealthReport, KbIndexFixResult, KbTypeGroup } from './kb';
+import type { KbBase, KbDocument, KbCategory, KbSearchResult, KbHealthReport, KbIndexFixResult, KbTypeGroup, KbScope, KbScopeStatsResult } from './kb';
 import type { AiKeySetResult, AiKeyStatus, AiProviderId, AiRunOptions, AiRunStartResult, AiStatus, AiUsageSummary, KbChatMessage, KbChatStartResult } from './ai';
 import type { FsEntry, FsStat } from './fs';
 import type { DockerStats, DockerLogs } from './docker';
+import type { K8sContexts, K8sItems, K8sKind, K8sResult, K8sStatus } from './kubernetes';
+import type { WorkspaceEntry, WorkspaceSelectResult } from './workspaces';
 import type { MonitorConfigResult, MonitorPoll } from './monitor';
 import type { ProjectConfigResult } from '../projectConfig';
 import type { Capability, UseCase, FunctionalRequirement, NonFunctionalRequirement, Actor } from './requirements';
@@ -44,6 +46,8 @@ export interface CockpitAPI {
   // Knowledge Base
   kb: {
     getCategories(): Promise<KbCategory[]>;
+    /** The folder tree split by knowledge base: the main root first, then the additional roots (SPEC-0083). */
+    getBases(): Promise<KbBase[]>;
     getDocuments(category: string): Promise<KbDocument[]>;
     /** Every document grouped by OKF type, for the tree's type view. */
     getTypeGroups(): Promise<KbTypeGroup[]>;
@@ -53,6 +57,8 @@ export interface CockpitAPI {
     health(): Promise<KbHealthReport>;
     /** The links folder indexes miss: listed (`apply` false) or added. */
     fixIndexes(apply: boolean): Promise<KbIndexFixResult>;
+    /** Document counts of one knowledge base or folder (DC-0001). */
+    getScopeStats(scope: KbScope): Promise<KbScopeStatsResult>;
   };
 
   // File System
@@ -178,6 +184,29 @@ export interface CockpitAPI {
     list(): Promise<DockerStats>;
     /** Returns the last `lines` of a container's logs (default 200). */
     logs(container: string, lines?: number): Promise<DockerLogs>;
+  };
+
+  // Workspaces (SPEC-0086): the repositories the cockpit can switch to.
+  workspaces: {
+    /** The current workspace, the saved ones and the sibling folders with a cockpit.yaml. */
+    list(): Promise<WorkspaceEntry[]>;
+    /**
+     * Saves the choice and moves the running app to it, then reloads the page (DC-0002, no restart);
+     * `ok: false` for a path that is not listed or is gone, a pinned workspace or a failed save.
+     */
+    select(path: string): Promise<WorkspaceSelectResult>;
+  };
+
+  // Kubernetes (SPEC-0085): read-only view of a kubeconfig context through kubectl.
+  k8s: {
+    /** The kubeconfig's contexts and the one to use (saved choice, else docker-desktop, else current). */
+    contexts(): Promise<K8sResult<K8sContexts>>;
+    status(context: string): Promise<K8sResult<K8sStatus>>;
+    namespaces(context: string): Promise<K8sResult<string[]>>;
+    /** Pods, deployments or services; `namespace` '' for all namespaces. */
+    list<K extends K8sKind>(context: string, kind: K, namespace: string): Promise<K8sResult<K8sItems[K]>>;
+    /** The last 200 lines of a pod's (container's) log. */
+    logs(context: string, namespace: string, pod: string, container?: string): Promise<K8sResult<string>>;
   };
 
   // Monitoring (SPEC-0076): the services and panels configured in the project's cockpit.yaml.

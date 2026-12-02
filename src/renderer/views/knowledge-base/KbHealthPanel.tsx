@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, Wrench } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { KbFinding, KbHealthReport, KbIndexChange } from '@shared/types/kb';
+import type { KbBase, KbCategory, KbFinding, KbHealthReport, KbIndexChange, KbScope, KbScopeStatsResult } from '@shared/types/kb';
 
 interface KbHealthPanelProps {
   /** Opens a document by its path relative to the knowledge base; false when there is no such document. */
@@ -32,18 +32,54 @@ function StatTable({ title, counts }: { title: string; counts: Record<string, nu
 }
 
 /** Findings by rule, errors first, then by rule name. */
-function groupFindings(report: KbHealthReport): { rule: string; severity: 'error' | 'warning'; findings: KbFinding[] }[] {
+function groupFindings(errors: KbFinding[], warnings: KbFinding[]): { rule: string; severity: 'error' | 'warning'; findings: KbFinding[] }[] {
   const groups = new Map<string, { rule: string; severity: 'error' | 'warning'; findings: KbFinding[] }>();
   const add = (f: KbFinding, severity: 'error' | 'warning') => {
     const key = `${severity}:${f.rule}`;
     if (!groups.has(key)) groups.set(key, { rule: f.rule, severity, findings: [] });
     groups.get(key)!.findings.push(f);
   };
-  report.errors.forEach((f) => add(f, 'error'));
-  report.warnings.forEach((f) => add(f, 'warning'));
+  errors.forEach((f) => add(f, 'error'));
+  warnings.forEach((f) => add(f, 'warning'));
   return [...groups.values()].sort((a, b) =>
     a.severity === b.severity ? a.rule.localeCompare(b.rule) : a.severity === 'error' ? -1 : 1);
 }
+
+/** Rule groups with more findings than this start collapsed (DC-0001). */
+const COLLAPSE_OVER = 10;
+
+/** The scope selector's entries: each base as a whole, then its folders depth-first (DC-0001). */
+function scopeOptions(bases: KbBase[]): { label: string; scope: KbScope }[] {
+  return bases.flatMap((base) => {
+    const folders: { label: string; scope: KbScope }[] = [];
+    const walk = (list: KbCategory[]) =>
+      list.forEach((c) => {
+        // an additional root's folder ids start with its name; its own files are the `root` entry
+        const label = c.id === base.name ? c.name : c.id.startsWith(`${base.name}/`) ? c.id.slice(base.name.length + 1) : c.id;
+        folders.push({ label: `— ${label}`, scope: { base: base.name, folder: c.id } });
+        walk(c.subcategories);
+      });
+    walk(base.categories);
+    return [{ label: `${base.name} (all)`, scope: { base: base.name } }, ...folders];
+  });
+}
+
+/** The scope itself when it still exists, else its base as a whole, else the first base. */
+function fitScope(scope: KbScope | null, bases: KbBase[]): KbScope | null {
+  if (!bases.length) return null;
+  const base = scope && bases.find((b) => b.name === scope.base);
+  if (!base) return { base: bases[0].name };
+  if (scope.folder === undefined) return scope;
+  return scopeOptions([base]).some((o) => o.scope.folder === scope.folder) ? scope : { base: base.name };
+}
+
+/** Whether a finding's file (bundle-relative, `/`-separated) lies in a folder of the main base; `root` is the bundle's own files. */
+function inFolder(file: string, folder: string): boolean {
+  const dir = file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : 'root';
+  return folder === 'root' ? dir === 'root' : dir === folder || dir.startsWith(`${folder}/`);
+}
+
+const helpText = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null);
 
 /**
  * Health of the knowledge base (SPEC-0064): the checker's statistics, its errors and warnings by
@@ -56,6 +92,10 @@ export function KbHealthPanel({ onOpenDocument, onIndexesFixed }: KbHealthPanelP
   const [plan, setPlan] = useState<KbIndexChange[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bases, setBases] = useState<KbBase[]>([]);
+  const [scope, setScope] = useState<KbScope | null>(null);
+  const [scopeStats, setScopeStats] = useState<{ key: string; result: KbScopeStatsResult } | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const check = useCallback(async () => {
     setLoading(true);
@@ -64,6 +104,14 @@ export function KbHealthPanel({ onOpenDocument, onIndexesFixed }: KbHealthPanelP
       setReport(await window.cockpit.kb.health());
     } catch (e) {
       setError(message(e));
+    }
+    // After the check, which rescans: the bases and their folders as they are now (DC-0001).
+    try {
+      const next = await window.cockpit.kb.getBases();
+      setBases(next);
+      setScope((s) => fitScope(s, next));
+    } catch (e) {
+      setError((prev) => prev ?? message(e));
     } finally {
       setLoading(false);
     }
@@ -72,6 +120,21 @@ export function KbHealthPanel({ onOpenDocument, onIndexesFixed }: KbHealthPanelP
   useEffect(() => {
     void check();
   }, [check]);
+
+  // Statistics of the selected scope. Only the latest request's answer is kept, and it is shown
+  // only while its scope is still the selected one.
+  const scopeKey = scope ? JSON.stringify(scope) : null;
+  const lastRequest = useRef(0);
+  useEffect(() => {
+    if (!scopeKey) return;
+    const request = ++lastRequest.current;
+    window.cockpit.kb
+      .getScopeStats(JSON.parse(scopeKey) as KbScope)
+      .catch((e: unknown): KbScopeStatsResult => ({ ok: false, message: message(e) }))
+      .then((result) => {
+        if (lastRequest.current === request) setScopeStats({ key: scopeKey, result });
+      });
+  }, [scopeKey, bases]);
 
   const preview = async () => {
     setBusy(true);
@@ -120,7 +183,21 @@ export function KbHealthPanel({ onOpenDocument, onIndexesFixed }: KbHealthPanelP
   };
 
   const stats = report?.stats;
-  const groups = report ? groupFindings(report) : [];
+  const options = scopeOptions(bases);
+  // The checker checks the main base only; its findings are bundle-relative.
+  const isMain = !!scope && bases[0]?.name === scope.base;
+  const wholeMain = isMain && scope?.folder === undefined;
+  const inScope = (f: KbFinding) => isMain && (scope?.folder === undefined || inFolder(f.file, scope.folder));
+  const errors = report ? report.errors.filter(inScope) : [];
+  const warnings = report ? report.warnings.filter(inScope) : [];
+  const groups = groupFindings(errors, warnings);
+  const current = scopeStats && scopeStats.key === scopeKey ? scopeStats.result : null;
+  const counts = current?.ok ? current.stats : null;
+
+  const selectScope = (value: string) => {
+    setScope(JSON.parse(value) as KbScope);
+    setExpanded({});
+  };
 
   return (
     <div className="space-y-5">
@@ -179,25 +256,47 @@ export function KbHealthPanel({ onOpenDocument, onIndexesFixed }: KbHealthPanelP
         </section>
       )}
 
-      {report && stats && (
-        <>
-          <section aria-label="Summary" className="grid grid-cols-3 gap-3">
-            {[
-              ['Documents', stats.documents],
-              ['Errors', report.errors.length],
-              ['Warnings', report.warnings.length],
-            ].map(([label, n]) => (
-              <div key={label} className="rounded-md border border-border p-3">
-                <div className="text-xs text-muted-foreground">{label}</div>
-                <div className="text-2xl font-semibold tabular-nums">{n}</div>
-              </div>
-            ))}
-          </section>
+      {options.length > 0 && scope && (
+        <select
+          aria-label="Scope"
+          className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          value={JSON.stringify(scope)}
+          onChange={(e) => selectScope(e.target.value)}
+        >
+          {options.map((o) => (
+            <option key={JSON.stringify(o.scope)} value={JSON.stringify(o.scope)}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
 
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            <StatTable title="By type" counts={stats.byType} />
-            <StatTable title="By status" counts={stats.byStatus} />
-            <StatTable title="By folder" counts={stats.byFolder} />
+      {(counts || (report && isMain)) && (
+        <section aria-label="Summary" className="grid grid-cols-3 gap-3">
+          {([
+            ['Documents', counts?.documents ?? '–'],
+            ...(report && isMain ? [['Errors', errors.length], ['Warnings', warnings.length]] : []),
+          ] as [string, number | string][]).map(([label, n]) => (
+            <div key={label} className="rounded-md border border-border p-3">
+              <div className="text-xs text-muted-foreground">{label}</div>
+              <div className="text-2xl font-semibold tabular-nums">{n}</div>
+            </div>
+          ))}
+        </section>
+      )}
+      {current && !current.ok && <p className="text-sm text-muted-foreground">{current.message}</p>}
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        {counts && (
+          <>
+            <StatTable title="By type" counts={counts.byType} />
+            <StatTable title="By status" counts={counts.byStatus} />
+            <StatTable title="By folder" counts={counts.byFolder} />
+          </>
+        )}
+        {/* The checker counts these over the whole main base only. */}
+        {stats && wholeMain && (
+          <>
             <StatTable title="Requirements by implementation" counts={stats.requirements.byImplementation} />
             <StatTable title="Requirements by priority" counts={stats.requirements.byPriority} />
             <StatTable
@@ -208,36 +307,68 @@ export function KbHealthPanel({ onOpenDocument, onIndexesFixed }: KbHealthPanelP
                 'No updated date': stats.reviewAge.unknown,
               }}
             />
-          </div>
-          {stats.drift === 'unavailable' && (
-            <p className="text-xs text-muted-foreground">Source drift was not checked: git could not date the sources.</p>
-          )}
+          </>
+        )}
+      </div>
+      {stats && wholeMain && stats.drift === 'unavailable' && (
+        <p className="text-xs text-muted-foreground">Source drift was not checked: git could not date the sources.</p>
+      )}
 
-          <section aria-label="Findings" className="space-y-3">
-            {groups.length === 0 && <p className="text-sm text-muted-foreground">No errors or warnings.</p>}
-            {groups.map((g) => (
-              <div key={`${g.severity}:${g.rule}`}>
+      {scope && !isMain && (
+        <p className="text-sm text-muted-foreground">
+          {`The checker only checks the main knowledge base (${bases[0]?.name}); ${scope.base} has statistics only.`}
+        </p>
+      )}
+
+      {report && isMain && (
+        <section aria-label="Findings" className="space-y-3">
+          {groups.length === 0 && <p className="text-sm text-muted-foreground">No errors or warnings.</p>}
+          {groups.map((g) => {
+            const key = `${g.severity}:${g.rule}`;
+            const isOpen = expanded[key] ?? g.findings.length <= COLLAPSE_OVER;
+            const help = report.rules?.[g.rule];
+            const description = helpText(help?.description);
+            const fix = helpText(help?.fix);
+            return (
+              <div key={key}>
                 <div className="mb-1 flex items-center gap-2">
                   <Badge variant={g.severity === 'error' ? 'destructive' : 'outline'}>{g.severity}</Badge>
-                  <h4 className="text-sm font-semibold">{`${g.rule} (${g.findings.length})`}</h4>
+                  <h4 className="text-sm font-semibold">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      className="hover:underline"
+                      onClick={() => setExpanded((prev) => ({ ...prev, [key]: !isOpen }))}
+                    >
+                      {`${g.rule} (${g.findings.length})`}
+                    </button>
+                  </h4>
                 </div>
-                <ul className="space-y-0.5">
-                  {g.findings.map((f, i) => (
-                    <li key={i}>
-                      <button
-                        type="button"
-                        className="w-full rounded px-1 text-left text-xs hover:bg-accent"
-                        onClick={() => void open(f.file)}
-                      >
-                        <code>{f.file}</code> <span className="text-muted-foreground">{f.message}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {(description || fix) && (
+                  <div className="mb-1 space-y-0.5 text-xs text-muted-foreground">
+                    {description && <p>{description}</p>}
+                    {fix && <p>{`How to fix: ${fix}`}</p>}
+                  </div>
+                )}
+                {isOpen && (
+                  <ul className="space-y-0.5">
+                    {g.findings.map((f, i) => (
+                      <li key={i}>
+                        <button
+                          type="button"
+                          className="w-full rounded px-1 text-left text-xs hover:bg-accent"
+                          onClick={() => void open(f.file)}
+                        >
+                          <code>{f.file}</code> <span className="text-muted-foreground">{f.message}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            ))}
-          </section>
-        </>
+            );
+          })}
+        </section>
       )}
     </div>
   );
