@@ -40,3 +40,4 @@ switching workspace should not restart or exit the cockpit (in dev it currently 
 - 2026-12-02 11:34 — autopilot switched off: no progress after 2 continuation prompts at stage verify
 - 2026-12-02 11:35 — verify → done
 - 2026-12-02 11:35 — autopilot off
+- 2026-12-02 11:38 — archived
