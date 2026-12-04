@@ -18,6 +18,18 @@ vi.mock('mermaid', () => ({ default: mermaid }));
 
 const FLOW = 'flowchart LR\n  A --> B';
 
+// jsdom has no PointerEvent, so fireEvent.pointer* would drop clientX/pointerId.
+if (typeof window.PointerEvent === 'undefined') {
+  class PointerEventPolyfill extends MouseEvent {
+    pointerId: number;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+    }
+  }
+  window.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
+}
+
 function setTheme(theme: 'light' | 'dark') {
   useConfigStore.setState({
     config: { ...useConfigStore.getState().config, general: { ...useConfigStore.getState().config.general, theme } },
@@ -114,6 +126,49 @@ describe('MermaidDiagram in MarkdownContent', () => {
     await waitFor(() => expect(error).toHaveBeenCalledWith('Copying the diagram source failed:', expect.any(Error)));
     expect(button.innerHTML).toBe(iconBefore);
     error.mockRestore();
+  });
+
+  it('opens the diagram full screen from the expand button and zooms in and out', async () => {
+    render(<MarkdownContent content={`\`\`\`mermaid\n${FLOW}\n\`\`\``} />);
+    await screen.findByTestId('mermaid-diagram');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand diagram' }));
+
+    const dialog = await screen.findByRole('dialog');
+    const viewport = screen.getByTestId('mermaid-zoom-viewport');
+    expect(viewport.querySelector('svg')).toBeTruthy();
+    const level = screen.getByTestId('mermaid-zoom-level');
+    expect(level.textContent).toBe('100%');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(level.textContent).toBe('125%');
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+    expect(level.textContent).toBe('80%');
+
+    fireEvent.keyDown(dialog, { key: '+' });
+    fireEvent.keyDown(dialog, { key: '+' });
+    expect(level.textContent).toBe('125%');
+    fireEvent.click(screen.getByRole('button', { name: 'Fit to window' }));
+    expect(level.textContent).toBe('100%');
+  });
+
+  it('zooms with the mouse wheel, pans by dragging and opens on double-click', async () => {
+    render(<MarkdownContent content={`\`\`\`mermaid\n${FLOW}\n\`\`\``} />);
+    fireEvent.doubleClick(await screen.findByTestId('mermaid-diagram'));
+
+    const viewport = await screen.findByTestId('mermaid-zoom-viewport');
+    const stage = viewport.firstElementChild as HTMLElement;
+    fireEvent.wheel(viewport, { deltaY: -500, clientX: 0, clientY: 0 });
+    expect(Number(screen.getByTestId('mermaid-zoom-level').textContent!.replace('%', ''))).toBeGreaterThan(100);
+
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 40, clientY: 30 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+    expect(stage.style.transform).toMatch(/^translate\(30px, 20px\) scale\(/);
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('leaves other code blocks and inline code unchanged', () => {
