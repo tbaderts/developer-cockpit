@@ -2,7 +2,7 @@ import React from 'react';
 import {
   LayoutDashboard, FileCode, Globe,
   GitBranch, GitMerge, BookOpen, ClipboardList, Clapperboard, FolderOpen,
-  Container, Ship, Activity, Bot, Settings, ListChecks,
+  Container, Ship, Activity, Bot, Settings, ListChecks, Workflow,
   ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -11,7 +11,7 @@ import { useNavigationStore, NAV_ITEMS, type ViewId } from '@/stores/navigation'
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   LayoutDashboard, FileCode, Globe,
   GitBranch, GitMerge, BookOpen, ClipboardList, Clapperboard, FolderOpen,
-  Container, Ship, Activity, Bot, Settings, ListChecks,
+  Container, Ship, Activity, Bot, Settings, ListChecks, Workflow,
 };
 
 export function Sidebar() {

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { CiBadge } from '@/components/CiBadge';
+import { stateForCommit, useCiStore } from '@/stores/ci';
 import type { GitLogEntry } from '@shared/types/git';
 
 interface CommitLogProps {
@@ -25,6 +27,7 @@ function formatRelativeDate(dateString: string): string {
 }
 
 export function CommitLog({ log, selectedHash, onSelect }: CommitLogProps) {
+  const ciRuns = useCiStore((s) => s.badgeRuns);
   return (
     <ScrollArea className="h-full">
       <Table>
@@ -37,14 +40,19 @@ export function CommitLog({ log, selectedHash, onSelect }: CommitLogProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {log.map((entry) => (
+          {log.map((entry) => {
+            const ciState = stateForCommit(ciRuns, entry.hash);
+            return (
             <TableRow
               key={entry.hash}
               className={`cursor-pointer ${selectedHash === entry.hash ? 'bg-muted' : ''}`}
               onClick={() => onSelect(entry)}
             >
               <TableCell className="font-mono text-xs text-muted-foreground">
-                {entry.hash.substring(0, 7)}
+                <span className="inline-flex items-center gap-1.5">
+                  {entry.hash.substring(0, 7)}
+                  {ciState && <CiBadge state={ciState} compact />}
+                </span>
               </TableCell>
               <TableCell className="max-w-md truncate text-sm">{entry.message}</TableCell>
               <TableCell className="text-xs text-muted-foreground">{entry.author}</TableCell>
@@ -52,7 +60,8 @@ export function CommitLog({ log, selectedHash, onSelect }: CommitLogProps) {
                 {formatRelativeDate(entry.date)}
               </TableCell>
             </TableRow>
-          ))}
+            );
+          })}
           {log.length === 0 && (
             <TableRow>
               <TableCell colSpan={4} className="text-center text-muted-foreground">

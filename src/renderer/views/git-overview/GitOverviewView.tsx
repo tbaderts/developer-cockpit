@@ -1,5 +1,6 @@
 import React, { useEffect, useCallback, useRef } from 'react';
 import { useGitStore } from '@/stores/git';
+import { useCiStore } from '@/stores/ci';
 import { useEventBus } from '@/hooks/useEventBus';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { StatusPanel } from './StatusPanel';
@@ -27,6 +28,8 @@ export function GitOverviewView() {
 
   useEffect(() => {
     refreshAll();
+    // CI badges on the commit log (DC-0003): one request, reused for 30 s.
+    void useCiStore.getState().loadBadges();
   }, [refreshAll]);
 
   const handleFileChange = useCallback(() => {
@@ -41,6 +44,7 @@ export function GitOverviewView() {
 
   const handleRefresh = useCallback(() => {
     refreshAll();
+    void useCiStore.getState().loadBadges(true);
   }, [refreshAll]);
 
   const diffContent = selectedCommit ? currentDiff?.raw ?? null : fileDiff;

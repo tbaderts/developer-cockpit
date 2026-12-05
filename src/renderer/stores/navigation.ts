@@ -8,6 +8,7 @@ export type ViewId =
   | 'api-explorer'
   | 'git-overview'
   | 'branch-manager'
+  | 'builds'
   | 'knowledge-base'
   | 'requirements'
   | 'storyboards'
@@ -32,6 +33,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'api-explorer', label: 'API Explorer', group: 'Development', icon: 'Globe' },
   { id: 'git-overview', label: 'Git Overview', group: 'Source Control', icon: 'GitBranch' },
   { id: 'branch-manager', label: 'Branch Manager', group: 'Source Control', icon: 'GitMerge' },
+  { id: 'builds', label: 'Builds', group: 'Source Control', icon: 'Workflow' },
   { id: 'knowledge-base', label: 'Knowledge Base', group: 'Knowledge', icon: 'BookOpen' },
   { id: 'requirements', label: 'Requirements', group: 'Knowledge', icon: 'ClipboardList' },
   { id: 'storyboards', label: 'Storyboards', group: 'Knowledge', icon: 'Clapperboard' },

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useGitStore } from '@/stores/git';
+import { useCiStore } from '@/stores/ci';
 import { BranchList } from './BranchList';
 import { BranchActions } from './BranchActions';
 
@@ -10,6 +11,8 @@ export function BranchManagerView() {
   useEffect(() => {
     refreshBranches();
     refreshStatus();
+    // CI badges (DC-0003): one request for all branches, reused for 30 s.
+    void useCiStore.getState().loadBadges();
   }, [refreshBranches, refreshStatus]);
 
   const currentBranch = branches.find((b) => b.name === selectedBranch) ?? null;

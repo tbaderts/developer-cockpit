@@ -18,6 +18,8 @@ import { registerStoryboardsIpc, type StoryboardsIpc } from './ipc/storyboards.i
 import { registerAiIpc, type AiIpc } from './ipc/ai.ipc';
 import { registerDockerIpc } from './ipc/docker.ipc';
 import { registerKubernetesIpc } from './ipc/kubernetes.ipc';
+import { registerCiIpc, resetCiIpc } from './ipc/ci.ipc';
+import { CiTokenStore } from './services/ci/CiTokenStore';
 import { registerWorkspacesIpc } from './ipc/workspaces.ipc';
 import { registerMonitorIpc } from './ipc/monitor.ipc';
 import { PROJECT_CONFIG_FILE } from '../shared/projectConfig';
@@ -65,6 +67,7 @@ let storyboards: StoryboardsIpc;
 let aiIpc: AiIpc;
 let aiKb: KbService | null = null;
 let keyStore: KeyStore;
+let ciTokens: CiTokenStore;
 
 // COCKPIT_WS_PORT lets an end-to-end run start next to a running cockpit; the page CSP allows any port on 127.0.0.1.
 const WS_PORT = Number(process.env.COCKPIT_WS_PORT) || 9321;
@@ -106,6 +109,8 @@ async function initServices(): Promise<void> {
   // because initServices runs after app.whenReady(). A plain-text key in config.json is moved
   // into the store on load, before any save.
   keyStore = new KeyStore(configService.getConfigDir(), electronKeyCrypto(safeStorage));
+  // The CI provider token (DC-0003) uses the same encryption, in its own file.
+  ciTokens = new CiTokenStore(configService.getConfigDir(), electronKeyCrypto(safeStorage));
   await configService.load({ migrateKeys: (config) => migrateAiKeys(config, keyStore) });
 
   wsServer = new WebSocketServer(WS_PORT);
@@ -140,7 +145,7 @@ async function switchWorkspace(): Promise<void> {
   const config = configService.getConfig();
   const project = configService.getProject().config;
   await runSwitchSteps(switchSteps({
-    resetCaches: () => [resetFsIpc, resetGitIpc, resetKbIpc, resetRequirementsIpc, resetSpecTicketsIpc].forEach((reset) => reset()),
+    resetCaches: () => [resetFsIpc, resetGitIpc, resetCiIpc, resetKbIpc, resetRequirementsIpc, resetSpecTicketsIpc].forEach((reset) => reset()),
     retargetWatcher: () => {
       watcherService.retarget(config.general.workspaceRoot, projectWatchPaths(config, project.watch));
       watcherService.setExtraPaths(extraWatchPaths(config));
@@ -198,6 +203,7 @@ function registerAllIpc(): void {
     configService,
     kubectlPath: configService.getConfig().infrastructure.kubectlPath,
   });
+  registerCiIpc(ipcMain, { configService, tokens: ciTokens });
   registerMonitorIpc(ipcMain, configService);
   storyboards = registerStoryboardsIpc(ipcMain, {
     configService,

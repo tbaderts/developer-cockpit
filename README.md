@@ -16,7 +16,7 @@ comes from a `cockpit.yaml` file in the project's repository.
 | | Spec Tickets | The spec workflow (proposal → design → plan → implement → verify) through the project's spec CLI |
 | | Contracts | Edit OpenAPI and Avro files, browse the model, run the project's code generators |
 | | API Explorer | The operations of the project's OpenAPI specs, `.http` templates, request history |
-| Source Control | Git Overview, Branch Manager | Status, diffs, log, branches |
+| Source Control | Git Overview, Branch Manager, Builds | Status, diffs, log, branches; GitHub Actions runs with a job graph and CI badges on branches and commits (see below) |
 | Knowledge | Knowledge Base | Browse, search and chat with the project's Markdown knowledge base; health checks |
 | | Requirements | Capabilities, use cases, functional and non-functional requirements, actors |
 | | Storyboards | End-to-end journeys with sketches, prose and evidence |
@@ -24,7 +24,7 @@ comes from a `cockpit.yaml` file in the project's repository.
 | Infrastructure | Docker | Containers, stats and logs from the local Docker daemon; image build age and outdated images (see below) |
 | | Kubernetes | Read-only view of a local cluster (`docker-desktop` by default): pods, deployments, services, pod logs (see below) |
 | | Monitoring | The project's services and metric panels (see below) |
-| System | AI Assistant, Settings | An agent with MCP tools; personal settings and AI keys |
+| System | AI Assistant, Settings | An agent with MCP tools; personal settings, AI keys and the CI token |
 
 ## Getting started
 
@@ -86,6 +86,39 @@ repository with the cockpit is like running its build: only open repositories yo
 Personal settings — theme, AI provider and keys, the workspace root — stay in
 `~/.developer-cockpit/config.json` (override the folder with `COCKPIT_CONFIG_DIR`). Settings that
 `cockpit.yaml` states are shown read-only there.
+
+## Builds
+
+The Builds view (Source Control) is a read-only look at the GitHub Actions runs of the workspace's
+repository. The repository comes from the `origin` remote; when that is not a github.com
+repository the view says so. Other CI providers and GitHub Enterprise hosts are not supported yet.
+
+It shows:
+- the latest 50 workflow runs, newest first: state, workflow, title, branch, commit, event,
+  duration, start. **All branches** or **Current branch** (the checked-out one);
+- for a selected run, the **job graph**: one node per job, coloured by state, with an arrow from
+  each job to the jobs that `needs:` it (read from the workflow file at the run's commit), zoomable
+  and full screen like other diagrams, plus "n of m jobs finished";
+- each job's steps with state and duration, and for a failed job the last 200 lines of its log.
+
+While a listed run (or the selected run's job) is queued or running, the view refreshes every 10 s
+(every 60 s without a token, see below). When everything has finished it stops asking until you
+press Refresh or open the view again. After GitHub reports its rate limit is used up, it waits for a
+manual Refresh.
+
+Branch Manager rows and Git Overview's commit log show a dot with the state of the latest run for
+that branch or commit, taken from the same latest 50 runs (fetched once and reused for 30 s).
+
+**Token.** The cockpit uses, in this order: a token saved in Settings → Source Control → CI token
+(encrypted with your OS account like the AI keys, in `ci-token.json` next to `config.json`, never
+shown again); otherwise the `gh` CLI's login (`gh auth token`), if `gh` is installed; otherwise no
+token. With a token, unchanged answers (ETag, 304) do not count against GitHub's rate limit.
+Without a token only public repositories work, GitHub allows 60 requests per hour and counts every
+one, so the view polls once a minute; job logs need a token. A fine-grained token with read access
+to Actions and Contents is enough. A workflow file is read once per commit for the job graph.
+
+Not included yet: re-running, cancelling or starting workflows, pull requests and issues, live log
+following, artifacts, a timing chart, other providers.
 
 ## Docker
 

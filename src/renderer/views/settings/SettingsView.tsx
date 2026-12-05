@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Save, RotateCcw } from 'lucide-react';
 import { AiKeysSection } from './AiKeysSection';
+import { CiTokenSection } from './CiTokenSection';
 import { isAcceptableEnvVarField } from '@shared/envVarName';
 import type { ProjectConfigResult } from '@shared/projectConfig';
 import { ProjectCard } from './ProjectCard';
@@ -191,6 +192,7 @@ export function SettingsView() {
                   onChange={(e) => updateScm({ fetchIntervalSeconds: parseInt(e.target.value) || 300 })}
                 />
               </div>
+              <CiTokenSection />
             </CardContent>
           </Card>
         </TabsContent>

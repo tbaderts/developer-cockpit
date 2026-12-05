@@ -121,6 +121,17 @@ const api: CockpitAPI = {
     list: (context, kind, namespace) => ipcRenderer.invoke('k8s:list', context, kind, namespace),
     logs: (context, namespace, pod, container) => ipcRenderer.invoke('k8s:logs', context, namespace, pod, container),
   },
+  ci: {
+    status: () => ipcRenderer.invoke('ci:status'),
+    runs: (branch) => ipcRenderer.invoke('ci:runs', branch),
+    run: (runId) => ipcRenderer.invoke('ci:run', runId),
+    jobLog: (jobId) => ipcRenderer.invoke('ci:jobLog', jobId),
+    token: {
+      status: () => ipcRenderer.invoke('ci:token:status'),
+      set: (token) => ipcRenderer.invoke('ci:token:set', token),
+      clear: () => ipcRenderer.invoke('ci:token:clear'),
+    },
+  },
   monitor: {
     config: () => ipcRenderer.invoke('monitor:config'),
     poll: () => ipcRenderer.invoke('monitor:poll'),

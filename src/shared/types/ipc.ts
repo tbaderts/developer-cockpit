@@ -5,6 +5,7 @@ import type { AiKeySetResult, AiKeyStatus, AiProviderId, AiRunOptions, AiRunStar
 import type { FsEntry, FsStat } from './fs';
 import type { DockerStats, DockerLogs } from './docker';
 import type { K8sContexts, K8sItems, K8sKind, K8sResult, K8sStatus } from './kubernetes';
+import type { CiResult, CiRun, CiRunDetail, CiStatus, CiTokenSetResult, CiTokenStatus } from './ci';
 import type { WorkspaceEntry, WorkspaceSelectResult } from './workspaces';
 import type { MonitorConfigResult, MonitorPoll } from './monitor';
 import type { ProjectConfigResult } from '../projectConfig';
@@ -207,6 +208,24 @@ export interface CockpitAPI {
     list<K extends K8sKind>(context: string, kind: K, namespace: string): Promise<K8sResult<K8sItems[K]>>;
     /** The last 200 lines of a pod's (container's) log. */
     logs(context: string, namespace: string, pod: string, container?: string): Promise<K8sResult<string>>;
+  };
+
+  // CI (DC-0003): read-only workflow runs of the workspace's GitHub repository.
+  ci: {
+    /** The provider, `owner/name` and where the token comes from; `no_repo` without a GitHub origin. */
+    status(): Promise<CiResult<CiStatus>>;
+    /** Workflow runs, newest first; only the given branch's when one is passed. */
+    runs(branch?: string): Promise<CiResult<CiRun[]>>;
+    /** A run with its jobs, steps and the job dependency graph. */
+    run(runId: number): Promise<CiResult<CiRunDetail>>;
+    /** The last 200 lines of a job's log. */
+    jobLog(jobId: number): Promise<CiResult<string>>;
+    /** The provider token: write-only. The renderer can set, clear and ask for status, never read it. */
+    token: {
+      status(): Promise<CiTokenStatus>;
+      set(token: string): Promise<CiTokenSetResult>;
+      clear(): Promise<CiTokenSetResult>;
+    };
   };
 
   // Monitoring (SPEC-0076): the services and panels configured in the project's cockpit.yaml.

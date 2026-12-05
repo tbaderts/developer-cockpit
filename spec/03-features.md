@@ -468,6 +468,14 @@ The view consumes an `SCMAdapter` interface (see [08-extension-points.md](./08-e
 - Click to expand: job list with individual statuses
 - Click a job to view logs (streamed if running)
 
+> **Implemented (DC-0003)** as the read-only **Builds** view in the Source Control group, for GitHub
+> Actions only: runs of the workspace's `origin` repository (all branches or the current one), a
+> run's job graph (Mermaid flowchart from the workflow's `needs:`), steps with durations, the last
+> 200 log lines of a failed job, refresh only while runs are active (every 10 s; every 60 s without a token), and CI badges on
+> Branch Manager rows and commit log entries. The main process uses a `CiProvider` interface (the
+> pipeline half of `SCMAdapter`) with one `GitHubActionsProvider`. Not built: merge/pull requests,
+> issues, other providers, live log streaming, actions on pipelines. See the README's *Builds*.
+
 ---
 
 ## 6. Workspace

@@ -26,6 +26,7 @@ const VIEW_MAP: Record<ViewId, React.LazyExoticComponent<React.FC>> = {
   'api-explorer': ApiExplorerView,
   'git-overview': GitOverviewView,
   'branch-manager': BranchManagerView,
+  builds: lazy(() => import('@/views/builds/BuildsView').then(m => ({ default: m.BuildsView }))),
   docker: lazy(() => import('@/views/docker/DockerView').then(m => ({ default: m.DockerView }))),
   kubernetes: lazy(() => import('@/views/kubernetes/KubernetesView').then(m => ({ default: m.KubernetesView }))),
   monitoring: lazy(() => import('@/views/monitor/MonitorView').then(m => ({ default: m.MonitorView }))),

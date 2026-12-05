@@ -1,6 +1,8 @@
 import React from 'react';
 import { Check, Globe } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { CiBadge } from '@/components/CiBadge';
+import { latestStateForBranch, useCiStore } from '@/stores/ci';
 import type { GitBranch } from '@shared/types/git';
 
 interface BranchListProps {
@@ -23,6 +25,11 @@ function formatDate(dateString: string): string {
 export function BranchList({ branches, selectedBranch, onSelect }: BranchListProps) {
   const localBranches = branches.filter((b) => !b.remote);
   const remoteBranches = branches.filter((b) => b.remote);
+  const ciRuns = useCiStore((s) => s.badgeRuns);
+  const ciBadge = (b: GitBranch) => {
+    const state = latestStateForBranch(ciRuns, b.name, b.remote);
+    return state ? <CiBadge state={state} compact /> : null;
+  };
 
   return (
     <ScrollArea className="h-full">
@@ -51,6 +58,7 @@ export function BranchList({ branches, selectedBranch, onSelect }: BranchListPro
                 </div>
               )}
             </div>
+            {ciBadge(branch)}
           </button>
         ))}
 
@@ -71,6 +79,7 @@ export function BranchList({ branches, selectedBranch, onSelect }: BranchListPro
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-mono text-xs">{branch.name}</div>
                 </div>
+                {ciBadge(branch)}
               </button>
             ))}
           </>
