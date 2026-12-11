@@ -196,19 +196,19 @@ describe('AiService.runAgent (AC-4, AC-5, AC-6, AC-8)', () => {
     const calls: number[] = [];
     const script = [
       { type: 'stream-start', warnings: [] },
-      ...toolCallStep('search_knowledge_base', { query: 'order lifecycle' }),
+      ...toolCallStep('search_knowledge_base', { query: 'checkout' }),
       finish('tool-calls', 12, 6),
       { type: 'stream-start', warnings: [] },
-      ...textStep('t', 'The order lifecycle starts at NEW. (from the KB)'),
+      ...textStep('t', 'The checkout starts at NEW. (from the KB)'),
       finish('stop', 15, 8),
     ];
     const { service, events } = makeService({
       config: { ...DEFAULT_CONFIG.ai, provider: 'anthropic' },
       env: { ANTHROPIC_API_KEY: 'k' },
       model: fakeModel({ calls, script }),
-      tools: { search_knowledge_base: kbTool([{ query: 'order lifecycle', count: 1, results: [{ title: 'Order lifecycle', path: 'domain/concepts/order-lifecycle.md', category: 'domain' }] }]) },
+      tools: { search_knowledge_base: kbTool([{ query: 'checkout', count: 1, results: [{ title: 'Checkout', path: 'domain/concepts/checkout.md', category: 'domain' }] }]) },
     });
-    await service.runAgent({ prompt: 'how does the order lifecycle work', runId: 'r' });
+    await service.runAgent({ prompt: 'how does the checkout work', runId: 'r' });
 
     const types = events.map((e) => e.type);
     expect(types).toContain('ai:tool-call');
@@ -218,11 +218,11 @@ describe('AiService.runAgent (AC-4, AC-5, AC-6, AC-8)', () => {
     expect(types.indexOf('ai:tool-result')).toBeLessThan(types.lastIndexOf('ai:message'));
     const call = events.find((e) => e.type === 'ai:tool-call') as { name: string; input: Record<string, unknown> };
     expect(call.name).toBe('search_knowledge_base');
-    expect(call.input).toEqual({ query: 'order lifecycle' });
+    expect(call.input).toEqual({ query: 'checkout' });
     const result = events.find((e) => e.type === 'ai:tool-result') as { output: string };
-    expect(result.output).toContain('Order lifecycle');
+    expect(result.output).toContain('Checkout');
     // the final answer reflects the tool's known content
-    expect(textOf(events)).toContain('The order lifecycle starts at NEW');
+    expect(textOf(events)).toContain('The checkout starts at NEW');
     expect(events[events.length - 1]).toMatchObject({ type: 'ai:done', aborted: false, incomplete: false });
     // a model call did happen (the fake streams both the tool-calling and final step in one call)
     expect(calls.length).toBeGreaterThanOrEqual(1);

@@ -16,11 +16,11 @@ async function saveTo(app: ElectronApplication, file: string) {
 test('pdf export', async ({ workspace, launch }) => {
   seedStoryboard(workspace);
   const { app, page } = await launch();
-  const pdf = path.join(workspace, 'out', 'buy-gold.pdf');
+  const pdf = path.join(workspace, 'out', 'place-an-order.pdf');
   await saveTo(app, pdf);
 
   await page.getByRole('button', { name: 'Storyboards', exact: true }).click();
-  await page.getByRole('button', { name: /Buy gold/ }).click();
+  await page.getByRole('button', { name: /Place an order/ }).click();
   await page.getByRole('button', { name: 'PDF' }).click();
   await expect.poll(() => fs.existsSync(pdf) && fs.statSync(pdf).size, { timeout: 30_000 }).toBeGreaterThan(1000);
   expect(fs.readFileSync(pdf).subarray(0, 5).toString('latin1')).toBe('%PDF-');
@@ -30,11 +30,11 @@ test('pdf export', async ({ workspace, launch }) => {
 test('html export from the reader', async ({ workspace, launch }) => {
   seedStoryboard(workspace);
   const { app, page } = await launch();
-  const out = path.join(workspace, 'out', 'buy-gold.html');
+  const out = path.join(workspace, 'out', 'place-an-order.html');
   await saveTo(app, out);
 
   await page.getByRole('button', { name: 'Storyboards', exact: true }).click();
-  await page.getByRole('button', { name: /Buy gold/ }).click();
+  await page.getByRole('button', { name: /Place an order/ }).click();
   await page.getByRole('button', { name: 'HTML' }).click();
   await expect.poll(() => fs.existsSync(out), { timeout: 30_000 }).toBe(true);
   const html = fs.readFileSync(out, 'utf8');

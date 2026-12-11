@@ -24,49 +24,49 @@
     "commitPerTask": false
   },
   "modules": {
-    "oms-contracts": {
+    "shop-contracts": {
       "verify": [
         "./gradlew check"
       ],
       "impacts": [
-        "oms-core",
-        "oms-streaming-service",
-        "oms-mcp-server",
-        "oms-exchange-simulator"
+        "shop-api",
+        "shop-events",
+        "shop-mcp-server",
+        "shop-payment-simulator"
       ]
     },
-    "oms-core": {
+    "shop-api": {
       "verify": [
         "./gradlew check"
       ]
     },
-    "oms-streaming-service": {
+    "shop-events": {
       "verify": [
         "./gradlew check"
       ]
     },
-    "oms-mcp-server": {
+    "shop-mcp-server": {
       "verify": [
         "./gradlew check"
       ]
     },
-    "oms-exchange-simulator": {
+    "shop-payment-simulator": {
       "verify": [
         "./gradlew check"
       ]
     },
-    "oms-ui": {
-      "cwd": "oms-ui/frontend",
+    "shop-web": {
+      "cwd": "shop-web/frontend",
       "verify": [
         "npm test -- --watchAll=false --passWithNoTests",
         "..\\gradlew.bat -p .. check"
       ]
     },
-    "oms-knowledge-base": {
+    "shop-knowledge-base": {
       "verify": []
     },
-    "oms-kb-explorer": {
-      "cwd": "oms-kb-explorer",
+    "shop-kb-explorer": {
+      "cwd": "shop-kb-explorer",
       "verify": [
         "npm run build"
       ]

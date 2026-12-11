@@ -94,7 +94,7 @@ The current stage's document can be edited there, with the gate re-checked as yo
 Its buttons run the same CLI commands (new, advance, reopen, block/unblock, withdraw, note,
 autopilot, approve), so every rule above applies unchanged. **Approve** there is a human action: it asks for
 confirmation, is only offered while a stage is awaiting approval, and records the git user as
-approver. The cockpit's WebSocket and AI features cannot trigger it. See `spec/03-features.md` §1
+approver. The cockpit's WebSocket and AI features cannot trigger it. See `spec/03-views.md` (Spec Tickets)
 in the cockpit's repository.
 
 ## The documents

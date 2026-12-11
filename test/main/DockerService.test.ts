@@ -39,17 +39,17 @@ function makeExecFile(opts: {
 }
 
 const PS_OUTPUT = [
-  { ID: 'abc123', Names: 'oms-core', Image: 'oms-core:latest', State: 'running', Status: 'Up 5 minutes', HealthStatus: 'healthy', Ports: '0.0.0.0:8090->8090/tcp' },
+  { ID: 'abc123', Names: 'shop-api', Image: 'shop-api:latest', State: 'running', Status: 'Up 5 minutes', HealthStatus: 'healthy', Ports: '0.0.0.0:8090->8090/tcp' },
   { ID: 'def456', Names: 'broker', Image: 'confluentinc/cp-kafka:7.9.9', State: 'running', Status: 'Up 2 hours', HealthStatus: '', Ports: '0.0.0.0:9092->9092/tcp' },
-  { ID: 'ghi789', Names: 'exchange-simulator', Image: 'oms-exchange-simulator:latest', State: 'restarting', Status: 'Restarting (1) 10 seconds ago', HealthStatus: '', Ports: '' },
+  { ID: 'ghi789', Names: 'payment-simulator', Image: 'payment-simulator:latest', State: 'restarting', Status: 'Restarting (1) 10 seconds ago', HealthStatus: '', Ports: '' },
   { ID: 'jkl012', Names: 'old-container', Image: 'test:1.0', State: 'exited', Status: 'Exited (1) 2 hours ago', HealthStatus: '', Ports: '' },
   { ID: 'mno345', Names: 'broken-container', Image: 'broken:0.1', State: 'dead', Status: 'Dead', HealthStatus: '', Ports: '' },
 ];
 
 const STATS_OUTPUT = [
-  { ID: 'abc123', Container: 'abc123fullhash', Name: 'oms-core', CPUPerc: '0.42%', MemUsage: '128MiB / 8GiB' },
+  { ID: 'abc123', Container: 'abc123fullhash', Name: 'shop-api', CPUPerc: '0.42%', MemUsage: '128MiB / 8GiB' },
   { ID: 'def456', Container: 'def456fullhash', Name: 'broker', CPUPerc: '1.20%', MemUsage: '512MiB / 8GiB' },
-  { ID: 'ghi789', Container: 'ghi789fullhash', Name: 'exchange-simulator', CPUPerc: '0.00%', MemUsage: '64MiB / 8GiB' },
+  { ID: 'ghi789', Container: 'ghi789fullhash', Name: 'payment-simulator', CPUPerc: '0.00%', MemUsage: '64MiB / 8GiB' },
 ];
 
 describe('DockerService', () => {
@@ -59,12 +59,12 @@ describe('DockerService', () => {
     const result = await svc.listContainers();
     expect(result.ok).toBe(true);
     expect(result.containers).toHaveLength(5);
-    const omsCore = result.containers!.find((c) => c.name === 'oms-core');
-    expect(omsCore?.status).toBe('running');
-    expect(omsCore?.cpu).toBe('0.42%');
-    expect(omsCore?.memory).toBe('128MiB / 8GiB');
-    expect(omsCore?.health).toBe('healthy');
-    expect(omsCore?.ports).toBe('0.0.0.0:8090->8090/tcp');
+    const shopApi = result.containers!.find((c) => c.name === 'shop-api');
+    expect(shopApi?.status).toBe('running');
+    expect(shopApi?.cpu).toBe('0.42%');
+    expect(shopApi?.memory).toBe('128MiB / 8GiB');
+    expect(shopApi?.health).toBe('healthy');
+    expect(shopApi?.ports).toBe('0.0.0.0:8090->8090/tcp');
     // A stopped container has no stats entry: CPU/memory are empty strings.
     const old = result.containers!.find((c) => c.name === 'old-container');
     expect(old?.cpu).toBe('');
@@ -76,8 +76,8 @@ describe('DockerService', () => {
     const svc = new DockerService(execFile as never);
     const result = await svc.listContainers();
     const statuses = new Map(result.containers!.map((c) => [c.name, c.status]));
-    expect(statuses.get('oms-core')).toBe('running');
-    expect(statuses.get('exchange-simulator')).toBe('restarting');
+    expect(statuses.get('shop-api')).toBe('running');
+    expect(statuses.get('payment-simulator')).toBe('restarting');
     expect(statuses.get('old-container')).toBe('exited');
     expect(statuses.get('broken-container')).toBe('dead');
   });
@@ -96,12 +96,12 @@ describe('DockerService', () => {
     const logContent = 'line1\nline2\nline3';
     const { execFile, calls } = makeExecFile({ logsOutput: logContent });
     const svc = new DockerService(execFile as never);
-    const result = await svc.getLogs('oms-core', 200);
+    const result = await svc.getLogs('shop-api', 200);
     expect(result.ok).toBe(true);
     expect(result.logs).toBe(logContent);
     // Verify the correct args were passed.
     const logsCall = calls.find((c) => c.args[0] === 'logs');
-    expect(logsCall?.args).toEqual(['logs', '--tail', '200', 'oms-core']);
+    expect(logsCall?.args).toEqual(['logs', '--tail', '200', 'shop-api']);
   });
 
   it('AC-5: getLogs uses default 200 lines when no line count is given', async () => {
@@ -126,7 +126,7 @@ describe('DockerService', () => {
     const err = Object.assign(new Error('spawn docker ENOENT'), { code: 'ENOENT' });
     const { execFile } = makeExecFile({ logsError: err as never });
     const svc = new DockerService(execFile as never);
-    const result = await svc.getLogs('oms-core');
+    const result = await svc.getLogs('shop-api');
     expect(result.ok).toBe(false);
     expect(result.code).toBe('unavailable');
   });
@@ -137,7 +137,7 @@ describe('DockerService', () => {
     const svc = new DockerService(execFile as never, 'docker', { annotate } as never);
     const result = await svc.listContainers();
     expect(annotate).toHaveBeenCalledOnce();
-    expect(result.containers?.[0]).toMatchObject({ name: 'oms-core', cpu: '0.42%', imageCreated: '2026-11-29T15:54:40Z', newerImage: true });
+    expect(result.containers?.[0]).toMatchObject({ name: 'shop-api', cpu: '0.42%', imageCreated: '2026-11-29T15:54:40Z', newerImage: true });
   });
 
   it('SPEC-0084 AC-7: listContainers still returns ok when freshness throws', async () => {
@@ -149,7 +149,7 @@ describe('DockerService', () => {
     const result = await svc.listContainers();
     expect(result.ok).toBe(true);
     expect(result.containers).toHaveLength(PS_OUTPUT.length);
-    expect(result.containers?.[0]).toMatchObject({ name: 'oms-core', image: 'oms-core:latest', cpu: '0.42%' });
+    expect(result.containers?.[0]).toMatchObject({ name: 'shop-api', image: 'shop-api:latest', cpu: '0.42%' });
     expect(result.containers?.[0].imageCreated).toBeUndefined();
   });
 });

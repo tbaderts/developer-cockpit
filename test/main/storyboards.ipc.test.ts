@@ -65,9 +65,9 @@ describe('storyboards IPC', () => {
   it('scans and reads by id; paths and malformed ids are not found', async () => {
     const { invoke } = await setup();
     const scan = await invoke('storyboards:scan');
-    expect(scan.catalogue.map((s: { id: string }) => s.id)).toEqual(['buy-gold-mobile']);
-    expect(await invoke('storyboards:detail', 'buy-gold-mobile')).toMatchObject({ ok: true });
-    for (const bad of [path.join(ws.root, 'knowledge-base/storyboards/precious-metals/buy-gold-mobile'), '../buy-gold-mobile', 42, null, { id: 'x' }]) {
+    expect(scan.catalogue.map((s: { id: string }) => s.id)).toEqual(['place-order-mobile']);
+    expect(await invoke('storyboards:detail', 'place-order-mobile')).toMatchObject({ ok: true });
+    for (const bad of [path.join(ws.root, 'knowledge-base/storyboards/retail/place-order-mobile'), '../place-order-mobile', 42, null, { id: 'x' }]) {
       expect(await invoke('storyboards:detail', bad)).toMatchObject({ ok: false, code: 'not-found' });
     }
   });
@@ -75,7 +75,7 @@ describe('storyboards IPC', () => {
   it('create accepts only a rootId from the scan, never a path', async () => {
     const { invoke } = await setup();
     const { roots } = await invoke('storyboards:scan');
-    const lanes = [{ id: 'oms', label: 'OMS', kind: 'system' }];
+    const lanes = [{ id: 'shop', label: 'Shop', kind: 'system' }];
     expect(await invoke('storyboards:create', { rootId: path.join(ws.root, 'knowledge-base/storyboards'), domain: 'x', title: 'T', lanes, stepTitles: ['A'] })).toMatchObject({ ok: false, code: 'invalid' });
     expect(await invoke('storyboards:create', { rootId: roots[0].rootId, domain: 'x', title: 'T', lanes, stepTitles: ['A'] })).toMatchObject({ ok: true, id: 't' });
   });
@@ -83,30 +83,30 @@ describe('storyboards IPC', () => {
   it('passes writes through, and rejects them when read-only', async () => {
     const { invoke } = await setup({ writable: false });
     await invoke('storyboards:scan');
-    const d = await invoke('storyboards:detail', 'buy-gold-mobile');
+    const d = await invoke('storyboards:detail', 'place-order-mobile');
     const s = d.detail.steps[0];
-    expect(await invoke('storyboards:saveStep', 'buy-gold-mobile', s.id, { title: 'x' }, s.body, s.revision)).toMatchObject({ ok: false, code: 'read-only' });
-    expect(await invoke('storyboards:saveIllustration', 'buy-gold-mobile', 'x.excalidraw.svg', EXCALIDRAW_SVG)).toMatchObject({ ok: false, code: 'read-only' });
+    expect(await invoke('storyboards:saveStep', 'place-order-mobile', s.id, { title: 'x' }, s.body, s.revision)).toMatchObject({ ok: false, code: 'read-only' });
+    expect(await invoke('storyboards:saveIllustration', 'place-order-mobile', 'x.excalidraw.svg', EXCALIDRAW_SVG)).toMatchObject({ ok: false, code: 'read-only' });
   });
 
   it('reads an editable illustration back as text, and nothing else', async () => {
     const { invoke } = await setup();
     await invoke('storyboards:scan');
-    expect(await invoke('storyboards:readIllustration', 'buy-gold-mobile', 'accept-quote.excalidraw.svg')).toEqual({ ok: true, svg: EXCALIDRAW_SVG });
-    expect(await invoke('storyboards:readIllustration', 'buy-gold-mobile', '../story.md')).toMatchObject({ ok: false, code: 'invalid' });
-    expect(await invoke('storyboards:readIllustration', 'buy-gold-mobile', 'nothere.excalidraw.svg')).toMatchObject({ ok: false, code: 'not-found' });
+    expect(await invoke('storyboards:readIllustration', 'place-order-mobile', 'confirm-cart.excalidraw.svg')).toEqual({ ok: true, svg: EXCALIDRAW_SVG });
+    expect(await invoke('storyboards:readIllustration', 'place-order-mobile', '../story.md')).toMatchObject({ ok: false, code: 'invalid' });
+    expect(await invoke('storyboards:readIllustration', 'place-order-mobile', 'nothere.excalidraw.svg')).toMatchObject({ ok: false, code: 'not-found' });
   });
 
   it('exports Mermaid and HTML, saving to the chosen file only when asked; PDF through the printer', async () => {
     const { invoke, saved } = await setup({ saveTo: path.join(os.tmpdir(), 'out.file') });
     await invoke('storyboards:scan');
-    const m = await invoke('storyboards:exportMermaid', 'buy-gold-mobile', true, false);
+    const m = await invoke('storyboards:exportMermaid', 'place-order-mobile', true, false);
     expect(m).toMatchObject({ ok: true, source: expect.stringContaining('opt 3a') });
     expect(saved).toEqual([]);
-    const h = await invoke('storyboards:exportHtml', 'buy-gold-mobile', undefined, true);
+    const h = await invoke('storyboards:exportHtml', 'place-order-mobile', undefined, true);
     expect(h).toMatchObject({ ok: true, savedTo: path.join(os.tmpdir(), 'out.file') });
     expect(saved[0].content.toString()).toMatch(/^<!doctype html>/i);
-    const p = await invoke('storyboards:exportPdf', 'buy-gold-mobile', undefined);
+    const p = await invoke('storyboards:exportPdf', 'place-order-mobile', undefined);
     expect(p).toMatchObject({ ok: true, savedTo: path.join(os.tmpdir(), 'out.file') });
     expect(saved[1].content.toString()).toMatch(/^%PDF/);
   });
@@ -114,7 +114,7 @@ describe('storyboards IPC', () => {
   it('a cancelled save dialog writes nothing', async () => {
     const { invoke, saved } = await setup({ saveTo: null });
     await invoke('storyboards:scan');
-    expect(await invoke('storyboards:exportPdf', 'buy-gold-mobile', undefined)).toEqual({ ok: true, savedTo: null });
+    expect(await invoke('storyboards:exportPdf', 'place-order-mobile', undefined)).toEqual({ ok: true, savedTo: null });
     expect(saved).toEqual([]);
   });
 
@@ -122,21 +122,21 @@ describe('storyboards IPC', () => {
     const { invoke } = await setup();
     await invoke('storyboards:scan');
     expect((await invoke('storyboards:links')).requirements).toEqual(['FR-001']);
-    expect(await invoke('storyboards:backlinks', 'FR-001')).toEqual([{ id: 'buy-gold-mobile', title: 'Buy gold via mobile app' }]);
+    expect(await invoke('storyboards:backlinks', 'FR-001')).toEqual([{ id: 'place-order-mobile', title: 'Place an order via mobile app' }]);
     expect(await invoke('storyboards:aiAvailable')).toBe(false);
-    expect(await invoke('storyboards:aiAssist', 'suggestLinks', 'buy-gold-mobile', 'route-to-market')).toMatchObject({ ok: false, code: 'invalid' });
+    expect(await invoke('storyboards:aiAssist', 'suggestLinks', 'place-order-mobile', 'request-payment')).toMatchObject({ ok: false, code: 'invalid' });
   });
 
   it('turns a file-system error inside a write into { ok: false } instead of a rejected call', async () => {
     const { invoke } = await setup();
     await invoke('storyboards:scan');
-    const d = await invoke('storyboards:detail', 'buy-gold-mobile');
+    const d = await invoke('storyboards:detail', 'place-order-mobile');
     const s = d.detail.steps[0];
     const original = runtime!.service().saveStep.bind(runtime!.service());
     runtime!.service().saveStep = () => {
       throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' });
     };
-    await expect(invoke('storyboards:saveStep', 'buy-gold-mobile', s.id, { title: 'x' }, s.body, s.revision)).resolves.toMatchObject({
+    await expect(invoke('storyboards:saveStep', 'place-order-mobile', s.id, { title: 'x' }, s.body, s.revision)).resolves.toMatchObject({
       ok: false,
       code: 'invalid',
       message: expect.stringContaining('EPERM'),
@@ -160,7 +160,7 @@ describe('storyboards IPC', () => {
 
   it('reconfigure on another workspace lists its storyboards (DC-0002)', async () => {
     const { invoke, configService } = await setup();
-    expect((await invoke('storyboards:scan')).catalogue.map((s: { id: string }) => s.id)).toEqual(['buy-gold-mobile']);
+    expect((await invoke('storyboards:scan')).catalogue.map((s: { id: string }) => s.id)).toEqual(['place-order-mobile']);
     // workspace B: no storyboards, its own requirement
     const other = createStoryboardWorkspace();
     try {

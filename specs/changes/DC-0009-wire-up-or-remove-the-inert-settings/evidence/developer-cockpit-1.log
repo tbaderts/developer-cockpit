@@ -1,0 +1,8 @@
+$ npm run typecheck
+# cwd: 
+# started: 2026-12-11T14:33:41.570Z
+
+
+> developer-cockpit@0.1.0 typecheck
+> tsc --noEmit && tsc -p tsconfig.node.json --noEmit
+

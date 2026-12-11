@@ -15,9 +15,9 @@ describe('spec-tickets lib', () => {
 
   it('filterTickets mine-only, all, and no-user fallback', () => {
     const tickets = [
-      summary('SPEC-0001', { owner: 'Alice', title: 'Reject zero qty', modules: ['oms-core'], status: 'design' }),
+      summary('SPEC-0001', { owner: 'Alice', title: 'Reject zero qty', modules: ['shop-api'], status: 'design' }),
       summary('SPEC-0002', { owner: 'Bob', title: 'Cockpit dashboard', modules: ['developer-cockpit'] }),
-      summary('SPEC-0003', { owner: ' alice ', title: 'Fix fills', modules: ['oms-core'], status: 'design' }),
+      summary('SPEC-0003', { owner: ' alice ', title: 'Fix fills', modules: ['shop-api'], status: 'design' }),
     ];
     const ids = (ts: typeof tickets) => ts.map((t) => t.id);
 

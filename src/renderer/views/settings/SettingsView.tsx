@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useConfigStore } from '@/stores/config';
-import { DEFAULT_KNOWLEDGE_SERVER_URL, type CockpitConfig } from '@shared/types/config';
+import { DEFAULT_KNOWLEDGE_SERVER_URL, EDITOR_FONT_SIZE, editorFontSize, type CockpitConfig } from '@shared/types/config';
 import type { AiUsageSummary as AiUsageSummaryType } from '@shared/types/ai';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -74,7 +74,10 @@ export function SettingsView() {
 
   const handleSave = async () => {
     if (!envVarValid) return;
-    await saveConfig(draft);
+    // min/max on the input are only hints: save the size the editors will use, so both agree.
+    const toSave = { ...draft, general: { ...draft.general, fontSize: editorFontSize(draft.general.fontSize) } };
+    setDraft(toSave);
+    await saveConfig(toSave);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -152,10 +155,10 @@ export function SettingsView() {
                 <Input
                   id="fontSize"
                   type="number"
-                  min={10}
-                  max={24}
+                  min={EDITOR_FONT_SIZE.min}
+                  max={EDITOR_FONT_SIZE.max}
                   value={draft.general.fontSize}
-                  onChange={(e) => updateGeneral({ fontSize: parseInt(e.target.value) || 14 })}
+                  onChange={(e) => updateGeneral({ fontSize: parseInt(e.target.value) || EDITOR_FONT_SIZE.fallback })}
                 />
               </div>
             </CardContent>
@@ -172,24 +175,6 @@ export function SettingsView() {
                   id="defaultBranch"
                   value={draft.scm.defaultBranch}
                   onChange={(e) => updateScm({ defaultBranch: e.target.value })}
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="autoFetch">Auto Fetch</Label>
-                <Switch
-                  id="autoFetch"
-                  checked={draft.scm.autoFetch}
-                  onCheckedChange={(checked) => updateScm({ autoFetch: checked })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="fetchInterval">Fetch Interval (seconds)</Label>
-                <Input
-                  id="fetchInterval"
-                  type="number"
-                  min={30}
-                  value={draft.scm.fetchIntervalSeconds}
-                  onChange={(e) => updateScm({ fetchIntervalSeconds: parseInt(e.target.value) || 300 })}
                 />
               </div>
               <CiTokenSection />
@@ -292,26 +277,6 @@ export function SettingsView() {
                   onChange={(e) => updateKb({ rootPath: e.target.value })}
                 />
                 {declared?.knowledgeBaseRoot && <p className="text-xs text-muted-foreground">{FROM_PROJECT}</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="kbExtensions">File Extensions (comma-separated)</Label>
-                <Input
-                  id="kbExtensions"
-                  value={draft.knowledgeBase.fileExtensions.join(', ')}
-                  onChange={(e) =>
-                    updateKb({ fileExtensions: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="kbExclude">Exclude Patterns (comma-separated)</Label>
-                <Input
-                  id="kbExclude"
-                  value={draft.knowledgeBase.excludePatterns.join(', ')}
-                  onChange={(e) =>
-                    updateKb({ excludePatterns: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })
-                  }
-                />
               </div>
             </CardContent>
           </Card>
@@ -453,16 +418,6 @@ export function SettingsView() {
                       ...d,
                       specs: { ...d.specs, avroPaths: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) },
                     }))
-                  }
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="autoGenerate">Auto Generate on Save</Label>
-                <Switch
-                  id="autoGenerate"
-                  checked={draft.specs.autoGenerate}
-                  onCheckedChange={(checked) =>
-                    setDraft((d) => ({ ...d, specs: { ...d.specs, autoGenerate: checked } }))
                   }
                 />
               </div>

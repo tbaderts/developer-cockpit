@@ -92,7 +92,7 @@ describe('AssistantView', () => {
     emitAi({ type: 'ai:tool-result', runId, toolCallId: 'c1', name: 'search_knowledge_base', output: 'Found 3 documents.' });
     expect(screen.getByText(/Found 3 documents/)).toBeTruthy();
 
-    emitAi({ type: 'ai:message', runId, text: 'Orders are accepted by the OMS.' });
+    emitAi({ type: 'ai:message', runId, text: 'Orders are accepted by the shop.' });
     expect(screen.getByText(/Orders are accepted/)).toBeTruthy();
 
     emitAi({ type: 'ai:done', runId, aborted: false, incomplete: false });

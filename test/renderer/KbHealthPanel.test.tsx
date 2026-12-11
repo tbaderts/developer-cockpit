@@ -14,9 +14,9 @@ const REPORT: KbHealthReport = {
     { file: 'domain/index.md', rule: 'OKF-INDEX', message: 'does not link concept fill.md' },
   ],
   warnings: [
-    { file: 'domain/order.md', rule: 'OMS-DRIFT', message: 'source oms-core/Order.java changed on 2026-12-01' },
-    { file: 'ui/old.md', rule: 'OMS-AGE', message: 'not updated for more than 180 days' },
-    { file: 'ui/other.md', rule: 'OMS-AGE', message: 'not updated for more than 180 days' },
+    { file: 'domain/order.md', rule: 'SHOP-DRIFT', message: 'source shop-api/Order.java changed on 2026-12-01' },
+    { file: 'ui/old.md', rule: 'SHOP-AGE', message: 'not updated for more than 180 days' },
+    { file: 'ui/other.md', rule: 'SHOP-AGE', message: 'not updated for more than 180 days' },
   ],
   stats: {
     documents: 12,
@@ -42,7 +42,7 @@ const BASES: KbBase[] = [
     name: 'kb', available: true, documentCount: 12,
     categories: [folder('capabilities', 'capabilities'), folder('domain', 'domain', [folder('domain/model', 'model')]), folder('ui', 'ui'), folder('root', 'root')],
   },
-  { name: 'openwiki', available: true, documentCount: 3, categories: [folder('openwiki/oms-core', 'oms-core'), folder('openwiki', 'root')] },
+  { name: 'openwiki', available: true, documentCount: 3, categories: [folder('openwiki/shop-api', 'shop-api'), folder('openwiki', 'root')] },
 ];
 
 /** Scope stats by `base` or `base|folder`; the whole main base matches the checker's report. */
@@ -50,7 +50,7 @@ const SCOPE_STATS: Record<string, KbScopeStats> = {
   kb: { documents: 12, byType: { Requirement: 7, Specification: 5 }, byStatus: { draft: 9, stable: 3 }, byFolder: { capabilities: 7, domain: 3, ui: 2 } },
   'kb|domain': { documents: 3, byType: { 'Domain Concept': 3 }, byStatus: { draft: 3 }, byFolder: { root: 2, model: 1 } },
   'kb|domain/model': { documents: 1, byType: { 'Domain Concept': 1 }, byStatus: { draft: 1 }, byFolder: { root: 1 } },
-  openwiki: { documents: 3, byType: { Untyped: 3 }, byStatus: { none: 3 }, byFolder: { 'oms-core': 2, root: 1 } },
+  openwiki: { documents: 3, byType: { Untyped: 3 }, byStatus: { none: 3 }, byFolder: { 'shop-api': 2, root: 1 } },
 };
 
 let health: ReturnType<typeof vi.fn>;
@@ -99,7 +99,7 @@ describe('KbHealthPanel (SPEC-0064)', () => {
     expect(screen.getByText(/Due for review \(older than 180 days\)/).closest('tr')?.textContent).toContain('2');
 
     const groups = screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent);
-    expect(groups).toEqual(['OKF-INDEX (2)', 'OMS-AGE (2)', 'OMS-DRIFT (1)']);
+    expect(groups).toEqual(['OKF-INDEX (2)', 'SHOP-AGE (2)', 'SHOP-DRIFT (1)']);
   });
 
   it('opens the document of a finding', async () => {
@@ -270,7 +270,7 @@ describe('KbHealthPanel scope (DC-0001)', () => {
     // AC-1: both bases, nested folders, the main base selected as a whole
     expect([...select.options].map((o) => o.textContent)).toEqual([
       'kb (all)', '— capabilities', '— domain', '— domain/model', '— ui', '— root',
-      'openwiki (all)', '— oms-core', '— root',
+      'openwiki (all)', '— shop-api', '— root',
     ]);
     expect(select.value).toBe(option(select, 'kb (all)'));
     expect(getScopeStats).toHaveBeenLastCalledWith({ base: 'kb' });
@@ -297,12 +297,12 @@ describe('KbHealthPanel scope (DC-0001)', () => {
       errors: [...REPORT.errors, { file: 'okf-conventions.md', rule: 'OKF-VOCAB', message: 'no vocabulary' }],
       warnings: [
         ...REPORT.warnings,
-        { file: 'domain/model/fill.md', rule: 'OMS-DRIFT', message: 'source changed' },
-        { file: 'domain-old/legacy.md', rule: 'OMS-DRIFT', message: 'source changed' },
+        { file: 'domain/model/fill.md', rule: 'SHOP-DRIFT', message: 'source changed' },
+        { file: 'domain-old/legacy.md', rule: 'SHOP-DRIFT', message: 'source changed' },
       ],
     });
     renderPanel();
-    await screen.findByRole('heading', { level: 4, name: 'OMS-AGE (2)' });
+    await screen.findByRole('heading', { level: 4, name: 'SHOP-AGE (2)' });
     await choose('— domain');
     // AC-3: stats of the folder, findings under domain/ (subfolders included) only, counts filtered
     await waitFor(() => expect(within(screen.getByRole('table', { name: 'By type' })).getByText('Domain Concept')).toBeTruthy());
@@ -311,7 +311,7 @@ describe('KbHealthPanel scope (DC-0001)', () => {
     expect(within(summary).getByText('Documents').parentElement?.textContent).toContain('3');
     expect(within(summary).getByText('Errors').parentElement?.textContent).toContain('2');
     expect(within(summary).getByText('Warnings').parentElement?.textContent).toContain('2');
-    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['OKF-INDEX (2)', 'OMS-DRIFT (2)']);
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['OKF-INDEX (2)', 'SHOP-DRIFT (2)']);
     expect(screen.getByRole('button', { name: /domain\/model\/fill\.md/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /ui\/old\.md/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /domain-old\/legacy\.md/ })).toBeNull();
@@ -342,7 +342,7 @@ describe('KbHealthPanel scope (DC-0001)', () => {
 
   it('an additional base shows its stats and says it is not checked', async () => {
     renderPanel();
-    await screen.findByRole('heading', { level: 4, name: 'OMS-AGE (2)' });
+    await screen.findByRole('heading', { level: 4, name: 'SHOP-AGE (2)' });
     await choose('openwiki (all)');
     // AC-5
     expect(await screen.findByText(/The checker only checks the main knowledge base \(kb\)/)).toBeTruthy();
@@ -378,7 +378,7 @@ describe('KbHealthPanel rule help and long groups (DC-0001)', () => {
   it("shows the checker's rule help, and nothing without it", async () => {
     health.mockResolvedValueOnce({
       ...REPORT,
-      rules: { 'OMS-DRIFT': { description: 'A cited source changed after the document.', fix: 'Review the document, then update its `updated` date.' } },
+      rules: { 'SHOP-DRIFT': { description: 'A cited source changed after the document.', fix: 'Review the document, then update its `updated` date.' } },
     });
     renderPanel();
     // AC-6
@@ -386,23 +386,23 @@ describe('KbHealthPanel rule help and long groups (DC-0001)', () => {
     expect(screen.getByText(/How to fix:/).textContent).toContain('Review the document, then update its `updated` date.');
     cleanup();
     renderPanel();
-    await screen.findByRole('heading', { level: 4, name: 'OMS-DRIFT (1)' });
+    await screen.findByRole('heading', { level: 4, name: 'SHOP-DRIFT (1)' });
     expect(screen.queryByText(/How to fix:/)).toBeNull();
   });
 
   it('collapses a rule group with more than 10 findings', async () => {
     const many = (rule: string, n: number) =>
       Array.from({ length: n }, (_, i) => ({ file: `domain/${rule.toLowerCase()}-${i}.md`, rule, message: 'check it' }));
-    health.mockResolvedValueOnce({ ...REPORT, errors: [], warnings: [...many('OMS-AGE', 11), ...many('OMS-DRIFT', 10)] });
+    health.mockResolvedValueOnce({ ...REPORT, errors: [], warnings: [...many('SHOP-AGE', 11), ...many('SHOP-DRIFT', 10)] });
     renderPanel();
     // AC-7: 11 findings collapsed behind the header, 10 expanded
-    const age = await screen.findByRole('button', { name: 'OMS-AGE (11)' });
+    const age = await screen.findByRole('button', { name: 'SHOP-AGE (11)' });
     expect(age.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('button', { name: /oms-age-0\.md/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'OMS-DRIFT (10)' }).getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getAllByRole('button', { name: /oms-drift-\d+\.md/ })).toHaveLength(10);
+    expect(screen.queryByRole('button', { name: /shop-age-0\.md/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'SHOP-DRIFT (10)' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByRole('button', { name: /shop-drift-\d+\.md/ })).toHaveLength(10);
     fireEvent.click(age);
     expect(age.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getAllByRole('button', { name: /oms-age-\d+\.md/ })).toHaveLength(11);
+    expect(screen.getAllByRole('button', { name: /shop-age-\d+\.md/ })).toHaveLength(11);
   });
 });

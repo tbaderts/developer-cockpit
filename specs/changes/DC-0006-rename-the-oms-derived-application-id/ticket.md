@@ -2,11 +2,11 @@
 id: DC-0006
 title: Rename the OMS-derived application id
 type: chore
-status: proposal
+status: done
 awaiting:
-autopilot: true
+autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal]
 owner: Toni Badertscher
 created: 2026-12-11
 blocked_from:
@@ -26,3 +26,12 @@ electron-builder.yml still has appId com.oms.developer-cockpit, a leftover from 
 
 - 2026-12-11 created
 - 2026-12-11 12:02 — autopilot on
+- 2026-12-11 12:03 — proposal gate passed; awaiting human approval
+- 2026-12-11 12:04 — proposal approved by Toni Badertscher
+- 2026-12-11 12:04 — proposal → design
+- 2026-12-11 12:04 — design → plan
+- 2026-12-11 12:04 — plan → implement
+- 2026-12-11 12:08 — verify run: pass
+- 2026-12-11 12:08 — implement → verify
+- 2026-12-11 12:11 — verify → done
+- 2026-12-11 12:11 — autopilot off

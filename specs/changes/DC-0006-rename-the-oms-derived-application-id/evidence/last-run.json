@@ -1,0 +1,29 @@
+{
+  "ranAt": "2026-12-11T12:08:14.400Z",
+  "result": "pass",
+  "modules": [
+    "developer-cockpit"
+  ],
+  "fingerprint": "c8d42e9cfbc21c88",
+  "policy": {
+    "errors": [],
+    "warnings": [],
+    "scope": "changes since main (merge-base 81eb3c57)"
+  },
+  "commands": [
+    {
+      "module": "developer-cockpit",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "seconds": 18,
+      "log": "evidence/developer-cockpit-1.log"
+    },
+    {
+      "module": "developer-cockpit",
+      "command": "npm test",
+      "exitCode": 0,
+      "seconds": 111,
+      "log": "evidence/developer-cockpit-2.log"
+    }
+  ]
+}

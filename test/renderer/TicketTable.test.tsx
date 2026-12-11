@@ -71,7 +71,7 @@ describe('TicketTable (Dashboard)', () => {
     Element.prototype.scrollIntoView ??= () => {};
     const api = mockCockpit();
     const tickets = [
-      summary('SPEC-0001', { title: 'Core fix', owner: 'Alice', status: 'design', modules: ['oms-core'] }),
+      summary('SPEC-0001', { title: 'Core fix', owner: 'Alice', status: 'design', modules: ['shop-api'] }),
       summary('SPEC-0002', { title: 'Cockpit work', owner: 'Alice', status: 'implement', modules: ['developer-cockpit'] }),
     ];
     api.list.mockImplementation(async (includeArchived: boolean) => ({
@@ -101,7 +101,7 @@ describe('TicketTable (Dashboard)', () => {
     expect(titles().join()).not.toContain('Cockpit work');
     pick('Stage filter', 'All stages');
 
-    pick('Module filter', 'oms-core');
+    pick('Module filter', 'shop-api');
     expect(titles().join()).toContain('Core fix');
     expect(titles().join()).not.toContain('Cockpit work');
     pick('Module filter', 'All modules');
@@ -137,7 +137,7 @@ describe('TicketTable (Dashboard)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /New ticket/ }));
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Reject zero qty' } });
-    fireEvent.change(screen.getByLabelText('Modules (comma-separated)'), { target: { value: 'oms-core' } });
+    fireEvent.change(screen.getByLabelText('Modules (comma-separated)'), { target: { value: 'shop-api' } });
     fireEvent.change(screen.getByLabelText("Goal (the requester's words)"), { target: { value: 'Zero quantity is rejected.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ticket' }));
 

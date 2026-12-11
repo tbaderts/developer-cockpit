@@ -1,8 +1,8 @@
 import type { CiProviderId, CiResult, CiRun, CiRunDetail } from '../../../shared/types/ci';
 
 /**
- * A CI system the Builds view can read (DC-0003): the pipeline half of the planned `SCMAdapter`
- * (spec/08-extension-points.md §1.1). Read-only; every method resolves to a `CiResult`, never throws.
+ * A CI system the Builds view can read (DC-0003): the seam for other CI providers
+ * (spec/02-architecture.md, services table). Read-only; every method resolves to a `CiResult`, never throws.
  * `repo` is `owner/name`; `token` is undefined for unauthenticated requests.
  */
 export interface CiProvider {

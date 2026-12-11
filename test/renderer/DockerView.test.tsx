@@ -20,8 +20,8 @@ function setConfig(overrides: Partial<CockpitConfig['infrastructure']> = {}) {
 }
 
 const CONTAINERS = [
-  { id: 'abc', name: 'oms-core', image: 'oms-core:latest', status: 'running', health: 'healthy', state: 'Up 5 minutes', cpu: '0.42%', memory: '128MiB / 8GiB', ports: '0.0.0.0:8090->8090/tcp' },
-  { id: 'def', name: 'exchange-simulator', image: 'oms-exchange-simulator:latest', status: 'restarting', health: '', state: 'Restarting (1) 10s ago', cpu: '0%', memory: '64MiB / 8GiB', ports: '' },
+  { id: 'abc', name: 'shop-api', image: 'shop-api:latest', status: 'running', health: 'healthy', state: 'Up 5 minutes', cpu: '0.42%', memory: '128MiB / 8GiB', ports: '0.0.0.0:8090->8090/tcp' },
+  { id: 'def', name: 'payment-simulator', image: 'payment-simulator:latest', status: 'restarting', health: '', state: 'Restarting (1) 10s ago', cpu: '0%', memory: '64MiB / 8GiB', ports: '' },
   { id: 'ghi', name: 'old-container', image: 'test:1.0', status: 'exited', health: '', state: 'Exited (1) 2h ago', cpu: '', memory: '', ports: '' },
 ];
 
@@ -52,7 +52,7 @@ describe('DockerView', () => {
           callCount++;
           if (callCount === 1) return { ok: true, containers: CONTAINERS };
           const updated = CONTAINERS.map((c) =>
-            c.name === 'oms-core' ? { ...c, status: 'exited', state: 'Exited (1) 30s ago' } : c
+            c.name === 'shop-api' ? { ...c, status: 'exited', state: 'Exited (1) 30s ago' } : c
           );
           return { ok: true, containers: updated };
         }),
@@ -64,20 +64,20 @@ describe('DockerView', () => {
 
     // Wait for the first render
     await waitFor(() => {
-      expect(screen.getByText('oms-core')).toBeTruthy();
+      expect(screen.getByText('shop-api')).toBeTruthy();
     });
     // Initially running
     expect(screen.getByTestId('docker-status-running')).toBeTruthy();
 
-    // Wait for the second refresh (1s interval): oms-core's running dot should be gone.
-    // (There are 3 containers; only oms-core was running, so the running dot disappears.)
+    // Wait for the second refresh (1s interval): shop-api's running dot should be gone.
+    // (There are 3 containers; only shop-api was running, so the running dot disappears.)
     await waitFor(() => {
       expect(screen.queryByTestId('docker-status-running')).toBeNull();
     }, { timeout: 3000 });
 
-    // oms-core's row now shows an exited status (find it by the container's name button)
-    const omsCoreBtn = screen.getByTestId('docker-container-oms-core');
-    const row = omsCoreBtn.closest('tr');
+    // shop-api's row now shows an exited status (find it by the container's name button)
+    const shopApiBtn = screen.getByTestId('docker-container-shop-api');
+    const row = shopApiBtn.closest('tr');
     expect(row?.querySelector('[data-testid="docker-status-exited"]')).toBeTruthy();
   });
 
@@ -100,7 +100,7 @@ describe('DockerView', () => {
 
     // First render shows the containers
     await waitFor(() => {
-      expect(screen.getByText('oms-core')).toBeTruthy();
+      expect(screen.getByText('shop-api')).toBeTruthy();
     });
 
     // Wait for the second refresh to fail
@@ -109,8 +109,8 @@ describe('DockerView', () => {
     }, { timeout: 3000 });
 
     // The last known containers are still shown
-    expect(screen.getByText('oms-core')).toBeTruthy();
-    expect(screen.getByText('exchange-simulator')).toBeTruthy();
+    expect(screen.getByText('shop-api')).toBeTruthy();
+    expect(screen.getByText('payment-simulator')).toBeTruthy();
   });
 });
 
@@ -136,7 +136,7 @@ describe('DockerView image freshness (SPEC-0084)', () => {
     showContainers([{ ...core, imageCreated: twoDaysAgo }]);
     const age = await screen.findByText('built 2 d ago');
     const cell = age.closest('td')!;
-    expect(cell.textContent).toContain('oms-core:latest');
+    expect(cell.textContent).toContain('shop-api:latest');
     expect(cell.getAttribute('title')).toBe(`Built ${twoDaysAgo.slice(0, 16).replace('T', ' ')} UTC`);
   });
 
@@ -146,13 +146,13 @@ describe('DockerView image freshness (SPEC-0084)', () => {
       { ...sim, imageCreated: twoDaysAgo, newerImage: false, sourceChange: { kind: 'commit', at: '2026-11-30T16:04:55.000Z', commit: '1f9a28d', subject: 'feat: bust and correct' } },
       { ...old, imageCreated: twoDaysAgo, sourceChange: { kind: 'uncommitted', at: '2026-11-30T09:00:00.000Z' } },
     ]);
-    const newer = await screen.findByTestId('docker-newer-image-oms-core');
+    const newer = await screen.findByTestId('docker-newer-image-shop-api');
     expect(newer.textContent).toBe('newer image');
     expect(newer.getAttribute('title')).toMatch(/recreate the container/);
-    expect(screen.queryByTestId('docker-newer-image-exchange-simulator')).toBeNull();
-    expect(screen.queryByTestId('docker-source-changed-oms-core')).toBeNull();
+    expect(screen.queryByTestId('docker-newer-image-payment-simulator')).toBeNull();
+    expect(screen.queryByTestId('docker-source-changed-shop-api')).toBeNull();
 
-    const commit = screen.getByTestId('docker-source-changed-exchange-simulator');
+    const commit = screen.getByTestId('docker-source-changed-payment-simulator');
     expect(commit.textContent).toBe('source changed');
     expect(commit.getAttribute('title')).toBe('Commit 1f9a28d feat: bust and correct at 2026-11-30 16:04 UTC, after the image was built; rebuild the image');
     expect(screen.getByTestId('docker-source-changed-old-container').getAttribute('title')).toBe(

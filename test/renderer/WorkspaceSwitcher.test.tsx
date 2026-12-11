@@ -13,14 +13,14 @@ const W = (o: Partial<WorkspaceEntry> & { path: string; name: string }): Workspa
   repo: '', available: true, saved: true, current: false, ...o,
 });
 const LIST: WorkspaceEntry[] = [
-  W({ path: 'C:/ws/oms', name: 'OMS', repo: 'tbaderts/oms', current: true, saved: false }),
+  W({ path: 'C:/ws/shop', name: 'Shop', repo: 'acme/shop', current: true, saved: false }),
   W({ path: 'C:/ws/developer-cockpit', name: 'Developer Cockpit', repo: 'tbaderts/developer-cockpit' }),
   W({ path: 'C:/ws/knowledge-server', name: 'Knowledge Server', repo: 'tbaderts/knowledge-server', saved: false }),
   W({ path: 'C:/ws/old-project', name: 'old-project', available: false }),
 ];
 
 function setup(select = vi.fn(async () => ({ ok: true }))) {
-  useConfigStore.setState({ config: { ...DEFAULT_CONFIG, general: { ...DEFAULT_CONFIG.general, workspaceRoot: 'C:/ws/oms' } } });
+  useConfigStore.setState({ config: { ...DEFAULT_CONFIG, general: { ...DEFAULT_CONFIG.general, workspaceRoot: 'C:/ws/shop' } } });
   const list = vi.fn(async () => LIST);
   (window as unknown as { cockpit: Record<string, unknown> }).cockpit = { workspaces: { list, select } };
   render(<WorkspaceSwitcher />);
@@ -42,14 +42,14 @@ describe('WorkspaceSwitcher (SPEC-0086)', () => {
     const { select } = setup();
     const panel = await open();
     // the trigger names the current project once the list is loaded
-    expect(screen.getByRole('button', { name: /Workspace/ }).textContent).toContain('OMS');
+    expect(screen.getByRole('button', { name: /Workspace/ }).textContent).toContain('Shop');
 
     const cockpit = within(panel).getByRole('button', { name: /Developer Cockpit/ });
     expect(cockpit.textContent).toContain('tbaderts/developer-cockpit');
     expect(cockpit.getAttribute('title')).toBe('C:/ws/developer-cockpit');
     expect(within(panel).getByRole('button', { name: /Knowledge Server/ }).textContent).toContain('tbaderts/knowledge-server');
     // the current one is marked and cannot be picked
-    const current = within(panel).getByRole('button', { name: /OMS/ });
+    const current = within(panel).getByRole('button', { name: /Shop/ });
     expect(current.textContent).toContain('current');
     expect((current as HTMLButtonElement).disabled).toBe(true);
 

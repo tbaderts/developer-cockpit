@@ -5,7 +5,7 @@ import { StoryboardService } from '../../src/main/storyboards/StoryboardService'
 import { DEFAULT_STORYBOARDS_CONFIG } from '../../src/shared/types/storyboards';
 import { EXCALIDRAW_SVG, createStoryboardWorkspace, md, treeSnapshot, type StoryboardWorkspace } from '../fixtures/storyboards';
 
-const ID = 'buy-gold-mobile';
+const ID = 'place-order-mobile';
 
 /** Moves a storyboard's sub-folder outside the root and links it back (a junction on Windows). */
 function linkOut(ws: StoryboardWorkspace, dir: string, sub: 'steps' | 'assets') {
@@ -42,8 +42,8 @@ describe('storyboard folder containment', () => {
 
     const outside = treeSnapshot(path.join(ws.root, 'outside-assets'));
     expect(svc.saveIllustration(ID, 'written.excalidraw.svg', EXCALIDRAW_SVG)).toMatchObject({ ok: false, code: 'invalid' });
-    expect(svc.deleteStep(ID, 'accept-quote', true, d.revision)).toMatchObject({ ok: false, code: 'invalid' });
-    expect(svc.saveStep(ID, 'request-quote', { title: 'x' }, d.steps[0].body, d.steps[0].revision)).toMatchObject({ ok: false, code: 'invalid' });
+    expect(svc.deleteStep(ID, 'confirm-cart', true, d.revision)).toMatchObject({ ok: false, code: 'invalid' });
+    expect(svc.saveStep(ID, 'fill-cart', { title: 'x' }, d.steps[0].body, d.steps[0].revision)).toMatchObject({ ok: false, code: 'invalid' });
     expect(treeSnapshot(path.join(ws.root, 'outside-assets'))).toEqual(outside);
   });
 
@@ -57,15 +57,15 @@ describe('storyboard folder containment', () => {
     expect(d.orphanSteps).toEqual([]);
     const outside = treeSnapshot(path.join(ws.root, 'outside-steps'));
     expect(svc.createStep(ID, 'New step', null, d.revision)).toMatchObject({ ok: false, code: 'invalid' });
-    expect(svc.saveStep(ID, 'request-quote', { title: 'x' }, '', 'any')).toMatchObject({ ok: false, code: 'invalid' });
-    expect(svc.deleteStep(ID, 'request-quote', true, d.revision)).toMatchObject({ ok: false, code: 'invalid' });
+    expect(svc.saveStep(ID, 'fill-cart', { title: 'x' }, '', 'any')).toMatchObject({ ok: false, code: 'invalid' });
+    expect(svc.deleteStep(ID, 'fill-cart', true, d.revision)).toMatchObject({ ok: false, code: 'invalid' });
     expect(treeSnapshot(path.join(ws.root, 'outside-steps'))).toEqual(outside);
   });
 
   it('a step id that is not a slug is never used as a path, even from story.md', () => {
     ws = createStoryboardWorkspace();
     const dir = ws.writeExample();
-    ws.write({ 'victim.md': 'keep me', [`${dir}/story.md`]: ws.read(`${dir}/story.md`).replace('  - route-to-market\n', '  - route-to-market\n  - ../../../../victim\n') });
+    ws.write({ 'victim.md': 'keep me', [`${dir}/story.md`]: ws.read(`${dir}/story.md`).replace('  - request-payment\n', '  - request-payment\n  - ../../../../victim\n') });
     const svc = service(ws);
     const d = detail(svc);
     expect(d.steps.at(-1)).toMatchObject({ readable: false });
@@ -80,7 +80,7 @@ describe('storyboard folder containment', () => {
     ws.symlink('outside-domain', 'knowledge-base/storyboards/linked', 'dir');
     const svc = service(ws);
     const rootId = svc.scan().roots[0].rootId;
-    const lanes = [{ id: 'oms', label: 'OMS', kind: 'system' as const }];
+    const lanes = [{ id: 'shop', label: 'Shop', kind: 'system' as const }];
     for (const domain of ['linked', 'linked/nested']) {
       expect(svc.create({ rootId, domain, title: 'Escape', lanes, stepTitles: ['One'] })).toMatchObject({ ok: false, code: 'invalid' });
     }
@@ -97,6 +97,6 @@ describe('storyboard folder containment', () => {
     const svc = service(ws);
     const r = svc.createStep(ID, 'Fresh', null, detail(svc).revision);
     expect(r).toMatchObject({ ok: true, stepId: 'fresh' });
-    expect(ws.read('knowledge-base/storyboards/precious-metals/buy-gold-mobile/steps/fresh.md')).not.toContain('leaked');
+    expect(ws.read('knowledge-base/storyboards/retail/place-order-mobile/steps/fresh.md')).not.toContain('leaked');
   });
 });

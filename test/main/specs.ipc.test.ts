@@ -26,13 +26,13 @@ describe('specs IPC', () => {
 
   it('discovery follows contract paths saved in Settings', async () => {
     const root = tmp('cockpit-ws-');
-    for (const [rel, name] of [['oms-contracts/src/main/openapi', 'a.yml'], ['custom/openapi', 'b.yml']]) {
+    for (const [rel, name] of [['shop-contracts/src/main/openapi', 'a.yml'], ['custom/openapi', 'b.yml']]) {
       fs.mkdirSync(path.join(root, rel), { recursive: true });
       fs.writeFileSync(path.join(root, rel, name), 'openapi: 3.0.0\n');
     }
     const configService = new ConfigService(tmp('cockpit-cfg-'));
     const config = await configService.load();
-    await configService.save({ ...config, general: { ...config.general, workspaceRoot: root }, specs: { ...config.specs, openApiPaths: ['oms-contracts/src/main/openapi'] } });
+    await configService.save({ ...config, general: { ...config.general, workspaceRoot: root }, specs: { ...config.specs, openApiPaths: ['shop-contracts/src/main/openapi'] } });
     const { ipcMain, invoke } = fakeIpcMain();
     registerSpecsIpc(ipcMain, configService);
 

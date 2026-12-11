@@ -2,11 +2,11 @@
 id: DC-0008
 title: Send or remove the unused event types
 type: refactor
-status: proposal
+status: done
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal]
 owner: Toni Badertscher
 created: 2026-12-11
 blocked_from:
@@ -25,3 +25,14 @@ config:changed, kb:updated and git:changed are declared event types that nothing
 ## Log
 
 - 2026-12-11 created
+- 2026-12-11 13:50 — autopilot on
+- 2026-12-11 13:50 — proposal gate passed; awaiting human approval
+- 2026-12-11 13:51 — proposal approved by Toni Badertscher
+- 2026-12-11 13:51 — proposal → design
+- 2026-12-11 13:52 — design → plan
+- 2026-12-11 13:52 — plan → implement
+- 2026-12-11 13:55 — verify run: pass
+- 2026-12-11 13:56 — implement → verify
+- 2026-12-11 13:59 — verify run: pass
+- 2026-12-11 14:00 — verify → done
+- 2026-12-11 14:00 — autopilot off

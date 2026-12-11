@@ -1,8 +1,8 @@
-# OMS Architecture Policies
+# Acme Shop Architecture Policies
 
 These are the rules every spec ticket is designed against (`design.md` → Policy Compliance) and
 verified against (`verification.md` → Policy Review). They condense `CLAUDE.md` and the
-`oms-knowledge-base/` framework specs into checkable statements.
+`shop-knowledge-base/` framework specs into checkable statements.
 
 Each policy has:
 
@@ -23,9 +23,9 @@ automatically; existing tickets fail their next gate until they address it.
 
 ## Contracts
 
-### P-01 — Contracts live only in oms-contracts
+### P-01 — Contracts live only in shop-contracts
 
-- **Rule:** OpenAPI specs and Avro schemas are edited only under `oms-contracts/src/main/{openapi,avro}`.
+- **Rule:** OpenAPI specs and Avro schemas are edited only under `shop-contracts/src/main/{openapi,avro}`.
   No service module has its own `src/main/openapi/` or `src/main/avro/`.
 - **Why:** a schema edited in one place only produces messages no consumer can deserialize.
 - **Check:** auto `R01`; PreToolUse hook blocks writes to stray contract folders.
@@ -33,7 +33,7 @@ automatically; existing tickets fail their next gate until they address it.
 ### P-02 — Specification before code, generated models only
 
 - **Rule:** API or message changes start with the OpenAPI/Avro change, then models are regenerated
-  (`cd oms-contracts && ./gradlew build`; `cd oms-core && ./gradlew openApiGenerateCmd openApiGenerateQuery`).
+  (`cd shop-contracts && ./gradlew build`; `cd shop-api && ./gradlew openApiGenerateCmd openApiGenerateQuery`).
   Classes in `org.example.common.model.{cmd,query,msg}` are never hand-written.
 - **Why:** hand-written DTOs drift from the contract that clients and consumers rely on.
 - **Check:** auto `R02`; review: does the task order put contract changes first?
@@ -48,24 +48,24 @@ automatically; existing tickets fail their next gate until they address it.
 
 - **Rule:** Avro changes are backward compatible (new fields have defaults, no removals or renames,
   no type narrowing). OpenAPI changes are additive; a breaking change is marked **BREAKING** in the
-  proposal, versioned, and lists the consumers it breaks (oms-ui, oms-mcp-server, downstream).
+  proposal, versioned, and lists the consumers it breaks (shop-web, shop-mcp-server, downstream).
 - **Why:** producers and consumers deploy independently; Schema Registry enforces compatibility
   at runtime, too late to fix cheaply.
-- **Check:** review (diff of `oms-contracts/src/main/**`).
+- **Check:** review (diff of `shop-contracts/src/main/**`).
 
 ## Event sourcing, messaging and data
 
 ### P-05 — Every state change is recorded in the event log
 
-- **Rule:** each change to an order's state appends to `order_events` through `OrderEventAppender`
+- **Rule:** each change to an order's state appends to `cart_events` through `CartEventAppender`
   in the same transaction, with the next per-order `version`, the command, resulting state and
-  snapshot. Replay (`OrderReplayService`) must still reproduce the state.
+  snapshot. Replay (`CartReplayService`) must still reproduce the state.
 - **Why:** the event log is the audit trail and the replay source; a silent write breaks both.
 - **Check:** review; integration test for new state changes (see `EventSourcingIntegrationTest`).
 
-### P-06 — Kafka only through the transactional outbox
+### P-06 — Kafka only through the notification relay
 
-- **Rule:** the command path stages messages in the outbox (`OutboxMessage`); only `OutboxRelay`
+- **Rule:** the command path stages messages in the notifications table (`NotificationMessage`); only `NotificationRelay`
   (via `MessagePublisher`) publishes to Kafka. No `KafkaTemplate` in services or processors.
 - **Why:** publishing directly lets the database and Kafka disagree after a failure.
 - **Check:** auto `R04`.
@@ -96,11 +96,11 @@ automatically; existing tickets fail their next gate until they address it.
 
 ### P-10 — State transitions go through the state machine and task pipeline
 
-- **Rule:** order state changes use the configured state machine and the task orchestration pipeline
-  (validate → set state → persist → publish), e.g. `SetOrderStateTask`, not ad-hoc setters in
+- **Rule:** cart state changes use the configured state machine and the task orchestration pipeline
+  (validate → set state → persist → publish), e.g. `SetCartStateTask`, not ad-hoc setters in
   controllers or services. New transitions are added to the state machine configuration.
-- **Why:** illegal transitions and skipped validation are the most expensive OMS bugs.
-- **Check:** review against `oms-knowledge-base/framework/state-machine.md` and
+- **Why:** illegal transitions and skipped validation are the most expensive shop bugs.
+- **Check:** review against `shop-knowledge-base/framework/state-machine.md` and
   `task-orchestrator.md`.
 
 ### P-11 — Layering and conventions
@@ -121,8 +121,8 @@ automatically; existing tickets fail their next gate until they address it.
 ### P-13 — Errors and validation follow the framework specs
 
 - **Rule:** API errors are RFC 7807 Problem+JSON; validation follows
-  `oms-knowledge-base/framework/validation-engine.md` and `exception-handling.md`. No swallowed exceptions.
-- **Why:** clients (UI, MCP, FIX gateways) depend on one error shape.
+  `shop-knowledge-base/framework/validation-engine.md` and `exception-handling.md`. No swallowed exceptions.
+- **Why:** clients (UI, MCP, payment gateways) depend on one error shape.
 - **Check:** review.
 
 ## Quality
@@ -141,7 +141,7 @@ automatically; existing tickets fail their next gate until they address it.
 - **Rule:** structured SLF4J logging that includes `orderId` / correlation id where available; no
   `System.out` or `printStackTrace`. New flows expose Micrometer metrics, and trace context
   propagates across Kafka.
-- **Why:** production issues in an OMS must be diagnosable from logs, metrics and traces alone.
+- **Why:** production issues in the shop must be diagnosable from logs, metrics and traces alone.
 - **Check:** auto `R08`; review.
 
 ### P-16 — Security
@@ -169,6 +169,6 @@ automatically; existing tickets fail their next gate until they address it.
 ### P-19 — Documentation follows behaviour
 
 - **Rule:** when domain concepts, lifecycle or behaviour change, the matching page in
-  `oms-knowledge-base/` is updated in the same ticket. Generated OpenWiki pages are not hand-edited.
+  `shop-knowledge-base/` is updated in the same ticket. Generated OpenWiki pages are not hand-edited.
 - **Why:** the knowledge base is what agents and new team members read first; stale docs mislead both.
 - **Check:** auto `R11` (warn); review against design.md → Knowledge Base Updates.

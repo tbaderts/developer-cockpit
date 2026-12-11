@@ -6,7 +6,7 @@ import { StoryboardService } from '../../src/main/storyboards/StoryboardService'
 import { DEFAULT_STORYBOARDS_CONFIG } from '../../src/shared/types/storyboards';
 import { STEP_BODY, createStoryboardWorkspace, md, type StoryboardWorkspace } from '../fixtures/storyboards';
 
-const ID = 'buy-gold-mobile';
+const ID = 'place-order-mobile';
 const SEQUENCE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text>customer to app</text></svg>';
 
 function setup() {
@@ -15,11 +15,11 @@ function setup() {
   ws.write({
     [`${dir}/assets/shot.png`]: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     [`${dir}/assets/evil.svg`]: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
-    [`${dir}/steps/request-quote.md`]: md(
+    [`${dir}/steps/fill-cart.md`]: md(
       {
-        id: 'request-quote', title: 'Request <quote>', kind: 'user', from: 'customer', to: 'app',
+        id: 'fill-cart', title: 'Fill <cart>', kind: 'user', from: 'customer', to: 'app',
         illustrations: [{ src: 'shot.png', caption: 'A screenshot' }, { src: 'evil.svg', caption: 'Rejected' }, { src: 'gone.png', caption: 'Missing one' }],
-        out: [{ name: 'Quote', shape: '{ price, expiry }' }],
+        out: [{ name: 'Cart', shape: '{ items, total }' }],
       },
       '\n## What happens\n\nThe customer asks. <script>alert(1)</script> <img src="https://evil.example/x.png" onerror="x">\n\n[Docs](https://example.com/docs) and [bad](javascript:alert(1)) and ![remote](https://evil.example/y.png)\n\n## Notes\n\n- A note.\n',
     ),
@@ -48,12 +48,12 @@ describe('StoryboardExportService.html', () => {
 
     // structure
     expect(html).toMatch(/^<!doctype html>/i);
-    expect(html).toContain('<title>Buy gold via mobile app</title>');
+    expect(html).toContain('<title>Place an order via mobile app</title>');
     expect(html).toContain('@media print');
-    const order = ['Request &lt;quote&gt;', 'Accept quote', 'Route order to market'].map((t) => html.indexOf(t));
+    const order = ['Fill &lt;cart&gt;', 'Confirm cart', 'Request payment'].map((t) => html.indexOf(t));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(html).toContain('The customer requests and accepts a quote');
+    expect(html).toContain('The customer fills a cart and confirms it');
 
     // illustrations: inline SVG from the Excalidraw asset, data: URL for raster, fallbacks for rejected and missing
     expect(html).toContain('payload-type:application/vnd.excalidraw+json');
@@ -63,10 +63,10 @@ describe('StoryboardExportService.html', () => {
 
     // the generated sequence diagram, data and alternate paths
     expect(html).toContain('customer to app');
-    expect(html).toContain('Quote');
-    expect(html).toContain('{ price, expiry }');
+    expect(html).toContain('Cart');
+    expect(html).toContain('{ items, total }');
     expect(html).toContain('3a');
-    expect(html).toContain('The venue rejects the instruction');
+    expect(html).toContain('The payment provider declines the payment');
     expect(html).toContain('end of journey');
 
     // markdown: raw HTML dropped, external links shown as text

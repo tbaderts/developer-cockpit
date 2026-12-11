@@ -2,11 +2,11 @@
 id: DC-0007
 title: Fix references to deleted design documents
 type: chore
-status: proposal
+status: done
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal]
 owner: Toni Badertscher
 created: 2026-12-11
 blocked_from:
@@ -25,3 +25,14 @@ DC-0004 replaced the old spec/ series, but src/main/services/ci/CiProvider.ts st
 ## Log
 
 - 2026-12-11 created
+- 2026-12-11 12:14 — autopilot on
+- 2026-12-11 12:15 — proposal gate passed; awaiting human approval
+- 2026-12-11 12:22 — proposal approved by Toni Badertscher
+- 2026-12-11 12:22 — proposal → design
+- 2026-12-11 12:23 — design → plan
+- 2026-12-11 12:23 — plan → implement
+- 2026-12-11 12:26 — verify run: pass
+- 2026-12-11 12:26 — implement → verify
+- 2026-12-11 12:32 — verify run: pass
+- 2026-12-11 12:32 — verify → done
+- 2026-12-11 12:32 — autopilot off

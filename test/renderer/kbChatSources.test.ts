@@ -14,14 +14,14 @@ describe('extractSources (AC-4)', () => {
   it('extracts and de-duplicates sources from search output, read inputs and local JSON output', () => {
     const searchMd = [
       '## Knowledge base search: "lifecycle"',
-      '### 1. `knowledge-base/domain/concepts/order-lifecycle.md#states`',
-      '### 2. `knowledge-base/domain/model/order-state.md#transitions`',
-      '### 3. `knowledge-base/domain/concepts/order-lifecycle.md#cancel`',
+      '### 1. `knowledge-base/domain/concepts/checkout.md#states`',
+      '### 2. `knowledge-base/domain/model/cart-state.md#transitions`',
+      '### 3. `knowledge-base/domain/concepts/checkout.md#cancel`',
     ].join('\n');
     const sources = extractSources([
       { type: 'ai:tool-call', name: 'searchKnowledgeBase', input: { query: 'lifecycle' } },
       { type: 'ai:tool-result', name: 'searchKnowledgeBase', output: searchMd },
-      { type: 'ai:tool-call', name: 'readKnowledgeBase', input: { path: 'knowledge-base/domain/model/order-state.md' } },
+      { type: 'ai:tool-call', name: 'readKnowledgeBase', input: { path: 'knowledge-base/domain/model/cart-state.md' } },
       { type: 'ai:tool-call', name: 'read_knowledge_base_document', input: { path: 'tools/developer-cockpit.md' } },
       {
         type: 'ai:tool-result',
@@ -30,8 +30,8 @@ describe('extractSources (AC-4)', () => {
       },
     ]);
     expect(sources).toEqual([
-      'domain/concepts/order-lifecycle.md',
-      'domain/model/order-state.md',
+      'domain/concepts/checkout.md',
+      'domain/model/cart-state.md',
       'tools/developer-cockpit.md',
       'architecture/a.md',
     ]);
@@ -64,19 +64,19 @@ describe('configured knowledge-base prefix (SPEC-0076)', () => {
 describe('additional knowledge roots', () => {
   it('finds citations under every root; additional-root paths keep their prefix', async () => {
     const { setKbBundlePrefix, kbServerPath } = await import('../../src/shared/kbPath');
-    setKbBundlePrefix('oms-knowledge-base', ['openwiki', './docs/wiki/']);
+    setKbBundlePrefix('shop-knowledge-base', ['openwiki', './docs/wiki/']);
     try {
-      expect(normaliseKbPath('openwiki/oms-core/command-processing.md#intake')).toBe('openwiki/oms-core/command-processing.md');
-      expect(normaliseKbPath('oms-knowledge-base/domain/model/order.md')).toBe('domain/model/order.md');
+      expect(normaliseKbPath('openwiki/shop-api/command-processing.md#intake')).toBe('openwiki/shop-api/command-processing.md');
+      expect(normaliseKbPath('shop-knowledge-base/domain/model/order.md')).toBe('domain/model/order.md');
       const output = [
-        '### 1. [oms-knowledge-base] `oms-knowledge-base/domain/model/order.md#states`',
+        '### 1. [shop-knowledge-base] `shop-knowledge-base/domain/model/order.md#states`',
         '### 2. [openwiki] `openwiki/quickstart.md`',
         '### 3. [wiki] `wiki/setup.md#install`',
         '`elsewhere/other.md`',
       ].join('\n');
       expect(extractSources([{ type: 'ai:tool-result', output }])).toEqual(['domain/model/order.md', 'openwiki/quickstart.md', 'wiki/setup.md']);
       // the path to hand back to the knowledge server
-      expect(kbServerPath('domain/model/order.md')).toBe('oms-knowledge-base/domain/model/order.md');
+      expect(kbServerPath('domain/model/order.md')).toBe('shop-knowledge-base/domain/model/order.md');
       expect(kbServerPath('openwiki/quickstart.md')).toBe('openwiki/quickstart.md');
     } finally {
       setKbBundlePrefix('knowledge-base');

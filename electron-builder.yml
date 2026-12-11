@@ -1,4 +1,4 @@
-appId: com.oms.developer-cockpit
+appId: io.github.tbaderts.developer-cockpit
 productName: Developer Cockpit
 copyright: Copyright (c) 2026 Toni Badertscher
 directories:
@@ -14,3 +14,5 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  # Pinned to the GUID of the previous app id, so installers upgrade existing installs in place.
+  guid: e8cfb4a6-b970-5d3f-a3d7-f30e6a392a1a

@@ -5,7 +5,7 @@
 
 ## Why
 
-<!-- FILL: The problem or opportunity in 3–8 sentences. Who is affected (traders, ops, downstream
+<!-- FILL: The problem or opportunity in 3–8 sentences. Who is affected (customers, ops, downstream
      systems)? What evidence is there (incident, spec gap, data, user request)? What happens if we
      do nothing? Link the ticket Goal and any knowledge-base page it relates to. -->
 
@@ -31,7 +31,7 @@
        - **AC-n** — Given <context>, when <action>, then <observable outcome>.
      Rules:
        * Objectively testable by an automated test, with no judgement needed.
-       * Observable from outside the unit (API response, persisted state, event in order_events,
+       * Observable from outside the unit (API response, persisted state, event in cart_events,
          message on a topic, metric, log line), not "the code uses X".
        * Cover the unhappy paths: invalid input, illegal state transition, duplicate delivery,
          concurrency conflict, where relevant.
@@ -44,11 +44,11 @@
 
 | Area | Impact |
 |---|---|
-| Modules | <!-- FILL: e.g. oms-contracts, oms-core (also run `spec set {{ID}} modules …`) --> |
+| Modules | <!-- FILL: e.g. shop-contracts, shop-api (also run `spec set {{ID}} modules …`) --> |
 | Contracts (OpenAPI / Avro) | <!-- FILL: none, or which spec/schema and whether additive --> |
 | Data (tables, migrations) | <!-- FILL --> |
 | Events / Kafka topics | <!-- FILL --> |
-| Consumers (oms-ui, oms-mcp-server, downstream) | <!-- FILL --> |
+| Consumers (shop-web, shop-mcp-server, downstream) | <!-- FILL --> |
 | Knowledge base | <!-- FILL: pages that will need updating --> |
 
 ## Open Questions

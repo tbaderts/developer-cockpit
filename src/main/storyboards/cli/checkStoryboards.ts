@@ -1,4 +1,4 @@
-// check:storyboards — the CI content gate for storyboards (source-spec §13).
+// check:storyboards — the CI content gate for storyboards (spec/06-storyboards.md §10).
 //   node dist/main/storyboards/cli/checkStoryboards.js [--strict] [--workspace <dir>]
 // Normal mode fails on scan errors, error-severity problems and broken evidence. --strict also fails
 // on warnings, drift and unevidenced storyboards. Uses the workspace's cockpit.yaml (or the defaults)

@@ -4,9 +4,9 @@ import type { LinkIndex, ProblemCode } from '../../src/shared/types/storyboards'
 import { ext, illustration, step, story } from './storyboardFactories';
 
 const index: LinkIndex = {
-  api: ['oms-cmd-api#executeCommand', 'oms-cmd-api#OrderCreateCmd'],
-  events: ['OrderMessage'],
-  states: ['NEW -> UNACK'],
+  api: ['shop-checkout-api#executeCommand', 'shop-checkout-api#CartCreateCmd'],
+  events: ['CartMessage'],
+  states: ['NEW -> PENDING'],
   requirements: ['FR-001'],
 };
 
@@ -15,12 +15,12 @@ const codes = (problems: { code: ProblemCode }[]) => problems.map((p) => p.code)
 describe('validate', () => {
   it('a clean story has no problems', () => {
     const s = story([
-      step('request-quote', 0, { from: 'customer', to: 'app', out: [{ name: 'Quote' }] }),
-      step('accept-quote', 1, {
+      step('fill-cart', 0, { from: 'customer', to: 'app', out: [{ name: 'Cart' }] }),
+      step('confirm-cart', 1, {
         from: 'customer', to: 'app',
-        in: [{ name: 'quote', origin: { kind: 'step', ref: 'request-quote' } }],
+        in: [{ name: 'cart', origin: { kind: 'step', ref: 'fill-cart' } }],
         out: [{ name: 'Receipt', final: true }],
-        links: { api: ['oms-cmd-api#OrderCreateCmd'], events: ['OrderMessage'], states: ['NEW -> UNACK'], requirements: ['FR-001'] },
+        links: { api: ['shop-checkout-api#CartCreateCmd'], events: ['CartMessage'], states: ['NEW -> PENDING'], requirements: ['FR-001'] },
       }),
     ]);
     expect(validate(s, index)).toEqual([]);
@@ -50,7 +50,7 @@ describe('validate', () => {
   });
 
   it('unresolved-link is a warning only when the category index is non-empty', () => {
-    const s = story([step('a', 0, { links: { api: ['oms-cmd-api#nope'], events: ['Nope'], states: [], requirements: ['FR-999'] } })]);
+    const s = story([step('a', 0, { links: { api: ['shop-checkout-api#nope'], events: ['Nope'], states: [], requirements: ['FR-999'] } })]);
     expect(codes(validate(s, index))).toEqual(['unresolved-link', 'unresolved-link', 'unresolved-link']);
     expect(codes(validate(s, { ...index, events: [], requirements: [] }))).toEqual(['unresolved-link']);
     expect(validate(s, index)[0].severity).toBe('warning');
@@ -94,7 +94,7 @@ describe('validate', () => {
           { name: 'r', origin: { kind: 'step', ref: 'c' } },
           { name: 's', origin: { kind: 'extension', ref: 'a/ghost' } },
           { name: 't', origin: { kind: 'external', lane: 'mars' } },
-          { name: 'u', origin: { kind: 'external', lane: 'market' } },
+          { name: 'u', origin: { kind: 'external', lane: 'payments' } },
           { name: 'v', origin: { kind: 'external', label: 'Reuters' } },
         ],
       }),

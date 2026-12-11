@@ -4,7 +4,7 @@ SPEC-0001 — Ticket SPEC-0001
   dir:       specs/changes/SPEC-0001-proposal-fail
   status:    proposal
   autopilot: off
-  modules:   oms-knowledge-base
+  modules:   shop-knowledge-base
   approvals: (none)
   tasks:     -
 

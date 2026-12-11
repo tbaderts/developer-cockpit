@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
+import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownContent } from '@/components/MarkdownContent';
@@ -13,6 +14,7 @@ const input = 'w-full rounded-md border border-input bg-background px-2 py-1 tex
 
 /** Edits story.md: metadata, lanes and the story prose. Step order is changed in the strip. */
 export function StoryEditor({ d }: { d: StoryboardDetail }) {
+  const fontSize = useEditorFontSize();
   const { setEditing, refresh } = useStoryboardsStore.getState();
   const [title, setTitle] = useState(d.title);
   const [status, setStatus] = useState<StoryStatus>(d.status);
@@ -76,7 +78,7 @@ export function StoryEditor({ d }: { d: StoryboardDetail }) {
         <LanesEditor lanes={lanes} onChange={setLanes} />
         <div className="grid min-h-[16rem] grid-cols-1 gap-3 xl:grid-cols-2">
           <div className="h-72 overflow-hidden rounded-md border border-border">
-            <Editor height="100%" language="markdown" value={body} onChange={(v) => setBody(v ?? '')} theme="vs-dark" options={{ minimap: { enabled: false }, fontSize: 13, lineNumbers: 'off', wordWrap: 'on', automaticLayout: true }} />
+            <Editor height="100%" language="markdown" value={body} onChange={(v) => setBody(v ?? '')} theme="vs-dark" options={{ minimap: { enabled: false }, fontSize, lineNumbers: 'off', wordWrap: 'on', automaticLayout: true }} />
           </div>
           <div className="h-72 overflow-auto rounded-md border border-border p-3"><MarkdownContent content={body} /></div>
         </div>

@@ -22,17 +22,17 @@ async function setup() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-wsipc-'));
   dirs.push(tmp);
   const parent = path.join(tmp, 'workspace');
-  const oms = path.join(parent, 'oms');
+  const shop = path.join(parent, 'shop');
   const cockpit = path.join(parent, 'developer-cockpit');
-  for (const d of [oms, cockpit]) {
+  for (const d of [shop, cockpit]) {
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, 'cockpit.yaml'), `project:\n  name: ${path.basename(d)}\n`);
   }
-  // the oms project file sets a knowledge base root that must not leak into the personal settings
-  fs.writeFileSync(path.join(oms, 'cockpit.yaml'), 'project:\n  name: OMS\nknowledgeBase:\n  root: oms-knowledge-base\n');
+  // the shop project file sets a knowledge base root that must not leak into the personal settings
+  fs.writeFileSync(path.join(shop, 'cockpit.yaml'), 'project:\n  name: Shop\nknowledgeBase:\n  root: shop-knowledge-base\n');
   const configDir = path.join(tmp, 'config');
   fs.mkdirSync(configDir);
-  fs.writeFileSync(path.join(configDir, 'config.json'), JSON.stringify({ ...DEFAULT_CONFIG, general: { ...DEFAULT_CONFIG.general, workspaceRoot: oms } }));
+  fs.writeFileSync(path.join(configDir, 'config.json'), JSON.stringify({ ...DEFAULT_CONFIG, general: { ...DEFAULT_CONFIG.general, workspaceRoot: shop } }));
   const configService = new ConfigService(configDir);
   await configService.load();
   const execFile = vi.fn((_c: string, _a: string[], _o: unknown, cb: (e: Error | null, out: string, err: string) => void) => cb(new Error('no origin'), '', ''));
@@ -40,18 +40,18 @@ async function setup() {
   const { ipcMain, invoke } = fakeIpcMain();
   registerWorkspacesIpc(ipcMain, { configService, execFile, switched });
   const saved = () => JSON.parse(fs.readFileSync(path.join(configDir, 'config.json'), 'utf8'));
-  return { oms, cockpit, parent, invoke, switched, saved };
+  return { shop, cockpit, parent, invoke, switched, saved };
 }
 
 describe('workspaces.ipc (SPEC-0086)', () => {
   it('lists the current workspace and its siblings', async () => {
     const { invoke } = await setup();
     const list = (await invoke('workspaces:list')) as { name: string; current: boolean }[];
-    expect(list.map((w) => [w.name, w.current])).toEqual([['OMS', true], ['developer-cockpit', false]]);
+    expect(list.map((w) => [w.name, w.current])).toEqual([['Shop', true], ['developer-cockpit', false]]);
   });
 
   it('select saves the workspace and switches without relaunching (DC-0002)', async () => {
-    const { cockpit, oms, invoke, switched, saved } = await setup();
+    const { cockpit, shop, invoke, switched, saved } = await setup();
     // AC-1: the only way on is the in-process switch; the deps have no relaunch any more
     expect(await invoke('workspaces:select', cockpit)).toEqual({ ok: true });
     expect(switched).toHaveBeenCalledOnce();
@@ -62,8 +62,8 @@ describe('workspaces.ipc (SPEC-0086)', () => {
     expect(file.knowledgeBase.rootPath).toBe(DEFAULT_CONFIG.knowledgeBase.rootPath);
 
     // switching back puts it first, without duplicates
-    expect(await invoke('workspaces:select', oms)).toEqual({ ok: true });
-    expect(saved().general.workspaces).toEqual([oms, cockpit]);
+    expect(await invoke('workspaces:select', shop)).toEqual({ ok: true });
+    expect(saved().general.workspaces).toEqual([shop, cockpit]);
   });
 
   it('select refuses a path that is not listed (SPEC-0086 AC-6)', async () => {
@@ -86,9 +86,9 @@ describe('workspaces.ipc (SPEC-0086)', () => {
   });
 
   it('refuses to switch while COCKPIT_WORKSPACE_ROOT pins the workspace (review)', async () => {
-    const { cockpit, oms, invoke, switched, saved } = await setup();
+    const { cockpit, shop, invoke, switched, saved } = await setup();
     const before = saved();
-    vi.stubEnv('COCKPIT_WORKSPACE_ROOT', oms);
+    vi.stubEnv('COCKPIT_WORKSPACE_ROOT', shop);
     try {
       const r = (await invoke('workspaces:select', cockpit)) as { ok: boolean; code: string; message: string };
       expect(r).toMatchObject({ ok: false, code: 'pinned' });
@@ -101,23 +101,23 @@ describe('workspaces.ipc (SPEC-0086)', () => {
   });
 
   it('select refuses a saved workspace whose folder is gone (SPEC-0086 AC-7)', async () => {
-    const { cockpit, oms, invoke, switched } = await setup();
+    const { cockpit, shop, invoke, switched } = await setup();
     // both become saved workspaces; the cockpit is current
     await invoke('workspaces:select', cockpit);
-    await invoke('workspaces:select', oms);
+    await invoke('workspaces:select', shop);
     await invoke('workspaces:select', cockpit);
     switched.mockClear();
-    const gone = oms;
+    const gone = shop;
     fs.rmSync(gone, { recursive: true, force: true });
     expect(await invoke('workspaces:select', gone)).toMatchObject({ ok: false, code: 'unavailable' });
     expect(switched).not.toHaveBeenCalled();
   });
 
   it('selecting the current workspace does nothing (DC-0002)', async () => {
-    const { oms, invoke, switched, saved } = await setup();
+    const { shop, invoke, switched, saved } = await setup();
     const before = saved();
     // AC-6
-    expect(await invoke('workspaces:select', oms)).toEqual({ ok: true });
+    expect(await invoke('workspaces:select', shop)).toEqual({ ok: true });
     expect(switched).not.toHaveBeenCalled();
     expect(saved()).toEqual(before);
   });

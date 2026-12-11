@@ -76,7 +76,7 @@ describe('detectWorkspaceRoot', () => {
   });
 
   it('safeRealpath returns the input unchanged when it cannot be resolved', () => {
-    expect(safeRealpath('C:\\data\\workspace\\oms')).toBe('C:\\data\\workspace\\oms');
+    expect(safeRealpath('C:\\data\\workspace\\shop')).toBe('C:\\data\\workspace\\shop');
     const ws = tmp('cockpit-ws-');
     expect(safeRealpath(ws)).toBe(fs.realpathSync(ws));
   });

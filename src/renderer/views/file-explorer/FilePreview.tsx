@@ -1,6 +1,7 @@
 import React from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
+import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useConfigStore } from '@/stores/config';
 
@@ -43,6 +44,7 @@ function getLanguage(filePath: string): string {
 }
 
 export function FilePreview({ path, content, loading }: FilePreviewProps) {
+  const fontSize = useEditorFontSize();
   const theme = useConfigStore((s) => s.config.general.theme);
 
   if (loading) return <LoadingSpinner />;
@@ -66,7 +68,7 @@ export function FilePreview({ path, content, loading }: FilePreviewProps) {
           options={{
             readOnly: true,
             minimap: { enabled: false },
-            fontSize: 13,
+            fontSize,
             lineNumbers: 'on',
             scrollBeyondLastLine: false,
             wordWrap: 'on',

@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
+import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import { Loader2, Send } from 'lucide-react';
 import { HTTP_METHODS, SAFE_METHODS, type ApiResponse } from '@shared/apiExplorer';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +12,7 @@ import { SaveTemplateDialog } from './SaveTemplateDialog';
 
 /** The request editor (method, URL, parameters, headers, body) and the last response. */
 export function RequestPanel() {
+  const fontSize = useEditorFontSize();
   const s = useApiExplorerStore();
   const found = findOperation(s.catalog, s.selection);
   const params = found?.op.params.filter((p) => p.in !== 'header') ?? [];
@@ -117,7 +119,7 @@ export function RequestPanel() {
                 value={s.bodyText}
                 onChange={onBody}
                 theme="vs-dark"
-                options={{ minimap: { enabled: false }, fontSize: 13, scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
+                options={{ minimap: { enabled: false }, fontSize, scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
               />
             </div>
             <div className="border-t px-3 py-2 text-xs">

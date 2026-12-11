@@ -4,53 +4,57 @@ import * as os from 'os';
 import * as path from 'path';
 import { SpecsService } from '../../src/main/services/SpecsService';
 import { DEFAULT_CONFIG } from '../../src/shared/types/config';
-import { REPO_ROOT, hostHas } from '../fixtures/workspace';
 
 /** The contract paths of the fixture workspace (the defaults name none since SPEC-0076). */
-const SPECS = { ...DEFAULT_CONFIG.specs, openApiPaths: ['oms-contracts/src/main/openapi'], avroPaths: ['oms-contracts/src/main/avro'] };
+const SPECS = { ...DEFAULT_CONFIG.specs, openApiPaths: ['shop-contracts/src/main/openapi'], avroPaths: ['shop-contracts/src/main/avro'] };
 
-/** A workspace with a few contract files under oms-contracts and a decoy under the old oms-core path. */
+/** A workspace with a few contract files under shop-contracts and a decoy under another module's folder (shop-api). */
 function contractsWorkspace(): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-contracts-'));
   const put = (rel: string, text: string) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);
   };
-  put('oms-contracts/src/main/openapi/oms-cmd-api.yml', 'openapi: 3.0.0\n');
-  put('oms-contracts/src/main/openapi/schema.yaml', 'openapi: 3.0.0\n');
-  put('oms-contracts/src/main/openapi/README.md', '# not a contract\n');
-  put('oms-contracts/src/main/avro/Side.avsc', '{"type":"enum","name":"Side","symbols":["BUY"]}');
-  put('oms-contracts/src/main/avro-old/Old.avsc', '{}');
-  put('oms-core/src/main/openapi/stale.yml', 'openapi: 3.0.0\n');
-  put('oms-core/src/main/avro/Stale.avsc', '{}');
+  put('shop-contracts/src/main/openapi/shop-checkout-api.yml', 'openapi: 3.0.0\n');
+  put('shop-contracts/src/main/openapi/schema.yaml', 'openapi: 3.0.0\n');
+  put('shop-contracts/src/main/openapi/README.md', '# not a contract\n');
+  put('shop-contracts/src/main/avro/Currency.avsc', '{"type":"enum","name":"Currency","symbols":["EUR"]}');
+  put('shop-contracts/src/main/avro-old/Old.avsc', '{}');
+  put('shop-api/src/main/openapi/stale.yml', 'openapi: 3.0.0\n');
+  put('shop-api/src/main/avro/Stale.avsc', '{}');
   return root;
 }
 
-describe('SpecsService on oms-contracts', () => {
+describe('SpecsService on shop-contracts', () => {
   let root: string | undefined;
   afterEach(() => {
     if (root) fs.rmSync(root, { recursive: true, force: true });
     root = undefined;
   });
 
-  it('discovers oms-contracts files with the configured paths', () => {
+  it('discovers shop-contracts files with the configured paths', () => {
     root = contractsWorkspace();
     const files = new SpecsService(root, SPECS).discoverFiles();
 
     expect(files.map((f) => [f.relativePath, f.type]).sort()).toEqual([
-      ['oms-contracts/src/main/avro/Side.avsc', 'avro'],
-      ['oms-contracts/src/main/openapi/oms-cmd-api.yml', 'openapi'],
-      ['oms-contracts/src/main/openapi/schema.yaml', 'openapi'],
+      ['shop-contracts/src/main/avro/Currency.avsc', 'avro'],
+      ['shop-contracts/src/main/openapi/schema.yaml', 'openapi'],
+      ['shop-contracts/src/main/openapi/shop-checkout-api.yml', 'openapi'],
     ]);
-    expect(files.some((f) => f.relativePath.startsWith('oms-core/'))).toBe(false);
+    expect(files.some((f) => f.relativePath.startsWith('shop-api/'))).toBe(false);
   });
 
-  it.skipIf(!hostHas('oms-contracts'))("parses domain entities from the repository's oms-contracts (needs host contracts next to the cockpit)", () => {
-    const entities = new SpecsService(REPO_ROOT, SPECS).parseEntities();
+  it('parses domain entities from the fixture contracts (DC-0010)', () => {
+    root = contractsWorkspace();
+    fs.writeFileSync(
+      path.join(root, 'shop-contracts/src/main/openapi/shop-checkout-api.yml'),
+      ['openapi: 3.0.0', 'info: { title: Checkout, version: "1" }', 'paths: {}', 'components:', '  schemas:', '    CartCreateCmd:', '      type: object', '      properties:', '        sku: { type: string }', ''].join('\n'),
+    );
+    const entities = new SpecsService(root, SPECS).parseEntities();
 
     expect(new Set(entities.map((e) => e.source))).toEqual(new Set(['openapi', 'avro']));
-    expect(entities.some((e) => e.name === 'OrderCreateCmd')).toBe(true);
-    expect(entities.find((e) => e.name === 'Side')).toMatchObject({ kind: 'enum' });
+    expect(entities.some((e) => e.name === 'CartCreateCmd')).toBe(true);
+    expect(entities.find((e) => e.name === 'Currency')).toMatchObject({ kind: 'enum' });
   });
 
   it('refuses to save outside the contract folders', () => {
@@ -60,9 +64,9 @@ describe('SpecsService on oms-contracts', () => {
     const before = (rel: string) => fs.readFileSync(abs(rel), 'utf8');
 
     const refused = [
-      'oms-contracts/src/main/avro-old/Old.avsc',          // sibling folder sharing the prefix
-      'oms-core/src/main/openapi/stale.yml',               // another workspace folder
-      'oms-contracts/src/main/openapi/README.md',          // not a contract file
+      'shop-contracts/src/main/avro-old/Old.avsc',          // sibling folder sharing the prefix
+      'shop-api/src/main/openapi/stale.yml',               // another workspace folder
+      'shop-contracts/src/main/openapi/README.md',          // not a contract file
     ];
     for (const rel of refused) {
       const content = before(rel);
@@ -81,7 +85,7 @@ describe('SpecsService on oms-contracts', () => {
     expect(fs.readFileSync(path.join(outsideDir, 'x.yml'), 'utf8')).toBe('orig');
     fs.rmSync(outsideDir, { recursive: true, force: true });
 
-    svc.writeFile(abs('oms-contracts/src/main/openapi/oms-cmd-api.yml'), 'openapi: 3.1.0\n');
-    expect(before('oms-contracts/src/main/openapi/oms-cmd-api.yml')).toBe('openapi: 3.1.0\n');
+    svc.writeFile(abs('shop-contracts/src/main/openapi/shop-checkout-api.yml'), 'openapi: 3.1.0\n');
+    expect(before('shop-contracts/src/main/openapi/shop-checkout-api.yml')).toBe('openapi: 3.1.0\n');
   });
 });

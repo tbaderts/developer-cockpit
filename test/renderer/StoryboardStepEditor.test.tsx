@@ -44,15 +44,15 @@ describe('Step editor', () => {
 
   it('saves the edited front matter and body with the step revision, then closes', async () => {
     const { api, editor } = await openEditor();
-    fireEvent.change(within(editor).getByRole('textbox', { name: 'Title' }), { target: { value: 'Route to the venue' } });
+    fireEvent.change(within(editor).getByRole('textbox', { name: 'Title' }), { target: { value: 'Route to the payment provider' } });
     fireEvent.change(within(editor).getByRole('textbox', { name: 'Markdown source' }), { target: { value: '## What happens\n\nNew text.\n' } });
     expect(within(editor).getByRole('region', { name: 'Preview' }).textContent).toContain('New text.');
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(api.saveStep).toHaveBeenCalledTimes(1));
     const [id, stepId, patch, body, revision] = api.saveStep.mock.calls[0];
-    expect([id, stepId, revision, body]).toEqual(['buy-gold-mobile', 'route-to-market', 'r-route-to-market', '## What happens\n\nNew text.\n']);
+    expect([id, stepId, revision, body]).toEqual(['place-order-mobile', 'request-payment', 'r-request-payment', '## What happens\n\nNew text.\n']);
     // only what changed: untouched keys are not sent, so the file diff stays minimal
-    expect(patch).toEqual({ title: 'Route to the venue' });
+    expect(patch).toEqual({ title: 'Route to the payment provider' });
     await waitFor(() => expect(useStoryboardsStore.getState().editing).toBeNull());
   });
 
@@ -75,11 +75,11 @@ describe('Step editor', () => {
     api.saveStep.mockResolvedValueOnce({ ok: false, code: 'conflict', message: 'changed', latestRevision: 'r-latest' });
     fireEvent.change(within(editor).getByRole('textbox', { name: 'Title' }), { target: { value: 'Mine' } });
     await new Promise((r) => setTimeout(r, 600));
-    expect(sessionStorage.getItem(draftKey(d.id, 'route-to-market'))).toContain('Mine');
+    expect(sessionStorage.getItem(draftKey(d.id, 'request-payment'))).toContain('Mine');
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reload' }));
     await waitFor(() => expect(api.detail).toHaveBeenCalledTimes(2));
-    expect(sessionStorage.getItem(draftKey(d.id, 'route-to-market'))).toBeNull();
+    expect(sessionStorage.getItem(draftKey(d.id, 'request-payment'))).toBeNull();
     expect(api.saveStep).toHaveBeenCalledTimes(1);
   });
 
@@ -88,7 +88,7 @@ describe('Step editor', () => {
     fireEvent.change(within(editor).getByRole('textbox', { name: 'Title' }), { target: { value: 'Draft title' } });
     await new Promise((r) => setTimeout(r, 600));
     act(() => useStoryboardsStore.getState().setEditing(null));
-    act(() => useStoryboardsStore.getState().setEditing({ kind: 'step', stepId: 'route-to-market' }));
+    act(() => useStoryboardsStore.getState().setEditing({ kind: 'step', stepId: 'request-payment' }));
     const reopened = await screen.findByRole('region', { name: 'Editing step 3' });
     expect((within(reopened).getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe('Draft title');
     expect(d).toBeTruthy();
@@ -99,7 +99,7 @@ describe('Step editor', () => {
     fireEvent.click(within(editor).getByRole('button', { name: 'Add alternate path' }));
     const alt = within(editor).getByRole('group', { name: 'Alternate path 1' });
     const options = within(within(alt).getByRole('combobox', { name: 'Continues at' })).getAllByRole('option').map((o) => o.textContent);
-    expect(options).toEqual(['Retry this step', 'End of journey', 'Continue at 3. Route order to market']);
+    expect(options).toEqual(['Retry this step', 'End of journey', 'Continue at 3. Request payment']);
     fireEvent.click(within(editor).getByRole('button', { name: 'Add alternate path' }));
     const second = within(editor).getByRole('group', { name: 'Alternate path 2' });
     fireEvent.change(within(second).getByRole('textbox', { name: 'Alternate path id' }), { target: { value: (within(alt).getByRole('textbox', { name: 'Alternate path id' }) as HTMLInputElement).value } });
@@ -113,19 +113,19 @@ describe('Step editor', () => {
     fireEvent.change(within(data).getByRole('combobox', { name: 'Add input from an earlier output' }), { target: { value: '0' } });
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(api.saveStep).toHaveBeenCalled());
-    expect(api.saveStep.mock.calls[0][2].in).toContainEqual({ name: 'Quote', origin: { kind: 'step', ref: 'request-quote' } });
+    expect(api.saveStep.mock.calls[0][2].in).toContainEqual({ name: 'Cart', origin: { kind: 'step', ref: 'fill-cart' } });
   });
 
   it('a drawn sketch is saved as an asset at once and referenced only on step save', async () => {
     const { api, editor } = await openEditor(exampleDetail(), 0);
     fireEvent.click(within(within(editor).getByRole('region', { name: 'Illustrations' })).getByRole('button', { name: /Draw sketch/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save sketch' }));
-    await waitFor(() => expect(api.saveIllustration).toHaveBeenCalledWith('buy-gold-mobile', 'request-quote.excalidraw.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'));
+    await waitFor(() => expect(api.saveIllustration).toHaveBeenCalledWith('place-order-mobile', 'fill-cart.excalidraw.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'));
     expect(api.saveStep).not.toHaveBeenCalled();
     const back = await screen.findByRole('region', { name: 'Editing step 1' });
     fireEvent.click(within(back).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(api.saveStep).toHaveBeenCalled());
-    expect(api.saveStep.mock.calls[0][2].illustrations).toEqual([{ src: 'request-quote.excalidraw.svg' }]);
+    expect(api.saveStep.mock.calls[0][2].illustrations).toEqual([{ src: 'fill-cart.excalidraw.svg' }]);
   });
 });
 
@@ -143,42 +143,42 @@ describe('Structure: wizard, reorder, insert, remove', () => {
     const create = within(wizard).getByRole('button', { name: 'Create' }) as HTMLButtonElement;
     expect(create.disabled).toBe(true);
     expect((within(wizard).getByRole('combobox', { name: 'Root' }) as HTMLSelectElement).value).toBe('abcdef123456');
-    fireEvent.change(within(wizard).getByRole('textbox', { name: 'Domain' }), { target: { value: 'order-lifecycle' } });
+    fireEvent.change(within(wizard).getByRole('textbox', { name: 'Domain' }), { target: { value: 'checkout' } });
     fireEvent.change(within(wizard).getByRole('textbox', { name: 'Title' }), { target: { value: 'Place an order' } });
-    fireEvent.change(within(wizard).getByRole('textbox', { name: 'Lane 2 label' }), { target: { value: 'Exchange' } });
+    fireEvent.change(within(wizard).getByRole('textbox', { name: 'Lane 2 label' }), { target: { value: 'Payment provider' } });
     fireEvent.change(within(wizard).getByRole('combobox', { name: 'Lane 2 kind' }), { target: { value: 'external' } });
     fireEvent.change(within(wizard).getByRole('textbox', { name: 'Step 1 title' }), { target: { value: 'Submit order' } });
     fireEvent.click(within(wizard).getByRole('button', { name: 'Add step' }));
-    fireEvent.change(within(wizard).getByRole('textbox', { name: 'Step 2 title' }), { target: { value: 'Fill arrives' } });
+    fireEvent.change(within(wizard).getByRole('textbox', { name: 'Step 2 title' }), { target: { value: 'Payment confirmed' } });
     expect(create.disabled).toBe(false);
     fireEvent.click(create);
     await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
     expect(api.create.mock.calls[0][0]).toEqual({
       rootId: 'abcdef123456',
-      domain: 'order-lifecycle',
+      domain: 'checkout',
       title: 'Place an order',
-      lanes: [{ id: 'customer', label: 'Customer', kind: 'actor' }, { id: 'exchange', label: 'Exchange', kind: 'external' }],
-      stepTitles: ['Submit order', 'Fill arrives'],
+      lanes: [{ id: 'customer', label: 'Customer', kind: 'actor' }, { id: 'payment-provider', label: 'Payment provider', kind: 'external' }],
+      stepTitles: ['Submit order', 'Payment confirmed'],
     });
   });
 
   it('dragging a strip panel reorders the complete step list with the story revision', async () => {
     const api = mockStoryboards([exampleDetail()]);
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     const strip = await screen.findByRole('list', { name: 'Journey strip' });
     const panel = (n: number) => within(strip).getByRole('button', { name: new RegExp(`^Step ${n}:`) });
     fireEvent.dragStart(panel(1));
     fireEvent.dragOver(panel(3));
     fireEvent.drop(panel(3));
     await waitFor(() => expect(api.reorder).toHaveBeenCalledTimes(1));
-    expect(api.reorder.mock.calls[0]).toEqual(['buy-gold-mobile', ['accept-quote', 'route-to-market', 'request-quote'], 'r-story']);
+    expect(api.reorder.mock.calls[0]).toEqual(['place-order-mobile', ['confirm-cart', 'request-payment', 'fill-cart'], 'r-story']);
   });
 
   it('lanes mode has no drag reorder', async () => {
     mockStoryboards([exampleDetail()]);
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     fireEvent.click(await screen.findByRole('tab', { name: 'Lanes' }));
     const lanes = screen.getByRole('group', { name: 'Journey lanes' });
     expect(within(lanes).getAllByRole('button').every((b) => b.getAttribute('draggable') !== 'true')).toBe(true);
@@ -187,9 +187,9 @@ describe('Structure: wizard, reorder, insert, remove', () => {
   it('inserting between panels creates a step after that one and opens its editor', async () => {
     const api = mockStoryboards([exampleDetail()]);
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Insert a step after step 1' }));
-    await waitFor(() => expect(api.createStep).toHaveBeenCalledWith('buy-gold-mobile', 'New step', 'request-quote', 'r-story'));
+    await waitFor(() => expect(api.createStep).toHaveBeenCalledWith('place-order-mobile', 'New step', 'fill-cart', 'r-story'));
     await waitFor(() => expect(useStoryboardsStore.getState().editing).toEqual({ kind: 'step', stepId: 'new-step' }));
   });
 
@@ -198,7 +198,7 @@ describe('Structure: wizard, reorder, insert, remove', () => {
     fireEvent.click(within(editor).getByRole('button', { name: /Remove step/ }));
     const confirm = within(editor).getByRole('group', { name: 'Remove step' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Remove' }));
-    await waitFor(() => expect(api.deleteStep).toHaveBeenCalledWith('buy-gold-mobile', 'route-to-market', false, 'r-story'));
+    await waitFor(() => expect(api.deleteStep).toHaveBeenCalledWith('place-order-mobile', 'request-payment', false, 'r-story'));
     cleanup();
     resetStoryboardsStore();
     const second = await openEditor();
@@ -206,7 +206,7 @@ describe('Structure: wizard, reorder, insert, remove', () => {
     const confirm2 = within(second.editor).getByRole('group', { name: 'Remove step' });
     fireEvent.click(within(confirm2).getByRole('checkbox'));
     fireEvent.click(within(confirm2).getByRole('button', { name: 'Remove' }));
-    await waitFor(() => expect(second.api.deleteStep).toHaveBeenCalledWith('buy-gold-mobile', 'route-to-market', true, 'r-story'));
+    await waitFor(() => expect(second.api.deleteStep).toHaveBeenCalledWith('place-order-mobile', 'request-payment', true, 'r-story'));
   });
 });
 
@@ -218,27 +218,27 @@ describe('Quick fixes', () => {
 
   it('mark an unsourced input as external and an unread output as final, through saveStep', async () => {
     const base = exampleDetail();
-    base.steps[1].in = [{ name: 'Quote', origin: { kind: 'unknown' } }];
+    base.steps[1].in = [{ name: 'Cart', origin: { kind: 'unknown' } }];
     const d: StoryboardDetail = {
       ...base,
       problems: [
-        { code: 'data-no-source', severity: 'warning', stepId: 'accept-quote', subject: 'Quote', message: 'Input "Quote" has no known source.' },
-        { code: 'data-never-read', severity: 'warning', stepId: 'accept-quote', subject: 'Order', message: 'Output "Order" is not read.' },
-        { code: 'data-never-read', severity: 'warning', stepId: 'route-to-market', extensionId: 'venue-rejects', subject: 'Alert', message: 'Output "Alert" of extension.' },
+        { code: 'data-no-source', severity: 'warning', stepId: 'confirm-cart', subject: 'Cart', message: 'Input "Cart" has no known source.' },
+        { code: 'data-never-read', severity: 'warning', stepId: 'confirm-cart', subject: 'Order', message: 'Output "Order" is not read.' },
+        { code: 'data-never-read', severity: 'warning', stepId: 'request-payment', extensionId: 'payment-declined', subject: 'Alert', message: 'Output "Alert" of extension.' },
       ],
     };
     const api = mockStoryboards([d]);
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     const checks = await screen.findByRole('region', { name: 'Checks' });
     // only a normal step's own data gets a quick fix, never an alternate path's
     expect(within(checks).getAllByRole('button', { name: /Mark as/ })).toHaveLength(2);
 
     fireEvent.click(within(checks).getByRole('button', { name: /Mark as external/ }));
     await waitFor(() => expect(api.saveStep).toHaveBeenCalledTimes(1));
-    expect(api.saveStep.mock.calls[0].slice(0, 2)).toEqual(['buy-gold-mobile', 'accept-quote']);
-    expect(api.saveStep.mock.calls[0][2]).toEqual({ in: [{ name: 'Quote', origin: { kind: 'external', label: 'unspecified' } }] });
-    expect(api.saveStep.mock.calls[0][4]).toBe('r-accept-quote');
+    expect(api.saveStep.mock.calls[0].slice(0, 2)).toEqual(['place-order-mobile', 'confirm-cart']);
+    expect(api.saveStep.mock.calls[0][2]).toEqual({ in: [{ name: 'Cart', origin: { kind: 'external', label: 'unspecified' } }] });
+    expect(api.saveStep.mock.calls[0][4]).toBe('r-confirm-cart');
 
     fireEvent.click(within(checks).getByRole('button', { name: /Mark as final/ }));
     await waitFor(() => expect(api.saveStep).toHaveBeenCalledTimes(2));
@@ -247,11 +247,11 @@ describe('Quick fixes', () => {
 
   it('a quick fix on a stale revision opens the conflict dialog', async () => {
     const base = exampleDetail();
-    const d: StoryboardDetail = { ...base, problems: [{ code: 'data-never-read', severity: 'warning', stepId: 'accept-quote', subject: 'Order', message: 'Output "Order" is not read.' }] };
+    const d: StoryboardDetail = { ...base, problems: [{ code: 'data-never-read', severity: 'warning', stepId: 'confirm-cart', subject: 'Order', message: 'Output "Order" is not read.' }] };
     const api = mockStoryboards([d]);
     api.saveStep.mockResolvedValueOnce({ ok: false, code: 'conflict', message: 'x', latestRevision: 'r9' });
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     fireEvent.click(within(await screen.findByRole('region', { name: 'Checks' })).getByRole('button', { name: /Mark as final/ }));
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Overwrite' }));
     await waitFor(() => expect(api.saveStep).toHaveBeenCalledTimes(2));

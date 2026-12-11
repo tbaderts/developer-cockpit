@@ -33,10 +33,10 @@ function installCockpit(opts: { available?: boolean; source?: 'knowledge-server'
 const doc = (relPath: string): KbDocument => ({
   path: `/kb/${relPath}`,
   relativePath: relPath,
-  title: 'Order lifecycle',
+  title: 'Checkout',
   category: 'domain',
   folder: 'domain/concepts',
-  content: '# Order lifecycle',
+  content: '# Checkout',
   frontmatter: {},
   lastModified: 0,
 });
@@ -71,8 +71,8 @@ describe('KbChatPanel (SPEC-0062)', () => {
     render(<KbChatPanel />);
     await vi.waitFor(() => expect(input().disabled).toBe(false));
 
-    await ask('What are the order states?');
-    expect(kbChat).toHaveBeenCalledWith(expect.stringMatching(/^kbchat-/), [{ role: 'user', content: 'What are the order states?' }]);
+    await ask('What are the cart states?');
+    expect(kbChat).toHaveBeenCalledWith(expect.stringMatching(/^kbchat-/), [{ role: 'user', content: 'What are the cart states?' }]);
     expect(input().disabled).toBe(true);
 
     const id = runId();
@@ -104,23 +104,23 @@ describe('KbChatPanel (SPEC-0062)', () => {
       runId: id,
       toolCallId: 'c1',
       name: 'searchKnowledgeBase',
-      output: '### 1. `knowledge-base/domain/concepts/order-lifecycle.md#states`\n### 2. `knowledge-base/domain/concepts/order-lifecycle.md#cancel`',
+      output: '### 1. `knowledge-base/domain/concepts/checkout.md#states`\n### 2. `knowledge-base/domain/concepts/checkout.md#cancel`',
     });
     emit({ type: 'ai:message', runId: id, text: 'See the lifecycle.' });
     emit({ type: 'ai:done', runId: id, aborted: false, incomplete: false });
 
     const links = screen.getAllByRole('button', { name: /^Open source / });
-    expect(links.map((l) => l.textContent)).toEqual(['domain/concepts/order-lifecycle.md']);
+    expect(links.map((l) => l.textContent)).toEqual(['domain/concepts/checkout.md']);
     await act(async () => {
       fireEvent.click(links[0]);
     });
-    expect(getDocument).toHaveBeenCalledWith('domain/concepts/order-lifecycle.md');
-    await vi.waitFor(() => expect(useKnowledgeBaseStore.getState().selectedDocument?.relativePath).toBe('domain/concepts/order-lifecycle.md'));
+    expect(getDocument).toHaveBeenCalledWith('domain/concepts/checkout.md');
+    await vi.waitFor(() => expect(useKnowledgeBaseStore.getState().selectedDocument?.relativePath).toBe('domain/concepts/checkout.md'));
   });
 
   it('summarises the open document (AC-5)', async () => {
     const { kbChat } = installCockpit();
-    useKnowledgeBaseStore.setState({ selectedDocument: doc('domain/concepts/order-lifecycle.md') });
+    useKnowledgeBaseStore.setState({ selectedDocument: doc('domain/concepts/checkout.md') });
     render(<KbChatPanel />);
     const button = await screen.findByRole('button', { name: /Summarise this document/ });
     await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
@@ -128,7 +128,7 @@ describe('KbChatPanel (SPEC-0062)', () => {
       fireEvent.click(button);
     });
     const messages = kbChat.mock.calls[0][1];
-    expect(messages.at(-1)!.content).toContain('knowledge-base/domain/concepts/order-lifecycle.md');
+    expect(messages.at(-1)!.content).toContain('knowledge-base/domain/concepts/checkout.md');
     emit({ type: 'ai:message', runId: runId(), text: 'Summary: orders move through states.' });
     emit({ type: 'ai:done', runId: runId(), aborted: false, incomplete: false });
     expect(screen.getByTestId('kb-chat-answer').textContent).toContain('Summary: orders move through states.');
@@ -169,13 +169,13 @@ describe('KbChatPanel (SPEC-0062)', () => {
 
 describe('Knowledge Base view: document and chat take turns in the centre', () => {
   // The test document repeats its title as a heading, so the viewer shows two.
-  const docShown = () => screen.queryAllByRole('heading', { level: 1, name: 'Order lifecycle' }).length > 0;
+  const docShown = () => screen.queryAllByRole('heading', { level: 1, name: 'Checkout' }).length > 0;
 
   it('switches between the document and the chat, keeping the conversation', async () => {
     const { KnowledgeBaseView } = await import('../../src/renderer/views/knowledge-base/KnowledgeBaseView');
     installCockpit();
     Object.assign((window as unknown as { cockpit: { kb: object } }).cockpit.kb, { getCategories: vi.fn(async () => []) });
-    useKnowledgeBaseStore.setState({ selectedDocument: doc('domain/concepts/order-lifecycle.md') });
+    useKnowledgeBaseStore.setState({ selectedDocument: doc('domain/concepts/checkout.md') });
     render(<KnowledgeBaseView />);
 
     // The document fills the centre; there is no chat beside it.
@@ -209,14 +209,14 @@ describe('Knowledge Base view: document and chat take turns in the centre', () =
     await ask('lifecycle?');
     const id = runId();
     emit({ type: 'ai:tool-call', runId: id, toolCallId: 'c1', name: 'searchKnowledgeBase', input: { query: 'lifecycle' } });
-    emit({ type: 'ai:tool-result', runId: id, toolCallId: 'c1', name: 'searchKnowledgeBase', output: '### 1. `knowledge-base/domain/concepts/order-lifecycle.md#states`' });
+    emit({ type: 'ai:tool-result', runId: id, toolCallId: 'c1', name: 'searchKnowledgeBase', output: '### 1. `knowledge-base/domain/concepts/checkout.md#states`' });
     emit({ type: 'ai:message', runId: id, text: 'See the lifecycle.' });
     emit({ type: 'ai:done', runId: id, aborted: false, incomplete: false });
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^Open source / }));
     });
-    expect(getDocument).toHaveBeenCalledWith('domain/concepts/order-lifecycle.md');
+    expect(getDocument).toHaveBeenCalledWith('domain/concepts/checkout.md');
     await vi.waitFor(() => expect(docShown()).toBe(true));
     expect(screen.queryByTestId('kb-chat-panel')).toBeNull();
     expect(screen.getByRole('button', { name: 'Document' }).getAttribute('aria-pressed')).toBe('true');
@@ -226,10 +226,10 @@ describe('Knowledge Base view: document and chat take turns in the centre', () =
 describe('KB chat source and run details (SPEC-0065)', () => {
   const SEARCH = [
     '## Knowledge base search: "cancel"',
-    '### 1. `knowledge-base/domain/concepts/order-lifecycle.md#cancellation`',
-    '**Order Lifecycle › Cancellation** (lines 40-58) — Domain Concept · stable · human-reviewed — score 0.0325 · keyword #1 · semantic #2',
+    '### 1. `knowledge-base/domain/concepts/checkout.md#cancellation`',
+    '**Checkout › Cancellation** (lines 40-58) — Domain Concept · stable · human-reviewed — score 0.0325 · keyword #1 · semantic #2',
     '',
-    '> A cancel request moves the order to PendingCancel.',
+    '> A cancel request moves the order to CancelRequested.',
     '',
   ].join('\n');
 
@@ -243,7 +243,7 @@ describe('KB chat source and run details (SPEC-0065)', () => {
     emit({ type: 'ai:message', runId: id, text: 'Searching. ' });
     emit({ type: 'ai:tool-call', runId: id, toolCallId: 'c1', name: tool, input: opts.input ?? { query: 'cancel' } });
     emit({ type: 'ai:tool-result', runId: id, toolCallId: 'c1', name: tool, output: opts.output ?? SEARCH });
-    emit({ type: 'ai:message', runId: id, text: 'Orders move to PendingCancel.' });
+    emit({ type: 'ai:message', runId: id, text: 'Orders move to CancelRequested.' });
     if (opts.error) emit({ type: 'ai:error', runId: id, message: opts.error });
     emit({
       type: 'ai:done',
@@ -264,7 +264,7 @@ describe('KB chat source and run details (SPEC-0065)', () => {
 
   const toggle = (name: RegExp, index = 0) => screen.getAllByRole('button', { name })[index];
 
-  const ORDER_LIFECYCLE = 'domain/concepts/order-lifecycle.md';
+  const CHECKOUT = 'domain/concepts/checkout.md';
   /** The source entry (list item) of a path in the Sources list. */
   const entry = (path: string) => screen.getByRole('button', { name: `Open source ${path}` }).closest('li')!;
 
@@ -277,7 +277,7 @@ describe('KB chat source and run details (SPEC-0065)', () => {
     expect(screen.queryByText(/A cancel request moves the order/)).toBeNull();
     expect(screen.queryByText(/claude-test/)).toBeNull();
     // The existing source link is still there, and there is no separate section.
-    expect(screen.getByRole('button', { name: `Open source ${ORDER_LIFECYCLE}` }).textContent).toBe(ORDER_LIFECYCLE);
+    expect(screen.getByRole('button', { name: `Open source ${CHECKOUT}` }).textContent).toBe(CHECKOUT);
     expect(screen.queryByRole('button', { name: /^Source details/ })).toBeNull();
   });
 
@@ -285,22 +285,22 @@ describe('KB chat source and run details (SPEC-0065)', () => {
     await ready();
     const twoHits = [
       SEARCH.trimEnd(),
-      '### 2. `knowledge-base/domain/concepts/order-lifecycle.md#states`',
-      '**Order Lifecycle › States** (lines 5-20) — Domain Concept · stable · human-reviewed — score 0.0161 · keyword #4',
+      '### 2. `knowledge-base/domain/concepts/checkout.md#states`',
+      '**Checkout › States** (lines 5-20) — Domain Concept · stable · human-reviewed — score 0.0161 · keyword #4',
       '',
       '> The states of an order.',
     ].join('\n');
     await answer({ output: twoHits });
 
     // The summary of the best match sits next to the link.
-    expect(entry(ORDER_LIFECYCLE).textContent).toContain('#1 · score 0.0325 · Cancellation (lines 40-58) · Domain Concept · stable · human-reviewed');
+    expect(entry(CHECKOUT).textContent).toContain('#1 · score 0.0325 · Cancellation (lines 40-58) · Domain Concept · stable · human-reviewed');
 
-    fireEvent.click(screen.getByRole('button', { name: `Show matches for ${ORDER_LIFECYCLE}` }));
+    fireEvent.click(screen.getByRole('button', { name: `Show matches for ${CHECKOUT}` }));
     const matches = within(screen.getByTestId('kb-chat-source-matches')).getAllByRole('listitem').map((li) => li.textContent);
     expect(matches).toHaveLength(2);
     expect(matches[0]).toContain('#1 for "cancel" · score 0.0325 · keyword #1 · semantic #2');
-    expect(matches[0]).toContain('Order Lifecycle › Cancellation · #cancellation · lines 40-58 · Domain Concept · stable · human-reviewed');
-    expect(matches[0]).toContain('A cancel request moves the order to PendingCancel.');
+    expect(matches[0]).toContain('Checkout › Cancellation · #cancellation · lines 40-58 · Domain Concept · stable · human-reviewed');
+    expect(matches[0]).toContain('A cancel request moves the order to CancelRequested.');
     expect(matches[1]).toContain('#2 for "cancel" · score 0.0161 · keyword #4');
     expect(matches[1]).toContain('The states of an order.');
   });
@@ -309,9 +309,9 @@ describe('KB chat source and run details (SPEC-0065)', () => {
     await ready();
     // What the knowledge server sent before SPEC-0065, had it reached the renderer undecoded, with
     // the server's real breadcrumb separator (" > ").
-    const real = SEARCH.replace('Order Lifecycle › Cancellation', 'order-lifecycle.md > Order Lifecycle > Cancellation');
+    const real = SEARCH.replace('Checkout › Cancellation', 'checkout.md > Checkout > Cancellation');
     await answer({ output: JSON.stringify(real) });
-    expect(entry(ORDER_LIFECYCLE).textContent).toContain('#1 · score 0.0325 · Cancellation (lines 40-58)');
+    expect(entry(CHECKOUT).textContent).toContain('#1 · score 0.0325 · Cancellation (lines 40-58)');
     fireEvent.click(toggle(/^Run details/));
     fireEvent.click(within(screen.getByTestId('kb-chat-run-details')).getByRole('button', { name: /Result/ }));
     const result = screen.getByTestId('kb-chat-run-details').querySelector('pre')!.textContent!;
@@ -343,7 +343,7 @@ describe('KB chat source and run details (SPEC-0065)', () => {
     const steps = within(run).getAllByRole('listitem').map((li) => li.textContent);
     expect(steps[0]).toContain('Searching.');
     expect(steps[1]).toContain('searchKnowledgeBase({"query":"cancel"})');
-    expect(steps[2]).toContain('Orders move to PendingCancel.');
+    expect(steps[2]).toContain('Orders move to CancelRequested.');
     // The result is collapsed until asked for.
     expect(within(run).queryByText(/Knowledge base search/)).toBeNull();
     fireEvent.click(within(run).getByRole('button', { name: /Result/ }));

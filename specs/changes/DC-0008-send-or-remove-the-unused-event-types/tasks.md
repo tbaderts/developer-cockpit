@@ -25,8 +25,20 @@
 
 ## Tasks
 
-<!-- FILL: the task list -->
+- [x] **T-1** Write the event contract test: checker sample test, repository contract, and the architecture document test (AC-1, AC-2, AC-3, AC-4)
+  - files: test/main/eventContract.test.ts
+  - verify: `npx vitest run test/main/eventContract.test.ts` passes the checker sample test and fails the repository tests on config:changed, kb:updated and git:changed (red)
+- [x] **T-2** Remove the three unused members from EventType (AC-1, AC-2, AC-5)
+  - files: src/shared/types/events.ts
+  - verify: `npm run typecheck` exits 0 and `npx vitest run test/main/eventContract.test.ts -t "unused types"` passes
+- [x] **T-3** Update the Events section of spec/02-architecture.md (AC-3)
+  - files: spec/02-architecture.md
+  - verify: `npx vitest run test/main/eventContract.test.ts` passes and `node scripts/docs-check/docs-check.mjs` exits 0
+- [x] **T-4** Run spec verify (AC-5)
+  - files: specs/changes/DC-0008-send-or-remove-the-unused-event-types/verification.md
+  - verify: `node specs/tools/spec.mjs verify DC-0008` exits 0
 
 ## Notes
 
-<!-- Optional: sequencing constraints, tasks added during implementation and why. -->
+- T-1 is deliberately red on the repository until T-2 and T-3 remove the types and the sentence.
+- T-3: the plan first named `npm run docs:check`, which does not exist; the docs check runs as `node scripts/docs-check/docs-check.mjs` (as in CI). Corrected before implementing.

@@ -21,8 +21,6 @@ export interface GeneralConfig {
 
 export interface ScmConfig {
   defaultBranch: string;
-  autoFetch: boolean;
-  fetchIntervalSeconds: number;
 }
 
 /** An MCP server the assistant's agent may use as a tool source (SPEC-0042). */
@@ -61,8 +59,6 @@ export interface KnowledgeBaseConfig {
   rootPath: string;
   /** More Markdown folders shown next to the knowledge base, from cockpit.yaml `knowledgeBase.additionalRoots`. */
   additionalRoots?: string[];
-  fileExtensions: string[];
-  excludePatterns: string[];
 }
 
 export interface InfrastructureConfig {
@@ -83,7 +79,16 @@ export interface InfrastructureConfig {
 export interface SpecsConfig {
   openApiPaths: string[];
   avroPaths: string[];
-  autoGenerate: boolean;
+}
+
+/** The editors' font size range and fallback (General → Font Size, DC-0009). */
+export const EDITOR_FONT_SIZE = { min: 10, max: 24, fallback: 14 } as const;
+
+/** The font size the Monaco editors use: an integer from 10 to 24, otherwise 14 (e.g. a hand-edited config.json). */
+export function editorFontSize(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= EDITOR_FONT_SIZE.min && value <= EDITOR_FONT_SIZE.max
+    ? value
+    : EDITOR_FONT_SIZE.fallback;
 }
 
 export const DEFAULT_CONFIG: CockpitConfig = {
@@ -97,8 +102,6 @@ export const DEFAULT_CONFIG: CockpitConfig = {
   },
   scm: {
     defaultBranch: 'main',
-    autoFetch: true,
-    fetchIntervalSeconds: 300,
   },
   ai: {
     provider: 'anthropic',
@@ -113,8 +116,6 @@ export const DEFAULT_CONFIG: CockpitConfig = {
   },
   knowledgeBase: {
     rootPath: 'knowledge-base',
-    fileExtensions: ['.md', '.mdx'],
-    excludePatterns: ['node_modules', '.git', 'build', 'dist'],
   },
   infrastructure: {
     dockerEnabled: true,
@@ -125,7 +126,6 @@ export const DEFAULT_CONFIG: CockpitConfig = {
   specs: {
     openApiPaths: [],
     avroPaths: [],
-    autoGenerate: false,
   },
   storyboards: { ...DEFAULT_STORYBOARDS_CONFIG, roots: [...DEFAULT_STORYBOARDS_CONFIG.roots] },
 };

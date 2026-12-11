@@ -3,13 +3,13 @@ import { sanitizeMermaid, toMermaid } from '../../src/shared/storyboards/mermaid
 import { ext, step, story } from './storyboardFactories';
 
 const example = story([
-  step('request-quote', 0, { title: 'Request quote', kind: 'user', from: 'customer', to: 'app' }),
-  step('accept-quote', 1, { title: 'Accept quote', kind: 'user', from: 'customer', to: 'app' }),
-  step('route-to-market', 2, {
-    title: 'Route order to market', from: 'oms', to: 'market',
-    extensions: [ext('venue-rejects', { when: 'The venue rejects the instruction', then: 'OMS records the rejection.', continueAt: { kind: 'end' } })],
+  step('fill-cart', 0, { title: 'Fill cart', kind: 'user', from: 'customer', to: 'app' }),
+  step('confirm-cart', 1, { title: 'Confirm cart', kind: 'user', from: 'customer', to: 'app' }),
+  step('request-payment', 2, {
+    title: 'Request payment', from: 'shop', to: 'payments',
+    extensions: [ext('payment-declined', { when: 'The payment provider declines the payment', then: 'The shop records the rejection.', continueAt: { kind: 'end' } })],
   }),
-  step('fill', 3, { title: 'Fill returned', kind: 'external', from: 'market', to: 'oms' }),
+  step('paid', 3, { title: 'Payment confirmed', kind: 'external', from: 'payments', to: 'shop' }),
 ]);
 
 describe('toMermaid', () => {
@@ -19,34 +19,34 @@ describe('toMermaid', () => {
       'sequenceDiagram',
       '  actor customer as Customer',
       '  participant app as Mobile App',
-      '  participant oms as OMS',
-      '  participant market as Market',
+      '  participant shop as Shop',
+      '  participant payments as Payment provider',
     ]);
   });
 
   it('emits numbered messages in step order, with a response arrow for external steps', () => {
     const messages = toMermaid(example).split('\n').filter((l) => l.includes('>>'));
     expect(messages).toEqual([
-      '  customer->>app: 1. Request quote',
-      '  customer->>app: 2. Accept quote',
-      '  oms->>market: 3. Route order to market',
-      '  market-->>oms: 4. Fill returned',
+      '  customer->>app: 1. Fill cart',
+      '  customer->>app: 2. Confirm cart',
+      '  shop->>payments: 3. Request payment',
+      '  payments-->>shop: 4. Payment confirmed',
     ]);
   });
 
   it('turns steps without a full hand-off into notes instead of dropping them', () => {
-    const s = story([step('a', 0, { title: 'Only from', from: 'oms' }), step('b', 1, { title: 'Only to', to: 'market' }), step('c', 2, { title: 'Nothing' })]);
+    const s = story([step('a', 0, { title: 'Only from', from: 'shop' }), step('b', 1, { title: 'Only to', to: 'payments' }), step('c', 2, { title: 'Nothing' })]);
     const lines = toMermaid(s).split('\n');
-    expect(lines).toContain('  Note over oms: 1. Only from');
-    expect(lines).toContain('  Note over market: 2. Only to');
+    expect(lines).toContain('  Note over shop: 1. Only from');
+    expect(lines).toContain('  Note over payments: 2. Only to');
     expect(lines).toContain('  Note over customer: 3. Nothing');
   });
 
   it('adds an undeclared lane as a fallback participant once', () => {
-    const s = story([step('a', 0, { title: 'A', from: 'oms', to: 'backoffice' }), step('b', 1, { title: 'B', from: 'backoffice', to: 'oms' })]);
+    const s = story([step('a', 0, { title: 'A', from: 'shop', to: 'backoffice' }), step('b', 1, { title: 'B', from: 'backoffice', to: 'shop' })]);
     const lines = toMermaid(s).split('\n');
     expect(lines.filter((l) => l === '  participant backoffice')).toHaveLength(1);
-    expect(lines.indexOf('  participant backoffice')).toBeLessThan(lines.indexOf('  oms->>backoffice: 1. A'));
+    expect(lines.indexOf('  participant backoffice')).toBeLessThan(lines.indexOf('  shop->>backoffice: 1. A'));
   });
 
   it('emits alternate paths only when asked, as balanced opt blocks', () => {
@@ -54,16 +54,16 @@ describe('toMermaid', () => {
     const lines = toMermaid(example, { extensions: true }).split('\n');
     const opens = lines.filter((l) => l.trim().startsWith('opt '));
     const ends = lines.filter((l) => l.trim() === 'end');
-    expect(opens).toEqual(['  opt 3a The venue rejects the instruction']);
+    expect(opens).toEqual(['  opt 3a The payment provider declines the payment']);
     expect(ends).toHaveLength(opens.length);
-    expect(lines).toContain('    Note over oms,market: Then OMS records the rejection. → end of journey');
-    expect(lines.indexOf('  opt 3a The venue rejects the instruction')).toBe(lines.indexOf('  oms->>market: 3. Route order to market') + 1);
+    expect(lines).toContain('    Note over shop,payments: Then The shop records the rejection. → end of journey');
+    expect(lines.indexOf('  opt 3a The payment provider declines the payment')).toBe(lines.indexOf('  shop->>payments: 3. Request payment') + 1);
   });
 
   it('describes stay and jump continuations', () => {
     const s = story([
-      step('a', 0, { title: 'A', from: 'oms', extensions: [ext('retry', { when: 'busy', then: 'wait', continueAt: { kind: 'stay' } }), ext('skip', { when: 'done', then: 'skip', continueAt: { kind: 'step', step: 'b' } })] }),
-      step('b', 1, { title: 'B', from: 'oms' }),
+      step('a', 0, { title: 'A', from: 'shop', extensions: [ext('retry', { when: 'busy', then: 'wait', continueAt: { kind: 'stay' } }), ext('skip', { when: 'done', then: 'skip', continueAt: { kind: 'step', step: 'b' } })] }),
+      step('b', 1, { title: 'B', from: 'shop' }),
     ]);
     const text = toMermaid(s, { extensions: true });
     expect(text).toContain('Then wait → retry step 1');
@@ -72,23 +72,23 @@ describe('toMermaid', () => {
 
   it('adds the data of each step as a note when asked', () => {
     const s = story([
-      step('a', 0, { title: 'A', from: 'customer', to: 'app', out: [{ name: 'Quote' }] }),
-      step('b', 1, { title: 'B', from: 'app', to: 'oms', in: [{ name: 'Quote', origin: { kind: 'step', ref: 'a' } }], out: [{ name: 'Order' }, { name: 'Receipt', final: true }] }),
-      step('c', 2, { title: 'C', from: 'oms', to: 'market' }),
+      step('a', 0, { title: 'A', from: 'customer', to: 'app', out: [{ name: 'Cart' }] }),
+      step('b', 1, { title: 'B', from: 'app', to: 'shop', in: [{ name: 'Cart', origin: { kind: 'step', ref: 'a' } }], out: [{ name: 'Order' }, { name: 'Receipt', final: true }] }),
+      step('c', 2, { title: 'C', from: 'shop', to: 'payments' }),
     ]);
     expect(toMermaid(s)).not.toContain('Note');
     const lines = toMermaid(s, { data: true }).split('\n');
-    expect(lines).toContain('  Note right of app: out Quote');
-    expect(lines).toContain('  Note right of oms: in Quote · out Order, Receipt');
+    expect(lines).toContain('  Note right of app: out Cart');
+    expect(lines).toContain('  Note right of shop: in Cart · out Order, Receipt');
     expect(lines.filter((l) => l.includes('Note'))).toHaveLength(2);
-    expect(lines.indexOf('  Note right of oms: in Quote · out Order, Receipt')).toBe(lines.indexOf('  app->>oms: 2. B') + 1);
+    expect(lines.indexOf('  Note right of shop: in Cart · out Order, Receipt')).toBe(lines.indexOf('  app->>shop: 2. B') + 1);
   });
 
   it('sanitises text that could break or reinterpret the diagram', () => {
     expect(sanitizeMermaid('Validate & submit;\n  order #1 <b>{x}</b>: now')).toBe('Validate & submit order 1 bx/b now');
-    const s = story([step('a', 0, { title: 'Evil; end\nNote over oms: pwned', from: 'oms', to: 'market' })]);
+    const s = story([step('a', 0, { title: 'Evil; end\nNote over shop: pwned', from: 'shop', to: 'payments' })]);
     const lines = toMermaid(s).split('\n');
-    expect(lines.filter((l) => l.includes('>>'))).toEqual(['  oms->>market: 1. Evil end Note over oms pwned']);
+    expect(lines.filter((l) => l.includes('>>'))).toEqual(['  shop->>payments: 1. Evil end Note over shop pwned']);
     expect(lines).toHaveLength(6);
   });
 });

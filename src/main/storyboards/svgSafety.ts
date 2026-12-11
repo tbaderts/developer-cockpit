@@ -13,7 +13,7 @@ const SAFE_HREF = /^(#|data:image\/)/i;
 const SAFE_CSS_URL = /^(#|data:image\/|data:font\/)/i;
 
 /**
- * Decides whether an SVG may be stored as a storyboard illustration (source-spec §7.5). Unsafe
+ * Decides whether an SVG may be stored as a storyboard illustration (spec/06-storyboards.md §7.5). Unsafe
  * content is rejected, never rewritten, so a saved file is exactly what its author drew.
  */
 export function checkSvg(text: string, maxBytes: number): SvgCheck {

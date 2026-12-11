@@ -12,7 +12,7 @@
 
 | AC | Criterion (short) | Evidence | Result |
 |---|---|---|---|
-| AC-1 | … | `OrderLifecycleIntegrationTest#…` (evidence/oms-core-1.log) | PASS |
+| AC-1 | … | `CheckoutIntegrationTest#…` (evidence/shop-api-1.log) | PASS |
 -->
 
 ## Goal Assessment

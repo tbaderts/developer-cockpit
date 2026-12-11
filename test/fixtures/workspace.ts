@@ -10,7 +10,7 @@ export const COCKPIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.
  * A workspace root saved on the other platform, which cannot resolve here: a Windows path on POSIX,
  * a POSIX path (on a drive where it does not exist) on Windows.
  */
-export const FOREIGN_ROOT = process.platform === 'win32' ? '/nonexistent-posix-home/oms' : 'C:\\data\\workspace\\oms';
+export const FOREIGN_ROOT = process.platform === 'win32' ? '/nonexistent-posix-home/shop' : 'C:\\data\\workspace\\shop';
 
 /**
  * The git repository the cockpit sits in: the project it was developed inside, or the cockpit's own
@@ -72,8 +72,8 @@ export function createWorkspace(opts: { user?: string; config?: Record<string, u
   fs.mkdirSync(path.join(specs, 'archive'), { recursive: true });
   fs.writeFileSync(path.join(specs, 'changes', '.gitkeep'), '');
   fs.writeFileSync(path.join(specs, 'archive', '.gitkeep'), '');
-  fs.mkdirSync(path.join(root, 'oms-knowledge-base'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'oms-knowledge-base', 'README.md'), '# Knowledge base\n');
+  fs.mkdirSync(path.join(root, 'shop-knowledge-base'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'shop-knowledge-base', 'README.md'), '# Knowledge base\n');
 
   const git = (...args: string[]): string => {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
@@ -140,7 +140,7 @@ export function ticketMeta(id: string, overrides: TicketMeta = {}): TicketMeta {
     status: 'proposal',
     awaiting: '',
     autopilot: false,
-    modules: ['oms-knowledge-base'],
+    modules: ['shop-knowledge-base'],
     approvals: [],
     owner: 'Alice',
     created: '2026-10-24',
@@ -158,7 +158,7 @@ export function proposalDoc(acCount = 1): string {
     '# Proposal', '', '## Why', '', 'Because.', '', '## What Changes', '', '- A change.', '',
     '## Scope', '', '### In scope', '', 'This.', '', '### Out of scope', '', 'That.', '',
     '## Acceptance Criteria', '', acs, '', '## Impact', '', '| Area | Impact |', '|---|---|',
-    '| Modules | oms-knowledge-base |', '', '## Open Questions', '', 'None.', '',
+    '| Modules | shop-knowledge-base |', '', '## Open Questions', '', 'None.', '',
   ].join('\n');
 }
 

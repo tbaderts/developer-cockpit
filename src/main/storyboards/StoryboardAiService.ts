@@ -37,7 +37,7 @@ export interface StoryboardAiOptions {
 
 
 /**
- * Optional AI assists (source-spec §10). Every assist returns a proposal the user may apply to the
+ * Optional AI assists (spec/06-storyboards.md §9). Every assist returns a proposal the user may apply to the
  * editor draft; nothing here can write a file, and the prompt carries only what the assist needs.
  */
 export class StoryboardAiService {

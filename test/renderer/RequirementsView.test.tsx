@@ -8,8 +8,8 @@ import type { Actor, Capability, FunctionalRequirement, NonFunctionalRequirement
 
 const capabilities: Capability[] = [
   {
-    id: 'order-capture', title: 'Order Capture', description: 'Taking new orders in.', maturity: 'implemented',
-    commands: ['OrderCreateCmd'], useCases: ['UC-001'], requirements: ['FR-001', 'NFR-001'], status: 'draft', source: 'x',
+    id: 'cart-checkout', title: 'Cart Checkout', description: 'Taking new orders in.', maturity: 'implemented',
+    commands: ['CartCreateCmd'], useCases: ['UC-001'], requirements: ['FR-001', 'NFR-001'], status: 'draft', source: 'x',
   },
   {
     id: 'quotes', title: 'Quotes', description: 'RFQ.', maturity: 'planned',
@@ -18,17 +18,17 @@ const capabilities: Capability[] = [
 ];
 const useCases: UseCase[] = [
   {
-    id: 'UC-001', title: 'Submit an order', description: 'A trader submits an order.', actors: ['Trader'], capability: 'order-capture',
+    id: 'UC-001', title: 'Submit an order', description: 'A customer submits an order.', actors: ['Customer'], capability: 'cart-checkout',
     preconditions: [], postconditions: [], mainFlow: ['Send'], alternativeFlows: ['Validation fails: refused'], requirements: ['FR-001'], source: 'u',
   },
 ];
 const functionalReqs: FunctionalRequirement[] = [
-  { id: 'FR-001', title: 'Accept new orders', description: 'd', priority: 'must', status: 'draft', implementation: 'partial', capability: 'order-capture', source: 'f' },
+  { id: 'FR-001', title: 'Accept new orders', description: 'd', priority: 'must', status: 'draft', implementation: 'partial', capability: 'cart-checkout', source: 'f' },
 ];
 const nonFunctionalReqs: NonFunctionalRequirement[] = [
   { id: 'NFR-010', title: 'Backward-compatible contracts', description: 'd', category: 'compatibility', metric: 'm', target: '0', implementation: 'partial', capability: 'event-publication', source: 'n' },
 ];
-const actors: Actor[] = [{ id: 'trader', name: 'Trader', kind: 'human', description: 'd', responsibilities: [], source: 'a' }];
+const actors: Actor[] = [{ id: 'customer', name: 'Customer', kind: 'human', description: 'd', responsibilities: [], source: 'a' }];
 
 function mockApi() {
   (window as unknown as { cockpit: Record<string, unknown> }).cockpit = {
@@ -53,7 +53,7 @@ describe('Requirements view (SPEC-0061)', () => {
     render(<RequirementsView />);
     const tab = await screen.findByRole('tab', { name: 'Capabilities' });
     expect(tab.getAttribute('aria-selected')).toBe('true');
-    const capture = (await screen.findByText('Order Capture')).closest('tr')!;
+    const capture = (await screen.findByText('Cart Checkout')).closest('tr')!;
     expect(within(capture).getByText('implemented')).toBeTruthy();
     expect(within(capture).getByText('1')).toBeTruthy(); // one use case
     expect(within(capture).getByText('2')).toBeTruthy(); // two requirements
@@ -64,12 +64,12 @@ describe('Requirements view (SPEC-0061)', () => {
   it('selecting a capability lists its use cases and requirements', async () => {
     mockApi();
     render(<RequirementsView />);
-    fireEvent.click(await screen.findByText('Order Capture'));
+    fireEvent.click(await screen.findByText('Cart Checkout'));
     const detail = await screen.findByLabelText('Capability details');
     expect(within(detail).getByText('UC-001')).toBeTruthy();
     expect(within(detail).getByText(/Submit an order/)).toBeTruthy();
     expect(within(detail).getByText('FR-001')).toBeTruthy();
-    expect(within(detail).getByText('OrderCreateCmd')).toBeTruthy();
+    expect(within(detail).getByText('CartCreateCmd')).toBeTruthy();
   });
 
   it('shows the implementation of functional requirements', async () => {
@@ -86,7 +86,7 @@ describe('Requirements view (SPEC-0061)', () => {
     fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Use Cases' }));
     fireEvent.click(await screen.findByText('UC-001'));
     expect(await screen.findByText('Validation fails: refused')).toBeTruthy();
-    expect(screen.getByText('Order Capture')).toBeTruthy(); // capability title, not its id
+    expect(screen.getByText('Cart Checkout')).toBeTruthy(); // capability title, not its id
     expect(screen.getByText('FR-001')).toBeTruthy();
     expect(screen.getByText(/Accept new orders/)).toBeTruthy();
   });

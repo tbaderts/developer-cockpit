@@ -10,18 +10,18 @@ import type { KbDocument } from '../../src/shared/types/kb';
 const FRONT_MATTER = {
   type: 'Requirement',
   title: 'Accept new orders',
-  description: 'The OMS accepts a valid new order and records it.',
+  description: 'The shop accepts a valid new order and records it.',
   tags: ['orders', 'commands'],
   status: 'stable',
   updated: '2026-11-14T12:00:00Z',
   sources: [
-    { resource: 'repo:oms-core/src/main/java/org/example/oms/OrderService.java' },
+    { resource: 'repo:shop-api/src/main/java/org/example/shop/CartService.java' },
     { resource: 'https://example.com/fix-spec', last_modified: '2026-01-01T00:00:00Z' },
   ],
-  aliases: ['oms-requirements/accept-orders'],
+  aliases: ['shop-requirements/accept-orders'],
   priority: 'must',
   implementation: 'implemented',
-  capability: { id: 'CAP-01', name: 'Order capture' },
+  capability: { id: 'CAP-01', name: 'Cart checkout' },
   reviewers: ['alice', 'bob'],
 };
 
@@ -33,14 +33,14 @@ describe('FrontMatterPanel (SPEC-0064)', () => {
     const panel = screen.getByRole('region', { name: 'Document metadata' });
     expect(within(panel).getByText('Requirement')).toBeTruthy();
     expect(within(panel).getByText('stable')).toBeTruthy();
-    expect(within(panel).getByText('The OMS accepts a valid new order and records it.')).toBeTruthy();
+    expect(within(panel).getByText('The shop accepts a valid new order and records it.')).toBeTruthy();
     expect(within(panel).getByText(/Updated 2026-11-14/)).toBeTruthy();
     expect(within(panel).getByText('orders')).toBeTruthy();
     expect(within(panel).getByText('commands')).toBeTruthy();
     // repo: sources as code paths, others as given
-    expect(within(panel).getByText('oms-core/src/main/java/org/example/oms/OrderService.java').tagName).toBe('CODE');
+    expect(within(panel).getByText('shop-api/src/main/java/org/example/shop/CartService.java').tagName).toBe('CODE');
     expect(within(panel).getByText('https://example.com/fix-spec')).toBeTruthy();
-    expect(within(panel).getByText('oms-requirements/accept-orders')).toBeTruthy();
+    expect(within(panel).getByText('shop-requirements/accept-orders')).toBeTruthy();
   });
 
   it('marks deprecated and draft documents', () => {
@@ -79,7 +79,7 @@ describe('FrontMatterPanel (SPEC-0064)', () => {
     expect(terms).toEqual(['priority', 'implementation', 'capability', 'reviewers']);
     expect(within(more).getByText('must')).toBeTruthy();
     expect(within(more).getByText('alice, bob')).toBeTruthy();
-    expect(within(more).getByText('{"id":"CAP-01","name":"Order capture"}')).toBeTruthy();
+    expect(within(more).getByText('{"id":"CAP-01","name":"Cart checkout"}')).toBeTruthy();
     // Shown above, so not repeated here
     expect(terms).not.toContain('title');
     expect(terms).not.toContain('status');

@@ -51,7 +51,7 @@ describe('Settings', () => {
   it('a missing project file is reported as not found', async () => {
     mount(project({ present: false }));
     expect((await screen.findByTestId('project-status')).textContent).toBe('not found');
-    expect(screen.queryByLabelText('oms-core URL')).toBeNull();
+    expect(screen.queryByLabelText('shop-api URL')).toBeNull();
   });
 
   it('edits the storyboard roots, write access and size limits', async () => {
@@ -121,5 +121,30 @@ describe('Settings', () => {
     // Opening the AI tab must not throw; the usage summary simply stays hidden.
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'AI' }));
     await waitFor(() => expect(screen.queryByTestId('ai-usage-summary')).toBeNull());
+  });
+  it('saves an out-of-range font size as the size the editors use (DC-0009)', async () => {
+    window.matchMedia ??= (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    const save = vi.fn(async (_c: CockpitConfig) => {});
+    (window as unknown as { cockpit: Record<string, unknown> }).cockpit = { config: { save, load: vi.fn(async () => DEFAULT_CONFIG) } };
+    render(<SettingsView />);
+
+    fireEvent.change(await screen.findByLabelText('Font Size'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].general.fontSize).toBe(14);
+  });
+
+  it('offers no inert settings (DC-0009)', async () => {
+    window.matchMedia ??= (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    (window as unknown as { cockpit: Record<string, unknown> }).cockpit = { config: { save: vi.fn(async () => {}), load: vi.fn(async () => DEFAULT_CONFIG) } };
+    render(<SettingsView />);
+
+    expect(await screen.findByLabelText('Font Size')).toBeTruthy();
+    const gone = /Auto Fetch|Fetch Interval|File Extensions|Exclude Patterns|Auto Generate on Save/;
+    for (const tab of ['General', 'SCM', 'Knowledge Base', 'Specs']) {
+      fireEvent.mouseDown(screen.getByRole('tab', { name: tab }));
+      await waitFor(() => expect(screen.getByRole('tab', { name: tab }).getAttribute('data-state')).toBe('active'));
+      expect(document.body.textContent ?? '', tab).not.toMatch(gone);
+    }
   });
 });

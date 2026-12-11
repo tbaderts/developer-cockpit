@@ -6,8 +6,8 @@
       "type": "forbid-path",
       "severity": "error",
       "paths": ["*/src/main/openapi/**", "*/src/main/avro/**"],
-      "allow": ["oms-contracts/**"],
-      "message": "contracts must live in oms-contracts/src/main/{openapi,avro}"
+      "allow": ["shop-contracts/**"],
+      "message": "contracts must live in shop-contracts/src/main/{openapi,avro}"
     },
     {
       "id": "R02",
@@ -15,14 +15,14 @@
       "type": "forbid-path",
       "severity": "error",
       "paths": ["*/src/main/java/org/example/common/model/{cmd,query,msg}/**"],
-      "message": "models in these packages are generated from oms-contracts; do not hand-write them"
+      "message": "models in these packages are generated from shop-contracts; do not hand-write them"
     },
     {
       "id": "R03",
       "policy": "P-12",
       "type": "forbid-pattern",
       "severity": "error",
-      "paths": ["oms-core/src/**/*.java", "oms-streaming-service/src/**/*.java"],
+      "paths": ["shop-api/src/**/*.java", "shop-events/src/**/*.java"],
       "pattern": "import\\s+(static\\s+)?com\\.fasterxml\\.jackson\\.(databind|core|datatype)\\.",
       "message": "use Jackson 3 (tools.jackson.*); only com.fasterxml.jackson.annotation is allowed"
     },
@@ -31,21 +31,21 @@
       "policy": "P-06",
       "type": "forbid-pattern",
       "severity": "error",
-      "paths": ["oms-core/src/main/**/*.java"],
+      "paths": ["shop-api/src/main/**/*.java"],
       "allow": [
-        "oms-core/src/main/java/org/example/oms/config/Kafka*Config.java",
-        "oms-core/src/main/java/org/example/oms/service/MessagePublisher.java",
-        "oms-core/src/main/java/org/example/oms/service/OutboxRelay.java"
+        "shop-api/src/main/java/org/example/shop/config/Kafka*Config.java",
+        "shop-api/src/main/java/org/example/shop/service/MessagePublisher.java",
+        "shop-api/src/main/java/org/example/shop/service/NotificationRelay.java"
       ],
       "pattern": "\\b(KafkaTemplate|MessagePublisher)\\b",
-      "message": "publish through the transactional outbox; only OutboxRelay may use MessagePublisher/KafkaTemplate"
+      "message": "publish through the notifications table; only NotificationRelay may use MessagePublisher/KafkaTemplate"
     },
     {
       "id": "R05",
       "policy": "P-07",
       "type": "immutable",
       "severity": "error",
-      "paths": ["oms-core/src/main/resources/db/changelog/[0-9]*"],
+      "paths": ["shop-api/src/main/resources/db/changelog/[0-9]*"],
       "message": "applied Liquibase changesets are immutable; add a new numbered changelog instead"
     },
     {
@@ -62,7 +62,7 @@
       "policy": "P-14",
       "type": "require-change",
       "severity": "warn",
-      "paths": ["oms-*/src/main/java/**"],
+      "paths": ["shop-*/src/main/java/**"],
       "then": ["{module}/src/test/**"],
       "message": "production code changed without any test change in the same module"
     },
@@ -91,7 +91,7 @@
       "policy": "P-17",
       "type": "warn-on-change",
       "severity": "warn",
-      "paths": ["**/build.gradle", "**/settings.gradle", "oms-ui/frontend/package.json", "docker-compose.yml"],
+      "paths": ["**/build.gradle", "**/settings.gradle", "shop-web/frontend/package.json", "docker-compose.yml"],
       "message": "build or dependency change: record the decision in design.md (Alternatives & Decisions)"
     },
     {

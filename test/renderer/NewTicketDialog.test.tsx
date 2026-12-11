@@ -10,7 +10,7 @@ async function createTicket() {
   fireEvent.click(await screen.findByRole('button', { name: /New ticket/ }));
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Reject zero qty' } });
   fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'fix' } });
-  fireEvent.change(screen.getByLabelText('Modules (comma-separated)'), { target: { value: 'oms-core, nope' } });
+  fireEvent.change(screen.getByLabelText('Modules (comma-separated)'), { target: { value: 'shop-api, nope' } });
   fireEvent.change(screen.getByLabelText("Goal (the requester's words)"), { target: { value: 'Zero quantity is rejected.' } });
   fireEvent.click(screen.getByRole('button', { name: 'Create ticket' }));
 }
@@ -30,7 +30,7 @@ describe('NewTicketDialog', () => {
     await screen.findByText('exit 1');
     expect(screen.getByText(/unknown module\(s\) nope/)).toBeTruthy();
     expect(api.run).toHaveBeenCalledWith({
-      kind: 'new', title: 'Reject zero qty', type: 'fix', modules: ['oms-core', 'nope'], goal: 'Zero quantity is rejected.',
+      kind: 'new', title: 'Reject zero qty', type: 'fix', modules: ['shop-api', 'nope'], goal: 'Zero quantity is rejected.',
     });
     expect(useSpecTicketsStore.getState().selectedId).toBeNull();
   });

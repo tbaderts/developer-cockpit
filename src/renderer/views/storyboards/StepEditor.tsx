@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
+import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import { Brush, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownContent } from '@/components/MarkdownContent';
@@ -70,6 +71,7 @@ type Sketch = { name: string; svg: string | null; attach: (src: string) => void 
 
 /** The structured editor over one step file: everything is a draft until the explicit Save. */
 export function StepEditor({ d, stepId }: { d: StoryboardDetail; stepId: string }) {
+  const fontSize = useEditorFontSize();
   const step = d.steps.find((s) => s.id === stepId)!;
   const links = useStoryboardsStore((s) => s.links);
   const aiAvailable = useStoryboardsStore((s) => s.aiAvailable);
@@ -254,7 +256,7 @@ export function StepEditor({ d, stepId }: { d: StoryboardDetail; stepId: string 
         <div className="grid min-h-[16rem] grid-cols-1 gap-3 xl:grid-cols-2">
           <div className="h-72 overflow-hidden rounded-md border border-border">
             <Editor height="100%" language="markdown" value={draft.body} onChange={(v) => update({ body: v ?? '' })} theme="vs-dark"
-              options={{ minimap: { enabled: false }, fontSize: 13, lineNumbers: 'off', wordWrap: 'on', scrollBeyondLastLine: false, automaticLayout: true }} />
+              options={{ minimap: { enabled: false }, fontSize, lineNumbers: 'off', wordWrap: 'on', scrollBeyondLastLine: false, automaticLayout: true }} />
           </div>
           <div role="region" className="h-72 overflow-auto rounded-md border border-border p-3" aria-label="Preview"><MarkdownContent content={draft.body} /></div>
         </div>

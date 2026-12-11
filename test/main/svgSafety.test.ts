@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkSvg } from '../../src/main/storyboards/svgSafety';
 import { EXCALIDRAW_SVG } from '../fixtures/storyboards';
-import { REPO_ROOT, hostHas } from '../fixtures/workspace';
 
 const MAX = 512 * 1024;
 const svg = (inner: string, attrs = '') =>
@@ -22,6 +21,8 @@ describe('checkSvg', () => {
     const ok = svg('<defs><rect id="r" width="1" height="1"/></defs><use href="#r"/><use xlink:href="#r"/><image href="data:image/png;base64,iVBORw0KGgo="/>');
     expect(checkSvg(ok, MAX)).toEqual({ ok: true });
     expect(checkSvg(svg('<rect style="fill:url(#g)"/><style>.a{background:url(data:image/png;base64,AA==)}</style>'), MAX)).toEqual({ ok: true });
+    // Fragment references in presentation attributes, quoted or spaced.
+    expect(checkSvg(svg('<defs><linearGradient id="g"/></defs><rect fill="url(#g)" clip-path="url( \'#c\' )"/>'), MAX)).toEqual({ ok: true });
   });
 
   it('rejects script elements, in any case or namespace prefix', () => {
@@ -73,14 +74,6 @@ describe('checkSvg', () => {
     expect(rejected(svg('<style>.a{background:\\75rl(https://evil.example/x)}</style>'))).toMatch(/escape/);
     expect(rejected(svg('<style>.a{background:image-set("https://evil.example/x.png" 1x)}</style>'))).toMatch(/image-set|external/);
     expect(rejected(svg('<rect style="fill:url(\'//evil.example/p\')"/>'))).toMatch(/url/);
-  });
-
-  it.skipIf(!hostHas('oms-knowledge-base/storyboards'))('still accepts the repository sketch and safe fragment references in presentation attributes (needs host knowledge base next to the cockpit)', () => {
-    const fs = require('fs') as typeof import('fs');
-    const path = require('path') as typeof import('path');
-    const sketch = fs.readFileSync(path.join(REPO_ROOT, 'oms-knowledge-base', 'storyboards', 'order-lifecycle', 'place-and-fill-order', 'assets', 'submit-order.excalidraw.svg'), 'utf8');
-    expect(checkSvg(sketch, MAX)).toEqual({ ok: true });
-    expect(checkSvg(svg('<defs><linearGradient id="g"/></defs><rect fill="url(#g)" clip-path="url( \'#c\' )"/>'), MAX)).toEqual({ ok: true });
   });
 
   it('rejects DOCTYPE and entity declarations', () => {

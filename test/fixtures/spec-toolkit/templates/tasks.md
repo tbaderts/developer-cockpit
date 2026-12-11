@@ -4,7 +4,7 @@
 > box only when its `verify:` check passes. Keep tasks small (one focused change, about one
 > red→green cycle) and in dependency order:
 >
-> 1. Contracts (oms-contracts) and regeneration
+> 1. Contracts (shop-contracts) and regeneration
 > 2. Migration (new Liquibase changelog)
 > 3. Behaviour, one task per AC or slice: write the failing test, implement, make it green
 > 4. Wiring: API, messaging, configuration
@@ -17,7 +17,7 @@
 > ```
 > - [ ] **T-1** Imperative summary (AC-1, AC-2)
 >   - files: path/one.java, path/two.yaml
->   - verify: `./gradlew test --tests 'org.example.oms…SomeTest'` passes
+>   - verify: `./gradlew test --tests 'org.example.shop…SomeTest'` passes
 > ```
 >
 > Every AC must be covered by at least one task, and every task needs a `verify:` line. Tasks may

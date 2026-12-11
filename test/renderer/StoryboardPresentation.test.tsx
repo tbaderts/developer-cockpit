@@ -13,9 +13,9 @@ const key = (k: string) => act(() => {
 async function present() {
   mockStoryboards([exampleDetail()]);
   render(<StoryboardsView />);
-  fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
   fireEvent.click(await screen.findByRole('button', { name: 'Present' }));
-  return screen.findByRole('dialog', { name: 'Presenting Buy gold via mobile app' });
+  return screen.findByRole('dialog', { name: 'Presenting Place an order via mobile app' });
 }
 
 describe('Presentation mode', () => {
@@ -26,10 +26,10 @@ describe('Presentation mode', () => {
 
   it('shows the title, the illustration or a placeholder, only "What happens" and a progress indicator', async () => {
     const overlay = await present();
-    expect(within(overlay).getByRole('heading', { level: 1, name: 'Buy gold via mobile app' })).toBeTruthy();
-    expect(within(overlay).getByRole('heading', { level: 2, name: 'Request quote' })).toBeTruthy();
+    expect(within(overlay).getByRole('heading', { level: 1, name: 'Place an order via mobile app' })).toBeTruthy();
+    expect(within(overlay).getByRole('heading', { level: 2, name: 'Fill cart' })).toBeTruthy();
     const text = within(overlay).getByTestId('what-happens');
-    expect(text.textContent).toContain('The customer asks for a price.');
+    expect(text.textContent).toContain('The customer adds items to the cart.');
     expect(text.textContent).not.toContain('Quotes last 10 s.'); // Business rules stay out
     expect(within(overlay).getByTestId('placeholder-panel')).toBeTruthy();
     const progress = within(overlay).getByRole('navigation', { name: 'Progress' });
@@ -40,13 +40,13 @@ describe('Presentation mode', () => {
   it('moves with the arrow keys and shows an illustration when the step has one', async () => {
     const overlay = await present();
     key('ArrowRight');
-    expect(within(overlay).getByRole('heading', { level: 2, name: 'Accept quote' })).toBeTruthy();
-    expect(within(overlay).getByRole('img').getAttribute('src')).toBe('storyboard-asset://s/accept-quote.excalidraw.svg');
+    expect(within(overlay).getByRole('heading', { level: 2, name: 'Confirm cart' })).toBeTruthy();
+    expect(within(overlay).getByRole('img').getAttribute('src')).toBe('storyboard-asset://s/confirm-cart.excalidraw.svg');
     key('ArrowRight');
     key('ArrowRight');
-    expect(within(overlay).getByRole('heading', { level: 2, name: 'Route order to market' })).toBeTruthy();
+    expect(within(overlay).getByRole('heading', { level: 2, name: 'Request payment' })).toBeTruthy();
     key('ArrowLeft');
-    expect(within(overlay).getByRole('heading', { level: 2, name: 'Accept quote' })).toBeTruthy();
+    expect(within(overlay).getByRole('heading', { level: 2, name: 'Confirm cart' })).toBeTruthy();
   });
 
   it('can overlay the alternate paths of a step', async () => {
@@ -59,16 +59,16 @@ describe('Presentation mode', () => {
 
   it('shows each alternate path with its own sketch', async () => {
     const d = exampleDetail();
-    d.steps[2].extensions[0].illustrations = [{ src: 'reject.excalidraw.svg', caption: 'Venue says no', url: 'storyboard-asset://s/reject.excalidraw.svg', missing: false, editable: true }];
+    d.steps[2].extensions[0].illustrations = [{ src: 'reject.excalidraw.svg', caption: 'Payment provider says no', url: 'storyboard-asset://s/reject.excalidraw.svg', missing: false, editable: true }];
     mockStoryboards([d]);
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Present' }));
     const overlay = await screen.findByRole('dialog', { name: /Presenting/ });
     key('End');
     fireEvent.click(within(overlay).getByRole('button', { name: 'Alternate paths (A)' }));
     const paths = within(overlay).getByTestId('presentation-extensions');
-    expect(within(paths).getByRole('img', { name: 'Venue says no' }).getAttribute('src')).toBe('storyboard-asset://s/reject.excalidraw.svg');
+    expect(within(paths).getByRole('img', { name: 'Payment provider says no' }).getAttribute('src')).toBe('storyboard-asset://s/reject.excalidraw.svg');
     expect(paths.textContent).toContain('Ops are notified.');
     key('Home');
     expect(within(overlay).getByTestId('presentation-extensions').textContent).toContain('No alternate paths on this step');
@@ -79,10 +79,10 @@ describe('Presentation mode', () => {
     expect(within(overlay).queryByTestId('presentation-data')).toBeNull();
     key('d');
     const data = within(overlay).getByTestId('presentation-data');
-    expect(data.textContent).toContain('Quote');
+    expect(data.textContent).toContain('Cart');
     expect(data.textContent).toContain('out');
     key('ArrowRight');
-    expect(within(overlay).getByTestId('presentation-data').textContent).toMatch(/in.*Quote.*from step 1/);
+    expect(within(overlay).getByTestId('presentation-data').textContent).toMatch(/in.*Cart.*from step 1/);
     fireEvent.click(within(overlay).getByRole('button', { name: 'Data (D)' }));
     expect(within(overlay).queryByTestId('presentation-data')).toBeNull();
     cleanup();
@@ -90,7 +90,7 @@ describe('Presentation mode', () => {
     mockStoryboards([exampleDetail()]);
     act(() => useStoryboardsStore.setState({ layers: { data: true, extensions: true } }));
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Present' }));
     const again = await screen.findByRole('dialog', { name: /Presenting/ });
     expect(within(again).getByRole('button', { name: 'Data (D)' }).getAttribute('aria-pressed')).toBe('true');
@@ -101,9 +101,9 @@ describe('Presentation mode', () => {
     await present();
     key('ArrowRight');
     key('Escape');
-    expect(useStoryboardsStore.getState().selectedStepId).toBe('accept-quote');
+    expect(useStoryboardsStore.getState().selectedStepId).toBe('confirm-cart');
     expect(screen.queryByRole('dialog', { name: /Presenting/ })).toBeNull();
     expect(useStoryboardsStore.getState().presenting).toBe(false);
-    expect(screen.getByRole('heading', { level: 1, name: 'Buy gold via mobile app' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Place an order via mobile app' })).toBeTruthy();
   });
 });

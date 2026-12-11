@@ -36,20 +36,20 @@ describe('Storyboard reader', () => {
     await openStory(exampleDetail());
     expect(selected()).toBeNull();
     key('ArrowRight');
-    expect(selected()).toBe('request-quote');
+    expect(selected()).toBe('fill-cart');
     expect(await screen.findByRole('article', { name: 'Step 1' })).toBeTruthy();
     key('ArrowLeft');
-    expect(selected()).toBe('request-quote');
+    expect(selected()).toBe('fill-cart');
     key('j');
-    expect(selected()).toBe('accept-quote');
+    expect(selected()).toBe('confirm-cart');
     key('End');
-    expect(selected()).toBe('route-to-market');
+    expect(selected()).toBe('request-payment');
     key('ArrowRight');
-    expect(selected()).toBe('route-to-market');
+    expect(selected()).toBe('request-payment');
     key('k');
-    expect(selected()).toBe('accept-quote');
+    expect(selected()).toBe('confirm-cart');
     key('Home');
-    expect(selected()).toBe('request-quote');
+    expect(selected()).toBe('fill-cart');
     key('Escape');
     expect(selected()).toBeNull();
     expect(screen.queryByRole('article')).toBeNull();
@@ -61,7 +61,7 @@ describe('Storyboard reader', () => {
     await openStory(exampleDetail());
     key('ArrowRight');
     key('e');
-    expect(useStoryboardsStore.getState().editing).toEqual({ kind: 'step', stepId: 'request-quote' });
+    expect(useStoryboardsStore.getState().editing).toEqual({ kind: 'step', stepId: 'fill-cart' });
     act(() => useStoryboardsStore.getState().setEditing(null));
     key('p');
     expect(useStoryboardsStore.getState().presenting).toBe(true);
@@ -93,7 +93,7 @@ describe('Storyboard reader', () => {
     expect(within(lanes).getByRole('button', { name: /^Step 2:/ }).getAttribute('aria-pressed')).toBe('true');
     expect(within(lanes).getByRole('button', { name: /^Step 3:/ }).getAttribute('data-hovered')).toBe('true');
     // each step sits in the lane responsible for it, with an arrow between consecutive steps
-    expect(within(lanes).getAllByTestId('lane-label').map((l) => l.textContent)).toEqual(['Customer', 'Mobile App', 'OMS', 'Market']);
+    expect(within(lanes).getAllByTestId('lane-label').map((l) => l.textContent)).toEqual(['Customer', 'Mobile App', 'Shop', 'Payment provider']);
     expect(within(lanes).getAllByTestId('lane-arrow')).toHaveLength(2);
     fireEvent.click(within(lanes).getByRole('button', { name: /^Step 3:/ }));
     fireEvent.click(screen.getByRole('tab', { name: 'Strip' }));
@@ -125,22 +125,22 @@ describe('Storyboard reader', () => {
     await openStory(exampleDetail());
     fireEvent.click(stripButton(3));
     const step = await screen.findByRole('article', { name: 'Step 3' });
-    expect(within(step).getByTestId('handoff').textContent).toBe('OMS → Market · system step');
-    expect(within(step).getByText('OMS sends the instruction.')).toBeTruthy();
+    expect(within(step).getByTestId('handoff').textContent).toBe('Shop → Payment provider · system step');
+    expect(within(step).getByText('The shop sends the instruction.')).toBeTruthy();
     expect(within(step).getByRole('button', { name: /Req FR-001/ })).toBeTruthy();
     expect(within(step).getByText('Order')).toBeTruthy();
     const alt = within(step).getByRole('region', { name: 'Alternate paths' });
     expect(within(alt).getByText('3a')).toBeTruthy();
     expect(within(alt).getByText('→ end of journey')).toBeTruthy();
     fireEvent.click(within(step).getByRole('button', { name: 'Previous step' }));
-    expect(selected()).toBe('accept-quote');
+    expect(selected()).toBe('confirm-cart');
   });
 
   it('shows validation findings above the journey without hiding it, and selects the affected step', async () => {
     const d = exampleDetail({
       problems: [
-        { code: 'unknown-lane', severity: 'error', stepId: 'accept-quote', message: '"from: nobody" is not a declared lane.' },
-        { code: 'data-never-read', severity: 'warning', stepId: 'request-quote', subject: 'Quote', message: 'Output "Quote" is not read.' },
+        { code: 'unknown-lane', severity: 'error', stepId: 'confirm-cart', message: '"from: nobody" is not a declared lane.' },
+        { code: 'data-never-read', severity: 'warning', stepId: 'fill-cart', subject: 'Cart', message: 'Output "Cart" is not read.' },
       ],
     });
     await openStory(d);
@@ -150,7 +150,7 @@ describe('Storyboard reader', () => {
     expect(within(checks).getByRole('heading', { name: 'Warnings' })).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Journey strip' })).toBeTruthy();
     fireEvent.click(within(checks).getByText(/is not a declared lane/));
-    expect(selected()).toBe('accept-quote');
+    expect(selected()).toBe('confirm-cart');
   });
 
   it('offers data and alternate-path layers only when the story has them, and they reveal the annotations', async () => {
@@ -189,7 +189,7 @@ describe('Storyboard reader', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Sequence' }));
     expect(screen.getByTestId('mermaid').textContent).not.toContain('Note right of');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Data' }));
-    expect(screen.getByTestId('mermaid').textContent).toContain('Note right of app: in Quote · out Order');
+    expect(screen.getByTestId('mermaid').textContent).toContain('Note right of app: in Cart · out Order');
   });
 
   it('keeps presentation and reader layers in one state', async () => {

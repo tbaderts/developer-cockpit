@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
+import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import type { SpecFile, SpecValidationResult } from '@shared/types/specs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,7 @@ interface SpecEditorProps {
 }
 
 export function SpecEditor({ file, content, dirty, validation, onContentChange, onSave }: SpecEditorProps) {
+  const fontSize = useEditorFontSize();
   const language = file.extension === '.avsc' ? 'json' : 'yaml';
 
   const handleChange = useCallback(
@@ -86,7 +88,7 @@ export function SpecEditor({ file, content, dirty, validation, onContentChange, 
           theme="vs-dark"
           options={{
             minimap: { enabled: false },
-            fontSize: 13,
+            fontSize,
             lineNumbers: 'on',
             scrollBeyondLastLine: false,
             wordWrap: 'on',

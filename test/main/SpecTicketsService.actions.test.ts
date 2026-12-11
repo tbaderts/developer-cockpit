@@ -71,9 +71,9 @@ describe('SpecTicketsService actions', () => {
     }
     expect((await svc.getTicket('SPEC-0001')).status).toBe('design');
 
-    const created = await svc.runAction({ kind: 'new', title: 'Same title', type: 'fix', modules: ['oms-core'], goal: 'A goal.' });
+    const created = await svc.runAction({ kind: 'new', title: 'Same title', type: 'fix', modules: ['shop-api'], goal: 'A goal.' });
     expect(created.exitCode).toBe(0);
-    expect(ws.cli('new', 'Same title', '--type', 'fix', '--modules', 'oms-core', '--goal', 'A goal.').status).toBe(0);
+    expect(ws.cli('new', 'Same title', '--type', 'fix', '--modules', 'shop-api', '--goal', 'A goal.').status).toBe(0);
     expect(normalize(ws.readTicket('changes/SPEC-0003-same-title'))).toBe(normalize(ws.readTicket('changes/SPEC-0004-same-title')));
     expect(ws.readTicket('changes/SPEC-0003-same-title')).toContain('A goal.');
   });
@@ -126,11 +126,11 @@ describe('SpecTicketsService actions', () => {
 
     await expect(svc.runAction({ kind: 'note', id: 'SPEC-0001', text: '--all good' })).rejects.toThrow('must not start with --');
     await expect(svc.runAction({ kind: 'block', id: 'SPEC-0001', reason: '  --why' })).rejects.toThrow('must not start with --');
-    await expect(svc.runAction({ kind: 'new', title: '--x', type: 'fix', modules: ['oms-core'], goal: 'g' }))
+    await expect(svc.runAction({ kind: 'new', title: '--x', type: 'fix', modules: ['shop-api'], goal: 'g' }))
       .rejects.toThrow('must not start with --');
     await expect(svc.runAction({ kind: 'new', title: 't', type: 'fix', modules: ['--x'], goal: 'g' }))
       .rejects.toThrow('invalid module "--x"');
-    await expect(svc.runAction({ kind: 'new', title: 't', type: '--fix', modules: ['oms-core'], goal: 'g' }))
+    await expect(svc.runAction({ kind: 'new', title: 't', type: '--fix', modules: ['shop-api'], goal: 'g' }))
       .rejects.toThrow('must not start with --');
     expect(ws.cli('list').stdout).not.toContain('SPEC-0002');
     expect(ws.readTicket('changes/SPEC-0001-a')).toBe(before);

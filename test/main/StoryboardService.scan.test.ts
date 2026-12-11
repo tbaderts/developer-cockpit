@@ -15,7 +15,7 @@ function service(ws: StoryboardWorkspace, config: Partial<StoryboardsConfig> = {
 function minimalStory(id: string, title: string, extra: Record<string, unknown> = {}) {
   return md({ id, title, status: 'stable', lanes: EXAMPLE_LANES, steps: ['only'], ...extra }, '\n## Summary\n\nShort summary.\n');
 }
-const onlyStep = md({ id: 'only', title: 'The only step', kind: 'system', from: 'oms', to: 'market' }, STEP_BODY);
+const onlyStep = md({ id: 'only', title: 'The only step', kind: 'system', from: 'shop', to: 'payments' }, STEP_BODY);
 
 describe('StoryboardService', () => {
   it('does not throw when the workspace root does not exist; the scan degrades to an empty catalogue', () => {
@@ -33,16 +33,16 @@ describe('StoryboardService.scan', () => {
 
   it('discovers roots, nested domains and cardless stories; reports duplicate, symlink, oversized and missing roots', () => {
     ws = createStoryboardWorkspace();
-    ws.writeExample({ domain: 'retail/precious-metals' });
+    ws.writeExample({ domain: 'online/retail' });
     ws.write({
-      [`${SB}/fx/spot-trade/story.md`]: minimalStory('spot-trade', 'Spot trade', { domain: 'fx' }),
-      [`${SB}/fx/spot-trade/steps/only.md`]: onlyStep,
-      [`${SB}/fx/a-duplicate/story.md`]: minimalStory('dup', 'Duplicate one', { domain: 'fx' }),
-      [`${SB}/fx/a-duplicate/steps/only.md`]: onlyStep,
-      ['docs/storyboards/equities/care-order/story.md']: minimalStory('care-order', 'Care order via desk', { domain: 'equities' }),
-      ['docs/storyboards/equities/care-order/steps/only.md']: onlyStep,
-      ['docs/storyboards/equities/dup/story.md']: minimalStory('dup', 'Duplicate two', { domain: 'equities' }),
-      ['docs/storyboards/equities/dup/steps/only.md']: onlyStep,
+      [`${SB}/accounts/close-an-account/story.md`]: minimalStory('close-an-account', 'Close an account', { domain: 'accounts' }),
+      [`${SB}/accounts/close-an-account/steps/only.md`]: onlyStep,
+      [`${SB}/accounts/a-duplicate/story.md`]: minimalStory('dup', 'Duplicate one', { domain: 'accounts' }),
+      [`${SB}/accounts/a-duplicate/steps/only.md`]: onlyStep,
+      ['docs/storyboards/assistance/phone-order/story.md']: minimalStory('phone-order', 'Phone order via support desk', { domain: 'assistance' }),
+      ['docs/storyboards/assistance/phone-order/steps/only.md']: onlyStep,
+      ['docs/storyboards/assistance/dup/story.md']: minimalStory('dup', 'Duplicate two', { domain: 'assistance' }),
+      ['docs/storyboards/assistance/dup/steps/only.md']: onlyStep,
       [`${SB}/big/huge/story.md`]: minimalStory('huge', 'Huge', { padding: 'x'.repeat(5000) }),
       ['outside/linked-story/story.md']: minimalStory('linked-story', 'Linked'),
     });
@@ -51,31 +51,31 @@ describe('StoryboardService.scan', () => {
     const result = service(ws, { roots: [SB, 'docs/storyboards', 'nope/storyboards'], maxSourceBytes: 4096 }).scan();
 
     expect(result.catalogue.map((s) => [s.domain, s.title])).toEqual([
-      ['equities', 'Care order via desk'],
-      ['fx', 'Spot trade'],
-      ['retail/precious-metals', 'Buy gold via mobile app'],
+      ['accounts', 'Close an account'],
+      ['assistance', 'Phone order via support desk'],
+      ['online/retail', 'Place an order via mobile app'],
     ]);
-    const gold = result.catalogue.find((s) => s.id === 'buy-gold-mobile')!;
-    expect(gold).toMatchObject({
-      title: 'Buy gold via mobile app',
-      description: 'The customer requests and accepts a quote, after which OMS routes the order to market.',
+    const mobileOrder = result.catalogue.find((s) => s.id === 'place-order-mobile')!;
+    expect(mobileOrder).toMatchObject({
+      title: 'Place an order via mobile app',
+      description: 'The customer fills a cart and confirms it, after which the shop requests the payment.',
       status: 'draft',
       owner: 'analyst-id',
       tags: ['retail', 'mobile'],
-      sourcePath: `${SB}/retail/precious-metals/buy-gold-mobile`,
+      sourcePath: `${SB}/online/retail/place-order-mobile`,
       stepCount: 3,
-      stepTitles: ['Request quote', 'Accept quote', 'Route order to market'],
-      thumbnails: [null, 'storyboard-asset://buy-gold-mobile/accept-quote.excalidraw.svg', null],
+      stepTitles: ['Fill cart', 'Confirm cart', 'Request payment'],
+      thumbnails: [null, 'storyboard-asset://place-order-mobile/confirm-cart.excalidraw.svg', null],
       trust: 'unevidenced',
       drift: 'none',
       hasCard: false,
     });
-    expect(gold.modified).toBeGreaterThan(0);
+    expect(mobileOrder.modified).toBeGreaterThan(0);
 
     const errors = result.errors.map((e) => [e.code, e.path]).sort();
     expect(errors).toEqual([
-      ['duplicate-id', 'docs/storyboards/equities/dup/story.md'],
-      ['duplicate-id', `${SB}/fx/a-duplicate/story.md`],
+      ['duplicate-id', 'docs/storyboards/assistance/dup/story.md'],
+      ['duplicate-id', `${SB}/accounts/a-duplicate/story.md`],
       ['missing-root', 'nope/storyboards'],
       ['oversized', `${SB}/big/huge/story.md`],
       ['symlink', `${SB}/linked-story`],
@@ -108,20 +108,20 @@ describe('StoryboardService.scan', () => {
       [`${SB}/bad/bad-id/story.md`]: md({ id: 'Bad Id', title: 'x' }),
     });
     const result = service(ws).scan();
-    expect(result.catalogue.map((s) => s.id)).toEqual(['buy-gold-mobile']);
+    expect(result.catalogue.map((s) => s.id)).toEqual(['place-order-mobile']);
     expect(result.errors.map((e) => e.code)).toEqual(['malformed-story', 'malformed-story', 'malformed-story']);
   });
 
   it('lets an evidence card supply title, description, status and tags; a malformed card is a scan error', () => {
     ws = createStoryboardWorkspace();
     const dir = ws.writeExample();
-    ws.write({ [`${dir}/story.card.yaml`]: 'id: buy-gold-mobile\ntitle: "Card title"\ndescription: "From the card."\nstatus: stable\ntags: [card]\n' });
+    ws.write({ [`${dir}/story.card.yaml`]: 'id: place-order-mobile\ntitle: "Card title"\ndescription: "From the card."\nstatus: stable\ntags: [card]\n' });
     ws.writeExample({ id: 'other', domain: 'x', title: 'Other' });
     ws.write({ [`${SB}/x/other/story.card.yaml`]: 'id: [broken' });
 
     const result = service(ws).scan();
-    const gold = result.catalogue.find((s) => s.id === 'buy-gold-mobile')!;
-    expect(gold).toMatchObject({ title: 'Card title', description: 'From the card.', status: 'stable', tags: ['card'], hasCard: true, trust: 'evidenced' });
+    const mobileOrder = result.catalogue.find((s) => s.id === 'place-order-mobile')!;
+    expect(mobileOrder).toMatchObject({ title: 'Card title', description: 'From the card.', status: 'stable', tags: ['card'], hasCard: true, trust: 'evidenced' });
     const other = result.catalogue.find((s) => s.id === 'other')!;
     expect(other).toMatchObject({ hasCard: true, brokenEvidence: true, trust: 'unevidenced' });
     expect(result.errors).toEqual([expect.objectContaining({ code: 'malformed-card', path: `${SB}/x/other/story.card.yaml` })]);

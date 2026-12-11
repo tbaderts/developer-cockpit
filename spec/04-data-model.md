@@ -78,7 +78,7 @@ key from `DEFAULT_CONFIG`, so older files keep loading.
     "fontSize": 14,
     "sidebarCollapsed": false
   },
-  "scm": { "defaultBranch": "main", "autoFetch": true, "fetchIntervalSeconds": 300 },
+  "scm": { "defaultBranch": "main" },
   "ai": {
     "provider": "anthropic",
     "model": "claude-sonnet-4-6",
@@ -89,9 +89,7 @@ key from `DEFAULT_CONFIG`, so older files keep loading.
     "knowledgeServerUrl": ""
   },
   "knowledgeBase": {
-    "rootPath": "knowledge-base",
-    "fileExtensions": [".md", ".mdx"],
-    "excludePatterns": ["node_modules", ".git", "build", "dist"]
+    "rootPath": "knowledge-base"
   },
   "infrastructure": {
     "dockerEnabled": true,
@@ -99,7 +97,7 @@ key from `DEFAULT_CONFIG`, so older files keep loading.
     "kubernetesEnabled": false,
     "apiTemplateSources": []
   },
-  "specs": { "openApiPaths": [], "avroPaths": [], "autoGenerate": false },
+  "specs": { "openApiPaths": [], "avroPaths": [] },
   "storyboards": {
     "enabled": true,
     "roots": ["knowledge-base/storyboards"],
@@ -112,9 +110,10 @@ key from `DEFAULT_CONFIG`, so older files keep loading.
 
 - An empty `general.workspaceRoot` means the Git repository the cockpit's own code sits in (a
   development checkout). `COCKPIT_WORKSPACE_ROOT` overrides it for one run.
-- `general.fontSize`, `scm.autoFetch`, `scm.fetchIntervalSeconds`, `knowledgeBase.fileExtensions`,
-  `knowledgeBase.excludePatterns` and `specs.autoGenerate` are saved and editable in Settings, but
-  nothing reads them yet.
+- `general.fontSize` is the font size of the editors: 10 to 24, anything else reads as 14.
+- Settings the cockpit has removed are deleted from the file when it loads (the list is
+  `REMOVED_KEYS` in `ConfigService`, plus unknown `infrastructure` keys), and the file is saved
+  once; every other value is kept.
 - `ai.provider` is `anthropic`, `openai` or `local` (an OpenAI-compatible server at `ai.baseUrl`).
   Keys are never stored here; see [05 · AI](05-ai.md).
 - Optional infrastructure keys: `dockerPath`, `kubectlPath`, `kubernetesContext`.

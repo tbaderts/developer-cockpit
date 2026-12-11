@@ -14,8 +14,8 @@ test('editor chunk loads only on open and never from remote', async ({ workspace
 
   // browse and read
   await page.getByRole('button', { name: 'Storyboards', exact: true }).click();
-  await page.getByRole('button', { name: /Buy gold/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Buy gold' })).toBeVisible();
+  await page.getByRole('button', { name: /Place an order/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Place an order' })).toBeVisible();
   await page.getByRole('button', { name: /^Step 2:/ }).click();
   await expect(page.getByRole('article', { name: 'Step 2' }).getByRole('img', { name: 'Customer taps Buy' })).toBeVisible();
   await page.getByRole('tab', { name: 'Lanes' }).click();
@@ -24,7 +24,7 @@ test('editor chunk loads only on open and never from remote', async ({ workspace
   expect(requests.filter((u) => u.includes(chunk))).toEqual([]);
 
   // the illustration is served by the cockpit's own protocol
-  expect(requests.some((u) => u.startsWith('storyboard-asset://buy-gold/accept-quote.excalidraw.svg'))).toBe(true);
+  expect(requests.some((u) => u.startsWith('storyboard-asset://place-an-order/confirm-cart.excalidraw.svg'))).toBe(true);
 
   // open the editor and the sketch tool
   await page.getByRole('tab', { name: 'Strip' }).click();

@@ -158,7 +158,7 @@ describe('ai:kbChat (SPEC-0062)', () => {
   it('starts a kb-chat run and streams the answer (AC-1)', async () => {
     stub = await startStubMcpServer(KNOWLEDGE_SERVER_TOOLS);
     const ctx = await setup(scriptedModel('The lifecycle has 6 states.'), stub.url);
-    const res = await ctx.invoke('ai:kbChat', 'kb-1', [q('What are the order states?')]);
+    const res = await ctx.invoke('ai:kbChat', 'kb-1', [q('What are the cart states?')]);
     expect(res).toEqual({ ok: true, runId: 'kb-1', source: 'knowledge-server' });
     await waitForDone(ctx.events, 'kb-1');
     const mine = ctx.events.filter((e) => e.runId === 'kb-1');
@@ -179,7 +179,7 @@ describe('ai:kbChat (SPEC-0062)', () => {
   it('a tool call made by the model reaches the knowledge server (AC-2)', async () => {
     stub = await startStubMcpServer(KNOWLEDGE_SERVER_TOOLS);
     const prompts: Prompt[] = [];
-    const path = 'knowledge-base/domain/concepts/order-lifecycle.md';
+    const path = 'knowledge-base/domain/concepts/checkout.md';
     const ctx = await setup(toolThenTextModel('readKnowledgeBase', { path }, 'Summary.', prompts), stub.url);
     await ctx.invoke('ai:kbChat', 'kb-mcp', [q('Summarise the lifecycle')]);
     await waitForDone(ctx.events, 'kb-mcp');
@@ -187,7 +187,7 @@ describe('ai:kbChat (SPEC-0062)', () => {
     expect(stub.calls).toEqual([{ name: 'readKnowledgeBase', arguments: { path, anchor: '', offset: 0, limit: DEFAULT_READ_LIMIT } }]);
     const result = ctx.events.find((e) => e.type === 'ai:tool-result') as { name: string; output: string };
     expect(result).toMatchObject({ name: 'readKnowledgeBase' });
-    expect(result.output).toContain('The order lifecycle.');
+    expect(result.output).toContain('The checkout.');
     expect(prompts).toHaveLength(2); // the model saw the tool result before answering
     expect(ctx.events.filter((e) => e.type === 'ai:message').map((e) => (e as { text: string }).text).join('')).toBe('Summary.');
     ctx.runtime.dispose();
@@ -195,17 +195,17 @@ describe('ai:kbChat (SPEC-0062)', () => {
 
   it('with the server down, the model reads a document through the local read tool (AC-3)', async () => {
     const lifecycle: KbDocument = {
-      path: '/kb/domain/concepts/order-lifecycle.md',
-      relativePath: 'domain/concepts/order-lifecycle.md',
-      title: 'Order lifecycle',
+      path: '/kb/domain/concepts/checkout.md',
+      relativePath: 'domain/concepts/checkout.md',
+      title: 'Checkout',
       category: 'domain',
       folder: 'domain/concepts',
-      content: 'Orders move from NEW to FILLED.',
+      content: 'Orders move from NEW to SHIPPED.',
       frontmatter: {},
       lastModified: 0,
     };
     const ctx = await setup(
-      toolThenTextModel('read_knowledge_base_document', { path: 'knowledge-base/domain/concepts/order-lifecycle.md' }, 'Done.'),
+      toolThenTextModel('read_knowledge_base_document', { path: 'knowledge-base/domain/concepts/checkout.md' }, 'Done.'),
       'http://127.0.0.1:1/mcp',
       [lifecycle],
     );
@@ -214,7 +214,7 @@ describe('ai:kbChat (SPEC-0062)', () => {
 
     const result = ctx.events.find((e) => e.type === 'ai:tool-result') as { name: string; output: string };
     expect(result).toMatchObject({ name: 'read_knowledge_base_document' });
-    expect(result.output).toContain('Orders move from NEW to FILLED.');
+    expect(result.output).toContain('Orders move from NEW to SHIPPED.');
     expect(ctx.events.at(-1)).toMatchObject({ type: 'ai:done', runId: 'kb-local', aborted: false });
     ctx.runtime.dispose();
   });

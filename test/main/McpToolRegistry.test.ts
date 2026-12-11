@@ -69,7 +69,7 @@ async function startStubMcpServer(): Promise<{ url: string; close: () => void }>
 
 describe('McpToolRegistry (AC-4, AC-8)', () => {
   it('build() always includes search_knowledge_base, executable against the KB', async () => {
-    const hits = [kbHit(doc('Order lifecycle', 'domain/concepts/order-lifecycle.md', 'domain'))];
+    const hits = [kbHit(doc('Checkout', 'domain/concepts/checkout.md', 'domain'))];
     const { tools, close } = await McpToolRegistry.build({ search: (q) => (q === 'orders' ? hits : []) }, []);
     expect(Object.keys(tools)).toEqual(['search_knowledge_base']);
 
@@ -78,7 +78,7 @@ describe('McpToolRegistry (AC-4, AC-8)', () => {
     expect(result).toEqual({
       query: 'orders',
       count: 1,
-      results: [{ title: 'Order lifecycle', path: 'domain/concepts/order-lifecycle.md', category: 'domain', score: 0.1 }],
+      results: [{ title: 'Checkout', path: 'domain/concepts/checkout.md', category: 'domain', score: 0.1 }],
     });
     await close();
   });
@@ -143,7 +143,7 @@ describe('tool input schemas are valid JSON Schema objects (Anthropic requires i
 
 describe('local search score (SPEC-0065, AC-2 and AC-4)', () => {
   it('local search results carry their score', async () => {
-    const order = doc('Order lifecycle', 'domain/concepts/order-lifecycle.md', 'domain');
+    const order = doc('Checkout', 'domain/concepts/checkout.md', 'domain');
     const fill = doc('Fill', 'domain/model/execution.md', 'domain');
     const { tools, close } = await McpToolRegistry.build(
       { search: () => [{ document: order, score: 0.05, matches: [] }, { document: fill, score: 0.4, matches: [] }] },
@@ -152,7 +152,7 @@ describe('local search score (SPEC-0065, AC-2 and AC-4)', () => {
     const t = tools.search_knowledge_base as { execute: (input: { query: string }) => Promise<{ results: { path: string; score: number }[] }> };
     const result = await t.execute({ query: 'order' });
     expect(result.results.map((r) => [r.path, r.score])).toEqual([
-      ['domain/concepts/order-lifecycle.md', 0.05],
+      ['domain/concepts/checkout.md', 0.05],
       ['domain/model/execution.md', 0.4],
     ]);
     await close();

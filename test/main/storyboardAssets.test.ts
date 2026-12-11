@@ -35,7 +35,7 @@ describe('resolveAsset', () => {
   it('serves an SVG with an explicit type, a restrictive CSP and nosniff', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup());
-    const r = resolveAsset(svc, 'buy-gold-mobile', 'accept-quote.excalidraw.svg');
+    const r = resolveAsset(svc, 'place-order-mobile', 'confirm-cart.excalidraw.svg');
     expect(r.status).toBe(200);
     expect(r.headers['Content-Type']).toBe('image/svg+xml');
     expect(r.headers['Content-Security-Policy']).toMatch(/^default-src 'none'/);
@@ -46,11 +46,11 @@ describe('resolveAsset', () => {
   it('serves raster images with explicit types', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup());
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'shot.png').headers['Content-Type']).toBe('image/png');
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'photo.jpg').headers['Content-Type']).toBe('image/jpeg');
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'photo.jpeg').headers['Content-Type']).toBe('image/jpeg');
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'pic.webp').headers['Content-Type']).toBe('image/webp');
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'shot.png').headers['Content-Security-Policy']).toBeUndefined();
+    expect(resolveAsset(svc, 'place-order-mobile', 'shot.png').headers['Content-Type']).toBe('image/png');
+    expect(resolveAsset(svc, 'place-order-mobile', 'photo.jpg').headers['Content-Type']).toBe('image/jpeg');
+    expect(resolveAsset(svc, 'place-order-mobile', 'photo.jpeg').headers['Content-Type']).toBe('image/jpeg');
+    expect(resolveAsset(svc, 'place-order-mobile', 'pic.webp').headers['Content-Type']).toBe('image/webp');
+    expect(resolveAsset(svc, 'place-order-mobile', 'shot.png').headers['Content-Security-Policy']).toBeUndefined();
   });
 
   it('refuses unknown and invalid storyboard ids', () => {
@@ -58,22 +58,22 @@ describe('resolveAsset', () => {
     ({ ws, svc } = setup());
     expect(resolveAsset(svc, 'nope', 'shot.png').status).toBe(404);
     expect(resolveAsset(svc, '..', 'shot.png').status).toBe(404);
-    expect(resolveAsset(svc, 'Buy-Gold-Mobile', 'shot.png').status).toBe(404);
+    expect(resolveAsset(svc, 'Place-Order-Mobile', 'shot.png').status).toBe(404);
   });
 
   it('refuses traversal, absolute, nested and disallowed names', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup());
     for (const name of ['../story.md', '..\\story.md', '../../secret.png', '/etc/passwd', 'C:\\Windows\\win.ini', 'nested/inner.png', 'nested\\inner.png', 'page.html', 'story.md', '', '.png']) {
-      expect(resolveAsset(svc, 'buy-gold-mobile', name).status, name).toBe(400);
+      expect(resolveAsset(svc, 'place-order-mobile', name).status, name).toBe(400);
     }
   });
 
   it('refuses a missing file and an oversized file', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup(1024));
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'nothere.png').status).toBe(404);
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'big.png').status).toBe(413);
+    expect(resolveAsset(svc, 'place-order-mobile', 'nothere.png').status).toBe(404);
+    expect(resolveAsset(svc, 'place-order-mobile', 'big.png').status).toBe(413);
   });
 
   it('refuses an assets folder that is a link to somewhere else', () => {
@@ -82,7 +82,7 @@ describe('resolveAsset', () => {
     ({ ws, svc, dir } = setup());
     fs.renameSync(path.join(ws.root, dir, 'assets'), path.join(ws.root, 'moved-assets'));
     ws.symlink('moved-assets', `${dir}/assets`, 'dir');
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'shot.png').status).toBe(404);
+    expect(resolveAsset(svc, 'place-order-mobile', 'shot.png').status).toBe(404);
   });
 
   it.skipIf(!FILE_SYMLINKS)('refuses a symlinked asset', () => {
@@ -90,15 +90,15 @@ describe('resolveAsset', () => {
     let dir: string;
     ({ ws, svc, dir } = setup());
     ws.symlink('knowledge-base/secret.png', `${dir}/assets/link.png`);
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'link.png').status).toBe(404);
+    expect(resolveAsset(svc, 'place-order-mobile', 'link.png').status).toBe(404);
   });
 });
 
 describe('parseAssetUrl', () => {
   it('takes the host as the id and the decoded path as the name', () => {
-    expect(parseAssetUrl('storyboard-asset://buy-gold-mobile/accept-quote.excalidraw.svg')).toEqual({ id: 'buy-gold-mobile', name: 'accept-quote.excalidraw.svg' });
-    expect(parseAssetUrl('storyboard-asset://buy-gold-mobile/a%2F..%2Fstory.md')).toEqual({ id: 'buy-gold-mobile', name: 'a/../story.md' });
-    expect(parseAssetUrl('storyboard-asset://buy-gold-mobile/nested/inner.png')).toEqual({ id: 'buy-gold-mobile', name: 'nested/inner.png' });
+    expect(parseAssetUrl('storyboard-asset://place-order-mobile/confirm-cart.excalidraw.svg')).toEqual({ id: 'place-order-mobile', name: 'confirm-cart.excalidraw.svg' });
+    expect(parseAssetUrl('storyboard-asset://place-order-mobile/a%2F..%2Fstory.md')).toEqual({ id: 'place-order-mobile', name: 'a/../story.md' });
+    expect(parseAssetUrl('storyboard-asset://place-order-mobile/nested/inner.png')).toEqual({ id: 'place-order-mobile', name: 'nested/inner.png' });
     expect(parseAssetUrl('https://evil.example/x.png')).toBeNull();
     expect(parseAssetUrl('not a url')).toBeNull();
   });

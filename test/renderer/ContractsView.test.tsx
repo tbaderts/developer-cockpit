@@ -16,13 +16,13 @@ const OLD_LABELS = ['Specs Editor', 'Domain Model', 'Code Generator'];
 function mockSpecs() {
   const specs = {
     discoverFiles: vi.fn(async () => [{
-      path: '/ws/oms-contracts/src/main/openapi/oms-cmd-api.yml', relativePath: 'oms-contracts/src/main/openapi/oms-cmd-api.yml',
-      name: 'oms-cmd-api.yml', type: 'openapi', extension: '.yml',
+      path: '/ws/shop-contracts/src/main/openapi/shop-checkout-api.yml', relativePath: 'shop-contracts/src/main/openapi/shop-checkout-api.yml',
+      name: 'shop-checkout-api.yml', type: 'openapi', extension: '.yml',
     }]),
-    parseEntities: vi.fn(async () => [{ name: 'OrderCreateCmd', source: 'avro', kind: 'record', fields: [], references: [] }]),
+    parseEntities: vi.fn(async () => [{ name: 'CartCreateCmd', source: 'avro', kind: 'record', fields: [], references: [] }]),
     getCodeGenTasks: vi.fn(async () => [{
       id: 'contracts', name: 'Contract models', description: 'Generate models', inputs: 'openapi/*.yml',
-      cwd: 'oms-contracts', command: ['./gradlew', 'generateAvroJava'],
+      cwd: 'shop-contracts', command: ['./gradlew', 'generateAvroJava'],
     }]),
   };
   const ticketApi = mockCockpit();
@@ -56,11 +56,11 @@ describe('Contracts view', () => {
     render(<ContractsView />);
 
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Editor', 'Domain Model', 'Code Generation']);
-    expect(await screen.findByText('oms-cmd-api.yml')).toBeTruthy();
+    expect(await screen.findByText('shop-checkout-api.yml')).toBeTruthy();
     expect(specs.discoverFiles).toHaveBeenCalled();
 
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Domain Model' }));
-    expect(await screen.findByText('OrderCreateCmd')).toBeTruthy();
+    expect(await screen.findByText('CartCreateCmd')).toBeTruthy();
     // The tab is the title; no second "Domain Model" heading inside it.
     expect(screen.getAllByText('Domain Model')).toHaveLength(1);
 

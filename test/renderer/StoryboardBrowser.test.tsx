@@ -7,10 +7,10 @@ import { NAV_ITEMS } from '../../src/renderer/stores/navigation';
 import { exampleDetail, mockStoryboards, plainDetail, resetStoryboardsStore } from './storyboard-fixtures';
 
 function stories() {
-  const gold = exampleDetail({ tags: ['retail'], trust: 'human-verified', drift: 'drifted', hasCard: true, status: 'stable' });
-  const fx = { ...plainDetail(), id: 'spot-fx', title: 'Spot FX trade', domain: 'fx', description: 'Currency swap at spot', tags: ['fx'] };
-  const care = { ...plainDetail(), id: 'care-order', title: 'Care order via desk', domain: 'equities', stepTitles: ['Phone the desk', 'Work the order'] };
-  return [gold, fx, care];
+  const mobileOrder = exampleDetail({ tags: ['retail'], trust: 'human-verified', drift: 'drifted', hasCard: true, status: 'stable' });
+  const account = { ...plainDetail(), id: 'close-account', title: 'Close an account', domain: 'accounts', description: 'Closes a customer account', tags: ['accounts'] };
+  const phone = { ...plainDetail(), id: 'phone-order', title: 'Phone order via support desk', domain: 'support', stepTitles: ['Phone the desk', 'Take the order'] };
+  return [mobileOrder, account, phone];
 }
 
 describe('Storyboards browser', () => {
@@ -30,8 +30,8 @@ describe('Storyboards browser', () => {
     render(<StoryboardsView />);
     const list = await screen.findByRole('navigation', { name: 'Storyboard catalogue' });
     const groups = within(list).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(groups).toEqual(['equities', 'fx', 'precious-metals']);
-    const card = within(list).getByRole('button', { name: /Buy gold via mobile app/ });
+    expect(groups).toEqual(['accounts', 'retail', 'support']);
+    const card = within(list).getByRole('button', { name: /Place an order via mobile app/ });
     expect(within(card).getByText('3 steps')).toBeTruthy();
     expect(within(card).getByText('stable')).toBeTruthy();
     expect(within(card).getByText('human-verified')).toBeTruthy();
@@ -46,26 +46,26 @@ describe('Storyboards browser', () => {
     const search = screen.getByRole('searchbox', { name: 'Filter storyboards' });
     const shown = () => within(list).queryAllByRole('button').map((b) => b.getAttribute('data-id'));
 
-    fireEvent.change(search, { target: { value: 'CURRENCY' } });
-    expect(shown()).toEqual(['spot-fx']);
+    fireEvent.change(search, { target: { value: 'CUSTOMER ACCOUNT' } });
+    expect(shown()).toEqual(['close-account']);
     fireEvent.change(search, { target: { value: 'phone the' } });
-    expect(shown()).toEqual(['care-order']);
+    expect(shown()).toEqual(['phone-order']);
     fireEvent.change(search, { target: { value: '' } });
     fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: 'stable' } });
-    expect(shown()).toEqual(['buy-gold-mobile']);
+    expect(shown()).toEqual(['place-order-mobile']);
     fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: '' } });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Tag' }), { target: { value: 'fx' } });
-    expect(shown()).toEqual(['spot-fx']);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Tag' }), { target: { value: 'accounts' } });
+    expect(shown()).toEqual(['close-account']);
     fireEvent.change(screen.getByRole('combobox', { name: 'Tag' }), { target: { value: '' } });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Domain' }), { target: { value: 'equities' } });
-    expect(shown()).toEqual(['care-order']);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Domain' }), { target: { value: 'support' } });
+    expect(shown()).toEqual(['phone-order']);
   });
 
   it('shows scan diagnostics without hiding valid entries, and rescans on demand', async () => {
     const api = mockStoryboards(stories(), { errors: [{ code: 'duplicate-id', path: 'x/story.md', message: 'Storyboard id "dup" is used by 2 folders.' }] });
     render(<StoryboardsView />);
     expect(await screen.findByText(/used by 2 folders/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Buy gold via mobile app/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Place an order via mobile app/ })).toBeTruthy();
     expect(api.scan).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Rescan' }));
     await waitFor(() => expect(api.scan).toHaveBeenCalledTimes(2));
@@ -92,8 +92,8 @@ describe('Storyboards browser', () => {
   it('opens a storyboard in the detail pane when a card is clicked', async () => {
     const api = mockStoryboards(stories());
     render(<StoryboardsView />);
-    fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
-    await waitFor(() => expect(api.detail).toHaveBeenCalledWith('buy-gold-mobile'));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Buy gold via mobile app' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
+    await waitFor(() => expect(api.detail).toHaveBeenCalledWith('place-order-mobile'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Place an order via mobile app' })).toBeTruthy();
   });
 });

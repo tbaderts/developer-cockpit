@@ -1,4 +1,4 @@
-// Advisory validation of a loaded storyboard (source-spec §7.3). Problems are data for the reader
+// Advisory validation of a loaded storyboard (spec/06-storyboards.md §7.3). Problems are data for the reader
 // and the content check; nothing here stops a storyboard from opening.
 import {
   LINK_CATEGORIES,

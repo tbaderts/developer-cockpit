@@ -4,7 +4,7 @@ import { StoryboardService } from '../../src/main/storyboards/StoryboardService'
 import { DEFAULT_STORYBOARDS_CONFIG, type LinkIndex } from '../../src/shared/types/storyboards';
 import { STEP_BODY, createStoryboardWorkspace, md, type StoryboardWorkspace } from '../fixtures/storyboards';
 
-const index: LinkIndex = { api: ['oms-cmd-api#executeCommand'], events: ['OrderMessage'], states: ['NEW -> UNACK'], requirements: ['FR-001'] };
+const index: LinkIndex = { api: ['shop-checkout-api#executeCommand'], events: ['CartMessage'], states: ['NEW -> PENDING'], requirements: ['FR-001'] };
 
 function service(ws: StoryboardWorkspace) {
   return new StoryboardService({
@@ -24,15 +24,15 @@ describe('StoryboardService.detail', () => {
     ws.writeExample();
     const svc = service(ws);
     svc.scan();
-    const result = svc.detail('buy-gold-mobile');
+    const result = svc.detail('place-order-mobile');
     if (!result.ok) throw new Error(result.message);
     const d = result.detail;
-    expect(d.steps.map((s) => [s.index, s.id])).toEqual([[0, 'request-quote'], [1, 'accept-quote'], [2, 'route-to-market']]);
-    expect(d.lanes.map((l) => l.id)).toEqual(['customer', 'app', 'oms', 'market']);
+    expect(d.steps.map((s) => [s.index, s.id])).toEqual([[0, 'fill-cart'], [1, 'confirm-cart'], [2, 'request-payment']]);
+    expect(d.lanes.map((l) => l.id)).toEqual(['customer', 'app', 'shop', 'payments']);
     expect(d.steps[1].illustrations).toEqual([
-      { src: 'accept-quote.excalidraw.svg', caption: 'Customer taps Buy', url: 'storyboard-asset://buy-gold-mobile/accept-quote.excalidraw.svg', missing: false, editable: true },
+      { src: 'confirm-cart.excalidraw.svg', caption: 'Customer taps Buy', url: 'storyboard-asset://place-order-mobile/confirm-cart.excalidraw.svg', missing: false, editable: true },
     ]);
-    expect(d.steps[2].extensions[0]).toMatchObject({ id: 'venue-rejects', label: '3a', continueAt: { kind: 'end' } });
+    expect(d.steps[2].extensions[0]).toMatchObject({ id: 'payment-declined', label: '3a', continueAt: { kind: 'end' } });
     expect(d.steps[0].headings.map((h) => h.anchor)).toEqual(['what-happens', 'business-rules', 'notes']);
     expect(d.headings.map((h) => h.text)).toEqual(['Summary', 'Scope and assumptions']);
     expect(d.revision).toMatch(/^\d+-[0-9a-f]{16}$/);
@@ -47,28 +47,28 @@ describe('StoryboardService.detail', () => {
     ws.write({
       // story lists a missing step; one step uses an undeclared lane, a missing image and an unknown link
       [`${dir}/story.md`]: md(
-        { id: 'buy-gold-mobile', title: 'Broken', status: 'draft', lanes: [{ id: 'oms', label: 'OMS', kind: 'system' }], steps: ['request-quote', 'ghost', 'route-to-market'] },
+        { id: 'place-order-mobile', title: 'Broken', status: 'draft', lanes: [{ id: 'shop', label: 'Shop', kind: 'system' }], steps: ['fill-cart', 'ghost', 'request-payment'] },
         '\n## Summary\n\nBroken.\n',
       ),
-      [`${dir}/steps/request-quote.md`]: md(
-        { id: 'request-quote', title: 'Request quote', kind: 'user', from: 'customer', to: 'oms', illustrations: [{ src: 'nope.png' }], links: { api: ['oms-cmd-api#nope'] } },
+      [`${dir}/steps/fill-cart.md`]: md(
+        { id: 'fill-cart', title: 'Fill cart', kind: 'user', from: 'customer', to: 'shop', illustrations: [{ src: 'nope.png' }], links: { api: ['shop-checkout-api#nope'] } },
         STEP_BODY,
       ),
     });
     const svc = service(ws);
     svc.scan();
-    const result = svc.detail('buy-gold-mobile');
+    const result = svc.detail('place-order-mobile');
     if (!result.ok) throw new Error(result.message);
-    expect(result.detail.steps.map((s) => [s.id, s.readable])).toEqual([['request-quote', true], ['ghost', false], ['route-to-market', true]]);
-    expect(result.detail.orphanSteps).toEqual(['accept-quote']);
+    expect(result.detail.steps.map((s) => [s.id, s.readable])).toEqual([['fill-cart', true], ['ghost', false], ['request-payment', true]]);
+    expect(result.detail.orphanSteps).toEqual(['confirm-cart']);
     const codes = result.detail.problems.map((p) => `${p.code}:${p.stepId}`);
     expect(codes).toEqual(expect.arrayContaining([
-      'unknown-lane:request-quote',
-      'missing-illustration:request-quote',
-      'unresolved-link:request-quote',
+      'unknown-lane:fill-cart',
+      'missing-illustration:fill-cart',
+      'unresolved-link:fill-cart',
       'step-unreadable:ghost',
-      'unknown-lane:route-to-market',
-      'orphan-step:accept-quote',
+      'unknown-lane:request-payment',
+      'orphan-step:confirm-cart',
     ]));
   });
 
@@ -81,7 +81,7 @@ describe('StoryboardService.detail', () => {
       [`${dir}/steps/a.md`]: md({
         id: 'a', title: 'A', kind: 'user', from: 'customer', to: 'app',
         illustrations: [{ src: 'missing.png' }],
-        links: { api: ['oms-cmd-api#nope'] },
+        links: { api: ['shop-checkout-api#nope'] },
         in: [{ name: 'P', origin: { kind: 'unknown' } }],
         out: [{ name: 'Lost' }],
       }, STEP_BODY),
@@ -121,9 +121,9 @@ describe('StoryboardService.detail', () => {
     ws = createStoryboardWorkspace();
     ws.writeExample();
     const svc = service(ws);
-    expect(svc.detail('buy-gold-mobile')).toMatchObject({ ok: false, code: 'not-found' });
+    expect(svc.detail('place-order-mobile')).toMatchObject({ ok: false, code: 'not-found' });
     svc.scan();
-    for (const id of ['nope', '../buy-gold-mobile', 'knowledge-base/storyboards', '']) {
+    for (const id of ['nope', '../place-order-mobile', 'knowledge-base/storyboards', '']) {
       expect(svc.detail(id)).toMatchObject({ ok: false, code: 'not-found' });
     }
   });
@@ -132,14 +132,14 @@ describe('StoryboardService.detail', () => {
     ws = createStoryboardWorkspace();
     const dir = ws.writeExample();
     ws.write({
-      [`${dir}/steps/request-quote.md`]: md(
-        { id: 'request-quote', title: 'Request quote', kind: 'user', illustrations: [{ src: '../assets/accept-quote.excalidraw.svg' }, { src: '/etc/passwd' }] },
+      [`${dir}/steps/fill-cart.md`]: md(
+        { id: 'fill-cart', title: 'Fill cart', kind: 'user', illustrations: [{ src: '../assets/confirm-cart.excalidraw.svg' }, { src: '/etc/passwd' }] },
         STEP_BODY,
       ),
     });
     const svc = service(ws);
     svc.scan();
-    const result = svc.detail('buy-gold-mobile');
+    const result = svc.detail('place-order-mobile');
     if (!result.ok) throw new Error(result.message);
     expect(result.detail.steps[0].illustrations.map((i) => [i.url, i.missing])).toEqual([[null, true], [null, true]]);
   });

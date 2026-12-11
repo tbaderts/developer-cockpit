@@ -9,7 +9,7 @@ import { DEFAULT_STORYBOARDS_CONFIG } from '../../src/shared/types/storyboards';
 import { createStoryboardWorkspace, type StoryboardWorkspace } from '../fixtures/storyboards';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const ID = 'buy-gold-mobile';
+const ID = 'place-order-mobile';
 
 function setup() {
   const ws = createStoryboardWorkspace();
@@ -66,11 +66,11 @@ describe('StoryboardService change notifications', () => {
     let svc: StoryboardService;
     let events: CockpitEvent[];
     ({ ws, svc, events } = setup());
-    svc.onWatcherPath(path.join(ws.root, 'oms-core', 'src', 'Foo.java'), 'change');
+    svc.onWatcherPath(path.join(ws.root, 'shop-api', 'src', 'Foo.java'), 'change');
     await sleep(120);
     expect(changed(events)).toEqual([]);
-    ws.writeExample({ id: 'second', domain: 'fx', title: 'Second' });
-    svc.onWatcherPath(path.join(ws.storyboards, 'fx', 'second', 'story.md'), 'add');
+    ws.writeExample({ id: 'second', domain: 'accounts', title: 'Second' });
+    svc.onWatcherPath(path.join(ws.storyboards, 'accounts', 'second', 'story.md'), 'add');
     await sleep(120);
     expect(changed(events)).toHaveLength(1);
     expect(svc.entry('second')).toBeDefined();
@@ -83,9 +83,9 @@ describe('StoryboardService change notifications', () => {
     ({ ws, svc, dir, events } = setup());
     const d = svc.detail(ID);
     if (!d.ok) throw new Error(d.message);
-    svc.deleteStep(ID, 'accept-quote', true, d.detail.revision);
-    svc.onWatcherPath(path.join(ws.root, dir, 'steps', 'accept-quote.md'), 'unlink');
-    svc.onWatcherPath(path.join(ws.root, dir, 'assets', 'accept-quote.excalidraw.svg'), 'unlink');
+    svc.deleteStep(ID, 'confirm-cart', true, d.detail.revision);
+    svc.onWatcherPath(path.join(ws.root, dir, 'steps', 'confirm-cart.md'), 'unlink');
+    svc.onWatcherPath(path.join(ws.root, dir, 'assets', 'confirm-cart.excalidraw.svg'), 'unlink');
     svc.onWatcherPath(path.join(ws.root, dir, 'story.md'), 'change');
     await sleep(120);
     expect(changed(events)).toEqual([]);

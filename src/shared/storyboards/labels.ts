@@ -1,5 +1,5 @@
 // Display labels derived from the current order; they are never stored in files, so reordering steps
-// relabels alternate paths without rewriting any step file (source-spec §5.8).
+// relabels alternate paths without rewriting any step file (spec/06-storyboards.md §5.1).
 
 /** 0-based step index → "1", "2", … */
 export function stepLabel(stepIndex: number): string {

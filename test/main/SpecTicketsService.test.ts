@@ -12,7 +12,7 @@ describe('SpecTicketsService', () => {
     ws = createWorkspace();
     ws.writeTicket('changes/SPEC-0001-alpha', ticketMeta('SPEC-0001', {
       title: 'Alpha', type: 'fix', status: 'design', awaiting: 'design', autopilot: true,
-      modules: ['oms-core', 'oms-contracts'], approvals: ['proposal'], owner: 'Alice',
+      modules: ['shop-api', 'shop-contracts'], approvals: ['proposal'], owner: 'Alice',
     }), { proposal: proposalDoc(2), tasks: tasksDoc(1, 3) });
     ws.writeTicket('changes/SPEC-0002-beta', ticketMeta('SPEC-0002', {
       title: 'Beta', status: 'blocked', blocked_from: 'plan', blocked_reason: 'needs a decision', owner: 'Bob',
@@ -26,7 +26,7 @@ describe('SpecTicketsService', () => {
     expect(active.tickets.map((t) => t.id)).toEqual(['SPEC-0001', 'SPEC-0002']);
     expect(active.tickets[0]).toEqual({
       id: 'SPEC-0001', title: 'Alpha', type: 'fix', status: 'design', awaiting: 'design', autopilot: true,
-      modules: ['oms-core', 'oms-contracts'], approvals: ['proposal'], owner: 'Alice',
+      modules: ['shop-api', 'shop-contracts'], approvals: ['proposal'], owner: 'Alice',
       created: '2026-10-24', blockedFrom: '', blockedReason: '', withdrawnFrom: '', withdrawnReason: '', archived: false,
       dir: 'specs/changes/SPEC-0001-alpha', tasks: { done: 1, total: 3 }, acs: ['AC-1', 'AC-2'],
       recentLog: ['2026-10-24 created'],
@@ -115,10 +115,10 @@ describe('SpecTicketsService', () => {
 
     ws.cli('verify', 'SPEC-0001');
     const fresh = await svc.getTicket('SPEC-0001');
-    expect(fresh.evidence).toMatchObject({ modules: ['oms-knowledge-base'], fresh: true, coversModules: true });
+    expect(fresh.evidence).toMatchObject({ modules: ['shop-knowledge-base'], fresh: true, coversModules: true });
     expect(fresh.evidence!.ranAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
-    fs.appendFileSync(path.join(ws.root, 'oms-knowledge-base', 'README.md'), 'changed\n');
+    fs.appendFileSync(path.join(ws.root, 'shop-knowledge-base', 'README.md'), 'changed\n');
     const stale = await svc.getTicket('SPEC-0001');
     expect(stale.evidence).toMatchObject({ fresh: false });
   });
@@ -172,7 +172,7 @@ describe('SpecTicketsService ticket ids (SPEC-0086)', () => {
     const detail = await svc.getTicket('DC-0001');
     expect(detail).toMatchObject({ id: 'DC-0001', status: 'plan', tasks: { done: 1, total: 2 } });
 
-    const created = await svc.runAction({ kind: 'new', title: 'Second one', type: 'feature', modules: ['oms-core'], goal: 'A second ticket.' } as never);
+    const created = await svc.runAction({ kind: 'new', title: 'Second one', type: 'feature', modules: ['shop-api'], goal: 'A second ticket.' } as never);
     expect(created.exitCode).toBe(0);
     expect(created.stdout).toMatch(/Created DC-0002/);
     expect((await svc.getTicket('DC-0002')).status).toBe('proposal');

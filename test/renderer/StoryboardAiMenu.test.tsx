@@ -20,9 +20,9 @@ async function openEditor(aiAvailable: boolean) {
   const api = mockStoryboards([exampleDetail()]);
   api.aiAvailable.mockResolvedValue(aiAvailable);
   render(<StoryboardsView />);
-  fireEvent.click(await screen.findByRole('button', { name: /Buy gold via mobile app/ }));
-  await screen.findByRole('heading', { level: 1, name: 'Buy gold via mobile app' });
-  act(() => useStoryboardsStore.getState().setEditing({ kind: 'step', stepId: 'route-to-market' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Place an order via mobile app/ }));
+  await screen.findByRole('heading', { level: 1, name: 'Place an order via mobile app' });
+  act(() => useStoryboardsStore.getState().setEditing({ kind: 'step', stepId: 'request-payment' }));
   const editor = await screen.findByRole('region', { name: 'Editing step 3' });
   return { api, editor };
 }
@@ -44,15 +44,15 @@ describe('AI assists in the step editor', () => {
     api.aiAssist.mockResolvedValueOnce({ ok: true, proposal: { kind: 'draftProse', markdown: '## What happens\n\nDrafted by AI.\n' } });
     fireEvent.click(within(editor).getByRole('button', { name: 'Draft prose' }));
     const proposal = await screen.findByRole('dialog', { name: 'AI proposal' });
-    expect(api.aiAssist).toHaveBeenCalledWith('draftProse', 'buy-gold-mobile', 'route-to-market');
+    expect(api.aiAssist).toHaveBeenCalledWith('draftProse', 'place-order-mobile', 'request-payment');
     fireEvent.click(within(proposal).getByRole('button', { name: 'Replace prose in draft' }));
     expect((within(editor).getByRole('textbox', { name: 'Markdown source' }) as HTMLTextAreaElement).value).toBe('## What happens\n\nDrafted by AI.\n');
     expect(api.saveStep).not.toHaveBeenCalled();
 
-    api.aiAssist.mockResolvedValueOnce({ ok: true, proposal: { kind: 'suggestLinks', links: { api: [], events: ['OrderMessage'], states: [], requirements: ['FR-002'] } } });
+    api.aiAssist.mockResolvedValueOnce({ ok: true, proposal: { kind: 'suggestLinks', links: { api: [], events: ['CartMessage'], states: [], requirements: ['FR-002'] } } });
     fireEvent.click(within(editor).getByRole('button', { name: 'Suggest links' }));
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'AI proposal' })).getByRole('button', { name: 'Add to draft' }));
-    api.aiAssist.mockResolvedValueOnce({ ok: true, proposal: { kind: 'reviewExtensions', extensions: [{ when: 'Venue is closed', then: 'Order waits', continueAt: { kind: 'stay' } }] } });
+    api.aiAssist.mockResolvedValueOnce({ ok: true, proposal: { kind: 'reviewExtensions', extensions: [{ when: 'Payment provider is down', then: 'Order waits', continueAt: { kind: 'stay' } }] } });
     fireEvent.click(within(editor).getByRole('button', { name: 'Review alternate paths' }));
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'AI proposal' })).getByRole('button', { name: 'Add as draft' }));
     expect(api.saveStep).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe('AI assists in the step editor', () => {
     await waitFor(() => expect(api.saveStep).toHaveBeenCalledTimes(1));
     const patch = api.saveStep.mock.calls[0][2];
     expect(patch.links.requirements).toEqual(['FR-001', 'FR-002']);
-    expect(patch.extensions.map((e: { when: string }) => e.when)).toEqual(['The venue rejects', 'Venue is closed']);
+    expect(patch.extensions.map((e: { when: string }) => e.when)).toEqual(['The payment provider declines', 'Payment provider is down']);
   });
 
   it('shows the error when an assist fails', async () => {
@@ -95,12 +95,12 @@ describe('Command palette and backlinks', () => {
 
   it('lists the storyboards that reference a requirement and opens one', async () => {
     const api = mockStoryboards([exampleDetail()]);
-    api.backlinks.mockResolvedValue([{ id: 'buy-gold-mobile', title: 'Buy gold via mobile app' }]);
+    api.backlinks.mockResolvedValue([{ id: 'place-order-mobile', title: 'Place an order via mobile app' }]);
     render(<StoryboardBacklinks target="FR-001" />);
-    const chip = await screen.findByRole('button', { name: 'Buy gold via mobile app' });
+    const chip = await screen.findByRole('button', { name: 'Place an order via mobile app' });
     expect(api.backlinks).toHaveBeenCalledWith('FR-001');
     fireEvent.click(chip);
     expect(useNavigationStore.getState().activeView).toBe('storyboards');
-    await waitFor(() => expect(useStoryboardsStore.getState().selectedId).toBe('buy-gold-mobile'));
+    await waitFor(() => expect(useStoryboardsStore.getState().selectedId).toBe('place-order-mobile'));
   });
 });

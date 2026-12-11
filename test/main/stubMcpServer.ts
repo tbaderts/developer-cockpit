@@ -54,7 +54,7 @@ export async function startStubMcpServer(tools: StubMcpTool[]): Promise<StubMcpS
         const args = params.arguments ?? {};
         calls.push({ name: params.name, arguments: args });
         const tool = tools.find((t) => t.name === params.name);
-        // Like oms-mcp-server (Spring AI), a call that omits a declared-required property is refused.
+        // Like shop-mcp-server (Spring AI), a call that omits a declared-required property is refused.
         const missing = ((tool?.inputSchema?.required as string[] | undefined) ?? []).filter((p) => !(p in args) || args[p] === null);
         const text = !tool
           ? `unknown tool ${params.name}`
@@ -78,23 +78,23 @@ export async function startStubMcpServer(tools: StubMcpTool[]): Promise<StubMcpS
 const obj = (properties: Record<string, string>) => ({
   type: 'object',
   properties: Object.fromEntries(Object.entries(properties).map(([k, type]) => [k, { type }])),
-  // Spring AI declares every parameter required unless annotated otherwise (as oms-mcp-server does today).
+  // Spring AI declares every parameter required unless annotated otherwise (as shop-mcp-server does today).
   required: Object.keys(properties),
   additionalProperties: false,
 });
 
-/** The knowledge server's tools with the input schemas oms-mcp-server really lists, plus one non-KB tool. */
+/** The knowledge server's tools with the input schemas shop-mcp-server really lists, plus one non-KB tool. */
 export const KNOWLEDGE_SERVER_TOOLS: StubMcpTool[] = [
   {
     name: 'searchKnowledgeBase',
     inputSchema: obj({ query: 'string', topK: 'integer', category: 'string', status: 'string', type: 'string', tag: 'string' }),
-    reply: (a) => `## Knowledge base search: "${String(a.query)}"\n### 1. \`knowledge-base/domain/concepts/order-lifecycle.md#states\``,
+    reply: (a) => `## Knowledge base search: "${String(a.query)}"\n### 1. \`knowledge-base/domain/concepts/checkout.md#states\``,
   },
   {
     name: 'readKnowledgeBase',
     inputSchema: obj({ path: 'string', anchor: 'string', offset: 'integer', limit: 'integer' }),
     // Like the real server: `limit` characters of the body (0 = nothing).
-    reply: (a) => `## \`${String(a.path)}\`\n\n${'The order lifecycle.'.slice(0, Number(a.limit))}`,
+    reply: (a) => `## \`${String(a.path)}\`\n\n${'The checkout.'.slice(0, Number(a.limit))}`,
   },
   { name: 'getKnowledgeBaseOverview', inputSchema: obj({}), reply: () => '# Overview' },
   { name: 'searchOrders', inputSchema: obj({ query: 'string' }), reply: () => '[]' },

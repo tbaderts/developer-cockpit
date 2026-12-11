@@ -9,11 +9,11 @@ import { DEFAULT_STORYBOARDS_CONFIG, type LinkIndex } from '../../src/shared/typ
 import { COCKPIT_ROOT } from '../fixtures/workspace';
 import { createStoryboardWorkspace, type StoryboardWorkspace } from '../fixtures/storyboards';
 
-const ID = 'buy-gold-mobile';
+const ID = 'place-order-mobile';
 const index: LinkIndex = {
-  api: ['oms-cmd-api#executeCommand', 'oms-cmd-api#OrderCreateCmd'],
-  events: ['OrderMessage', 'Execution'],
-  states: ['NEW -> UNACK', 'UNACK -> LIVE', 'LIVE -> REJ'],
+  api: ['shop-checkout-api#executeCommand', 'shop-checkout-api#CartCreateCmd'],
+  events: ['CartMessage', 'Execution'],
+  states: ['NEW -> PENDING', 'PENDING -> PAID', 'PAID -> REFUNDED'],
   requirements: ['FR-001', 'FR-011'],
 };
 
@@ -42,11 +42,11 @@ describe('StoryboardAiService', () => {
 
   it('suggestLinks keeps only values that exist in the link index', async () => {
     let ai: StoryboardAiService;
-    ({ ws, ai } = setup('Here you go:\n```json\n{"api":["oms-cmd-api#OrderCreateCmd","oms-cmd-api#inventedOp"],"events":["OrderMessage","MadeUpEvent"],"states":["NEW -> UNACK","NEW -> MOON"],"requirements":["FR-011","FR-999"]}\n```'));
-    const r = await ai.assist('suggestLinks', ID, 'route-to-market');
+    ({ ws, ai } = setup('Here you go:\n```json\n{"api":["shop-checkout-api#CartCreateCmd","shop-checkout-api#inventedOp"],"events":["CartMessage","MadeUpEvent"],"states":["NEW -> PENDING","NEW -> MOON"],"requirements":["FR-011","FR-999"]}\n```'));
+    const r = await ai.assist('suggestLinks', ID, 'request-payment');
     expect(r).toEqual({
       ok: true,
-      proposal: { kind: 'suggestLinks', links: { api: ['oms-cmd-api#OrderCreateCmd'], events: ['OrderMessage'], states: ['NEW -> UNACK'], requirements: ['FR-011'] } },
+      proposal: { kind: 'suggestLinks', links: { api: ['shop-checkout-api#CartCreateCmd'], events: ['CartMessage'], states: ['NEW -> PENDING'], requirements: ['FR-011'] } },
     });
   });
 
@@ -54,11 +54,11 @@ describe('StoryboardAiService', () => {
     let ai: StoryboardAiService;
     let adapter: FakeAdapter;
     ({ ws, ai, adapter } = setup('## What happens\n\nx\n', () => 'requirement text '.repeat(5000)));
-    await ai.assist('draftProse', ID, 'route-to-market');
+    await ai.assist('draftProse', ID, 'request-payment');
     const req = adapter.requests[0];
     expect(req.user.length).toBeLessThanOrEqual(MAX_CONTEXT_CHARS);
-    expect(req.user).toContain('Route order to market');
-    expect(req.user).toContain('OMS');
+    expect(req.user).toContain('Request payment');
+    expect(req.user).toContain('Shop');
     expect(req.user).toContain('FR-001');
     expect(req.user).not.toContain(ws.root);
     expect(req.user).not.toContain('knowledge-base/storyboards');
@@ -70,28 +70,28 @@ describe('StoryboardAiService', () => {
   it('draftProse returns Markdown as a proposal and writes nothing', async () => {
     let ai: StoryboardAiService;
     ({ ws, ai } = setup('```markdown\n## What happens\n\nOMS submits.\n\n## Business rules\n\n- One.\n\n## Notes\n\n- None.\n```'));
-    const before = fs.readFileSync(path.join(ws.storyboards, 'precious-metals', ID, 'steps', 'route-to-market.md'), 'utf8');
-    const r = await ai.assist('draftProse', ID, 'route-to-market');
+    const before = fs.readFileSync(path.join(ws.storyboards, 'retail', ID, 'steps', 'request-payment.md'), 'utf8');
+    const r = await ai.assist('draftProse', ID, 'request-payment');
     expect(r).toMatchObject({ ok: true, proposal: { kind: 'draftProse', markdown: expect.stringMatching(/^## What happens/) } });
-    expect(fs.readFileSync(path.join(ws.storyboards, 'precious-metals', ID, 'steps', 'route-to-market.md'), 'utf8')).toBe(before);
+    expect(fs.readFileSync(path.join(ws.storyboards, 'retail', ID, 'steps', 'request-payment.md'), 'utf8')).toBe(before);
   });
 
   it('reviewExtensions drops malformed suggestions and backward jumps', async () => {
     let ai: StoryboardAiService;
     ({ ws, ai } = setup(JSON.stringify([
-      { when: 'Quote expired', then: 'Re-quote', continueAt: { kind: 'stay' } },
-      { when: 'Venue down', then: 'Retry later', continueAt: { kind: 'step', step: 'request-quote' } },
+      { when: 'Cart expired', then: 'Refill cart', continueAt: { kind: 'stay' } },
+      { when: 'Payment provider down', then: 'Retry later', continueAt: { kind: 'step', step: 'fill-cart' } },
       { when: 'No funds', then: 'Stop', continueAt: { kind: 'end' } },
       { when: 'Missing then' },
       'not even an object',
     ])));
-    const r = await ai.assist('reviewExtensions', ID, 'accept-quote');
+    const r = await ai.assist('reviewExtensions', ID, 'confirm-cart');
     expect(r).toEqual({
       ok: true,
       proposal: {
         kind: 'reviewExtensions',
         extensions: [
-          { when: 'Quote expired', then: 'Re-quote', continueAt: { kind: 'stay' } },
+          { when: 'Cart expired', then: 'Refill cart', continueAt: { kind: 'stay' } },
           { when: 'No funds', then: 'Stop', continueAt: { kind: 'end' } },
         ],
       },
@@ -104,9 +104,9 @@ describe('StoryboardAiService', () => {
     ({ ws, ai, svc } = setup('{}'));
     expect(await ai.assist('suggestLinks', 'nope', 'x')).toMatchObject({ ok: false, code: 'not-found' });
     expect(await ai.assist('suggestLinks', ID, 'ghost')).toMatchObject({ ok: false, code: 'not-found' });
-    expect(await ai.assist('bogus' as never, ID, 'route-to-market')).toMatchObject({ ok: false, code: 'invalid' });
+    expect(await ai.assist('bogus' as never, ID, 'request-payment')).toMatchObject({ ok: false, code: 'invalid' });
     const failing = new StoryboardAiService({ adapter: { complete: async () => { throw new Error('boom'); } }, storyboards: svc, linkIndex: { get: () => index }, extract: () => null });
-    expect(await failing.assist('suggestLinks', ID, 'route-to-market')).toMatchObject({ ok: false, code: 'invalid', message: expect.stringContaining('boom') });
+    expect(await failing.assist('suggestLinks', ID, 'request-payment')).toMatchObject({ ok: false, code: 'invalid', message: expect.stringContaining('boom') });
   });
 
   it('is unavailable without the API key; available for anthropic, openai, and local (base URL)', () => {

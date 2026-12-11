@@ -29,7 +29,7 @@ const text = (v: unknown): string | undefined => (typeof v === 'string' && v.tri
 const posInt = (v: unknown): number | undefined => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined);
 
 /**
- * Evaluates `story.card.yaml` during a scan (source-spec §6): trust tier from `verified`, drift per
+ * Evaluates `story.card.yaml` during a scan (spec/06-storyboards.md §6): trust tier from `verified`, drift per
  * pinned module by comparing the cited lines between the pinned commit and HEAD (committed history
  * only), and whether every `kb_links` target exists. Git results are cached per HEAD.
  */

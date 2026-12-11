@@ -6,7 +6,7 @@ import { ApiHistoryService, HISTORY_FILE, MAX_BODY_CHARS, MAX_ENTRIES } from '..
 
 const command = (n: number) => ({
   kind: 'command' as const,
-  label: 'OrderAcceptCmd',
+  label: 'CartCheckoutCmd',
   method: 'POST' as const,
   path: '/api/command/execute',
   status: 200,
@@ -33,7 +33,7 @@ describe('ApiHistoryService', () => {
     expect(entries).toHaveLength(100);
     expect(entries[0].durationMs).toBe(105);
     expect(entries[99].durationMs).toBe(6);
-    expect(entries[0]).toMatchObject({ kind: 'command', label: 'OrderAcceptCmd', status: 200, request: { body: '{"n":105}' } });
+    expect(entries[0]).toMatchObject({ kind: 'command', label: 'CartCheckoutCmd', status: 200, request: { body: '{"n":105}' } });
     expect(entries[0].id).toBeTruthy();
     expect(new Date(entries[0].at).toString()).not.toBe('Invalid Date');
     expect(new Set(entries.map((e) => e.id)).size).toBe(100);

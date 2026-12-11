@@ -4,7 +4,6 @@ import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RequirementsService } from '../../src/main/services/RequirementsService';
 import { COCKPIT_ROOT } from '../fixtures/workspace';
-import { REPO_ROOT, hostHas } from '../fixtures/workspace';
 
 /** Top-level folders of the knowledge base before SPEC-0061, spelled in parts so reference checks do not flag this file. */
 const LEGACY = ['concepts', 'framework', 'methodolgy'].map((s) => `oms-${s}`);
@@ -21,16 +20,16 @@ function kb(files: Record<string, string>): string {
 
 const FIXTURE = {
   'capabilities/index.md': '# Capabilities\n',
-  'capabilities/order-capture.md': `---
+  'capabilities/cart-checkout.md': `---
 type: Capability
-title: "Order Capture"
+title: "Cart Checkout"
 description: "Taking new orders in."
 tags: [orders]
 status: draft
 maturity: implemented
-commands: [OrderCreateCmd]
+commands: [CartCreateCmd]
 ---
-# Order Capture
+# Cart Checkout
 
 ## Use cases
 
@@ -45,23 +44,23 @@ commands: [OrderCreateCmd]
   'capabilities/use-cases/UC-001-submit-order.md': `---
 type: Use Case
 title: "Submit an order"
-description: "A trader submits a new order."
+description: "A customer submits a new order."
 tags: [orders]
 status: draft
 id: UC-001
-actors: [/capabilities/actors/trader.md, /capabilities/actors/venue.md]
-capability: /capabilities/order-capture.md
+actors: [/capabilities/actors/customer.md, /capabilities/actors/payment-provider.md]
+capability: /capabilities/cart-checkout.md
 ---
 # UC-001 Submit an order
 
 ## Preconditions
 
-- The trader is connected.
+- The customer is connected.
 
 ## Main Flow
 
-1. The trader sends the order.
-2. The OMS validates and stores it.
+1. The customer sends the order.
+2. The shop validates and stores it.
 
 ## Alternative Flows
 
@@ -69,48 +68,48 @@ capability: /capabilities/order-capture.md
 
 ## Postconditions
 
-- The order is UNACK.
+- The order is PENDING.
 
 ## Requirements
 
 - [FR-001](../functional-requirements/FR-001-accept-new-orders.md)
 - [NFR-001](../non-functional-requirements/NFR-001-idempotent.md)
 `,
-  'capabilities/actors/trader.md': `---
+  'capabilities/actors/customer.md': `---
 type: Actor
-title: "Trader"
+title: "Customer"
 description: "Enters and manages client orders."
 tags: [actor]
 status: draft
 kind: human
 ---
-# Trader
+# Customer
 
 ## Responsibilities
 
 - Enters orders.
 - Cancels orders.
 `,
-  'capabilities/actors/venue.md': `---
+  'capabilities/actors/payment-provider.md': `---
 type: Actor
-title: "Venue"
-description: "The exchange."
+title: "Payment provider"
+description: "Takes the card payments."
 tags: [actor]
 status: draft
 kind: external
 ---
-# Venue
+# Payment provider
 `,
   'capabilities/functional-requirements/FR-001-accept-new-orders.md': `---
 type: Requirement
 title: "Accept new orders"
-description: "The OMS accepts new orders."
+description: "The shop accepts new orders."
 tags: [orders]
 status: draft
 id: FR-001
 priority: must
 implementation: partial
-capability: /capabilities/order-capture.md
+capability: /capabilities/cart-checkout.md
 ---
 # FR-001 Accept new orders
 `,
@@ -123,7 +122,7 @@ status: stable
 id: NFR-001
 priority: must
 implementation: implemented
-capability: /capabilities/order-capture.md
+capability: /capabilities/cart-checkout.md
 category: reliability
 metric: "duplicates applied"
 target: "0"
@@ -148,11 +147,11 @@ describe('RequirementsService (SPEC-0061 layout)', () => {
   it('lists capabilities with maturity, commands and linked use cases and requirements', () => {
     const [cap] = fixture().getCapabilities();
     expect(cap).toMatchObject({
-      id: 'order-capture',
-      title: 'Order Capture',
+      id: 'cart-checkout',
+      title: 'Cart Checkout',
       description: 'Taking new orders in.',
       maturity: 'implemented',
-      commands: ['OrderCreateCmd'],
+      commands: ['CartCreateCmd'],
       useCases: ['UC-001'],
       requirements: ['FR-001', 'NFR-001'],
     });
@@ -164,26 +163,26 @@ describe('RequirementsService (SPEC-0061 layout)', () => {
     expect(useCases.map((u) => u.id)).toEqual(['UC-001']);
     expect(useCases[0]).toMatchObject({
       title: 'Submit an order',
-      actors: ['Trader', 'Venue'],
-      capability: 'order-capture',
-      preconditions: ['The trader is connected.'],
-      mainFlow: ['The trader sends the order.', 'The OMS validates and stores it.'],
+      actors: ['Customer', 'Payment provider'],
+      capability: 'cart-checkout',
+      preconditions: ['The customer is connected.'],
+      mainFlow: ['The customer sends the order.', 'The shop validates and stores it.'],
       alternativeFlows: ['Validation fails: the order is rejected.'],
-      postconditions: ['The order is UNACK.'],
+      postconditions: ['The order is PENDING.'],
       requirements: ['FR-001', 'NFR-001'],
     });
   });
 
   it('maps FR implementation and OKF status separately', () => {
     const [fr] = fixture().getFunctionalRequirements();
-    expect(fr).toMatchObject({ id: 'FR-001', priority: 'must', implementation: 'partial', status: 'draft', capability: 'order-capture' });
+    expect(fr).toMatchObject({ id: 'FR-001', priority: 'must', implementation: 'partial', status: 'draft', capability: 'cart-checkout' });
     const [nfr] = fixture().getNonFunctionalRequirements();
     expect(nfr).toMatchObject({ id: 'NFR-001', category: 'reliability', metric: 'duplicates applied', target: '0', implementation: 'implemented' });
   });
 
   it('maps actor kind (not the OKF type) and responsibilities', () => {
     const actors = fixture().getActors();
-    expect(actors.map((a) => [a.id, a.name, a.kind])).toEqual([['trader', 'Trader', 'human'], ['venue', 'Venue', 'external']]);
+    expect(actors.map((a) => [a.id, a.name, a.kind])).toEqual([['customer', 'Customer', 'human'], ['payment-provider', 'Payment provider', 'external']]);
     expect(actors[0].responsibilities).toEqual(['Enters orders.', 'Cancels orders.']);
   });
 
@@ -200,20 +199,4 @@ describe('RequirementsService (SPEC-0061 layout)', () => {
     expect(offenders).toEqual([]);
   });
 
-  it.skipIf(!hostHas('oms-knowledge-base'))('reads the real knowledge base: every FR and NFR file, and at least one capability, use case and actor (needs host knowledge base next to the cockpit)', () => {
-    const kbPath = path.join(REPO_ROOT, 'oms-knowledge-base');
-    const files = (dir: string, prefix: string) =>
-      fs.readdirSync(path.join(kbPath, dir)).filter((f) => f.startsWith(prefix) && f.endsWith('.md'));
-    const svc = new RequirementsService(kbPath);
-    const frs = svc.getFunctionalRequirements();
-    const nfrs = svc.getNonFunctionalRequirements();
-    expect(frs).toHaveLength(files('capabilities/functional-requirements', 'FR-').length);
-    expect(nfrs).toHaveLength(files('capabilities/non-functional-requirements', 'NFR-').length);
-    expect(frs.every((r) => ['implemented', 'partial', 'not-implemented'].includes(r.implementation))).toBe(true);
-    const caps = svc.getCapabilities();
-    expect(caps.length).toBeGreaterThan(0);
-    expect(caps.every((c) => c.useCases.length > 0 && c.requirements.length > 0)).toBe(true);
-    expect(svc.getUseCases().length).toBeGreaterThan(0);
-    expect(svc.getActors().length).toBeGreaterThan(0);
-  });
 });

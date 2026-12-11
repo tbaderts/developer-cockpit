@@ -2,11 +2,11 @@
 id: DC-0009
 title: Wire up or remove the inert settings
 type: fix
-status: proposal
+status: done
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal]
 owner: Toni Badertscher
 created: 2026-12-11
 blocked_from:
@@ -25,3 +25,14 @@ Six personal settings are saved and editable in Settings but have no effect: gen
 ## Log
 
 - 2026-12-11 created
+- 2026-12-11 14:20 — autopilot on
+- 2026-12-11 14:21 — proposal gate passed; awaiting human approval
+- 2026-12-11 14:22 — proposal approved by Toni Badertscher
+- 2026-12-11 14:22 — proposal → design
+- 2026-12-11 14:23 — design → plan
+- 2026-12-11 14:23 — plan → implement
+- 2026-12-11 14:29 — verify run: pass
+- 2026-12-11 14:29 — implement → verify
+- 2026-12-11 14:35 — verify run: pass
+- 2026-12-11 14:36 — verify → done
+- 2026-12-11 14:36 — autopilot off

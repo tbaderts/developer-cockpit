@@ -41,7 +41,7 @@ export function parseAssetUrl(url: string): { id: string; name: string } | null 
 }
 
 /**
- * Serves one illustration by storyboard id and flat file name (source-spec §7.5). The id must be in
+ * Serves one illustration by storyboard id and flat file name (spec/06-storyboards.md §7.5). The id must be in
  * the last scan; the file must be a regular, non-symlinked file inside that storyboard's assets/
  * folder, also after resolving real paths, and within the size limit.
  */

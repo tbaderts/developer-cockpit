@@ -9,7 +9,7 @@ export function summary(id: string, overrides: Partial<SpecTicketSummary> = {}):
     status: 'proposal',
     awaiting: '',
     autopilot: false,
-    modules: ['oms-core'],
+    modules: ['shop-api'],
     approvals: [],
     owner: 'Alice',
     created: '2026-10-24',

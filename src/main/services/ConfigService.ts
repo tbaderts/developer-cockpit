@@ -65,6 +65,32 @@ const OPTIONAL_INFRASTRUCTURE_KEYS: ReadonlySet<string> = new Set<keyof CockpitC
   'kubectlPath',
 ]);
 
+/**
+ * Settings the cockpit no longer has, dropped from config.json when it loads (DC-0009: they were
+ * saved but had no effect). An explicit list, so optional keys without a default are never dropped.
+ */
+const REMOVED_KEYS: Readonly<Partial<Record<keyof CockpitConfig, readonly string[]>>> = {
+  scm: ['autoFetch', 'fetchIntervalSeconds'],
+  knowledgeBase: ['fileExtensions', 'excludePatterns'],
+  specs: ['autoGenerate'],
+};
+
+/** Deletes the REMOVED_KEYS from `config` in place; returns how many it found. */
+function dropRemovedKeys(config: CockpitConfig): number {
+  let count = 0;
+  for (const [section, keys] of Object.entries(REMOVED_KEYS)) {
+    const values = config[section as keyof CockpitConfig] as unknown as Record<string, unknown> | undefined;
+    for (const k of keys ?? []) {
+      // A hand-edited file may hold a non-object section ("scm": "x"); `in` would throw on it.
+      if (typeof values === 'object' && values !== null && k in values) {
+        delete values[k];
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
 function withWorkspaceOverride(config: CockpitConfig): CockpitConfig {
   const root = process.env.COCKPIT_WORKSPACE_ROOT;
   return root ? { ...config, general: { ...config.general, workspaceRoot: root } } : config;
@@ -128,10 +154,11 @@ export class ConfigService {
         const infra = merged.infrastructure as unknown as Record<string, unknown>;
         const removed = Object.keys(infra).filter((k) => !(k in DEFAULT_CONFIG.infrastructure) && !OPTIONAL_INFRASTRUCTURE_KEYS.has(k));
         for (const k of removed) delete infra[k];
+        const dropped = removed.length + dropRemovedKeys(merged);
         const keys = options.migrateKeys?.(merged) ?? { config: merged, changed: false };
         const config = keys.config;
         this.config = config;
-        if (removed.length || keys.changed) {
+        if (dropped || keys.changed) {
           await this.save(config);
           if (keys.changed) console.info('[config] moved plain-text AI keys into the encrypted key store');
         }

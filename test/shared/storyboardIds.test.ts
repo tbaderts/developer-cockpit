@@ -4,7 +4,7 @@ import { extensionLabel, stepLabel } from '../../src/shared/storyboards/labels';
 
 describe('storyboard ids', () => {
   it('accepts slugs and rejects everything else', () => {
-    for (const ok of ['a', 'buy-gold-mobile', '0abc', 'x'.repeat(64)]) expect(SLUG.test(ok)).toBe(true);
+    for (const ok of ['a', 'place-order-mobile', '0abc', 'x'.repeat(64)]) expect(SLUG.test(ok)).toBe(true);
     for (const bad of ['', '-a', 'A', 'a_b', 'a/b', '../a', 'x'.repeat(65), 'a.b']) expect(SLUG.test(bad)).toBe(false);
   });
 
@@ -18,7 +18,7 @@ describe('storyboard ids', () => {
   });
 
   it('slugifies titles', () => {
-    expect(slugify('Buy gold via mobile app')).toBe('buy-gold-via-mobile-app');
+    expect(slugify('Place an order via mobile app')).toBe('place-an-order-via-mobile-app');
     expect(slugify('  Validate & submit (v2)!  ')).toBe('validate-submit-v2');
     expect(slugify('Über Größe')).toBe('uber-grosse');
     expect(slugify('x'.repeat(80))).toHaveLength(64);
@@ -26,15 +26,15 @@ describe('storyboard ids', () => {
   });
 
   it('validates nested domains', () => {
-    expect(isDomain('precious-metals')).toBe(true);
-    expect(isDomain('retail/precious-metals')).toBe(true);
+    expect(isDomain('retail')).toBe(true);
+    expect(isDomain('retail/retail')).toBe(true);
     for (const bad of ['', '/a', 'a/', 'a//b', '../a', 'A', 'a/../b']) expect(isDomain(bad)).toBe(false);
   });
 
   it('keeps long extension asset names valid and distinct', () => {
     const step = 'a'.repeat(60);
-    const a = assetStem(step, 'venue-rejects-because-of-an-unusually-long-reason');
-    const b = assetStem(step, 'venue-rejects-because-of-an-unusually-long-reason-2');
+    const a = assetStem(step, 'payment-declined-because-of-an-unusually-long-reason');
+    const b = assetStem(step, 'payment-declined-because-of-an-unusually-long-reason-2');
     expect(SLUG.test(a)).toBe(true);
     expect(SLUG.test(b)).toBe(true);
     expect(a).not.toBe(b);

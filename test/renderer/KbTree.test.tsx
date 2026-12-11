@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The knowledge base tree switches between folder browsing and type browsing, as oms-kb-explorer does.
+// The knowledge base tree switches between folder browsing and type browsing, as kb-explorer does.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -18,7 +18,7 @@ const entry = (relativePath: string, label: string, status?: string) => ({
 const typeGroups: KbTypeGroup[] = [
   {
     type: 'Capability', count: 2, subgroups: [
-      { label: 'implemented', documents: [entry('capabilities/capture.md', 'Order Capture')] },
+      { label: 'implemented', documents: [entry('capabilities/capture.md', 'Cart Checkout')] },
       { label: 'planned', documents: [entry('capabilities/quotes.md', 'Quotes')] },
     ],
   },
@@ -67,7 +67,7 @@ describe('Knowledge base tree: folders or types', () => {
     useKnowledgeBaseStore.setState({ treeView: 'types' });
     render(<KbTree categories={categories} onSelect={onSelect} />);
 
-    fireEvent.click(await screen.findByText('Order Capture'));
+    fireEvent.click(await screen.findByText('Cart Checkout'));
     expect(onSelect).toHaveBeenCalledWith('/kb/capabilities/capture.md');
     expect(screen.getByText('Old Order').closest('button')!.textContent).toContain('deprecated');
   });
@@ -81,20 +81,20 @@ describe('Knowledge base tree: folders or types', () => {
     fireEvent.click(capability);
 
     expect(capability.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByText('Order Capture')).toBeNull();
+    expect(screen.queryByText('Cart Checkout')).toBeNull();
     expect(screen.getByText('Order')).toBeTruthy();
   });
 
   it('keeps the chosen view when the tree is shown again', async () => {
     const first = render(<KbTree categories={categories} onSelect={vi.fn()} />);
     fireEvent.click(toggle('Types'));
-    await screen.findByText('Order Capture');
+    await screen.findByText('Cart Checkout');
     first.unmount();
 
     render(<KbTree categories={categories} onSelect={vi.fn()} />);
 
     expect(toggle('Types').getAttribute('aria-pressed')).toBe('true');
-    expect(await screen.findByText('Order Capture')).toBeTruthy();
+    expect(await screen.findByText('Cart Checkout')).toBeTruthy();
   });
 
   it('says so when no document has a type yet', async () => {
@@ -111,12 +111,12 @@ describe('Knowledge base tree: one section per knowledge base (SPEC-0083)', () =
     id, name, path: `/x/${id}`, documentCount, subcategories,
   });
   const mainBase: KbBase = {
-    name: 'oms-knowledge-base', available: true, documentCount: 3,
+    name: 'shop-knowledge-base', available: true, documentCount: 3,
     categories: [cat('capabilities', 'capabilities', 1), cat('domain', 'domain', 1), cat('root', 'root', 1)],
   };
   const wikiBase: KbBase = {
     name: 'openwiki', available: true, documentCount: 2,
-    categories: [cat('openwiki/oms-core', 'oms-core', 2)],
+    categories: [cat('openwiki/shop-api', 'shop-api', 2)],
   };
   const flat = [...mainBase.categories, cat('openwiki', 'openwiki', 2, wikiBase.categories)];
 
@@ -126,17 +126,17 @@ describe('Knowledge base tree: one section per knowledge base (SPEC-0083)', () =
     render(<KbTree categories={flat} bases={[mainBase, wikiBase]} onSelect={vi.fn()} />);
 
     const sections = screen.getAllByRole('button').filter((b) => b.hasAttribute('data-kb-base'));
-    expect(sections.map((b) => b.getAttribute('data-kb-base'))).toEqual(['oms-knowledge-base', 'openwiki']);
+    expect(sections.map((b) => b.getAttribute('data-kb-base'))).toEqual(['shop-knowledge-base', 'openwiki']);
     expect(sections.every((b) => b.getAttribute('aria-expanded') === 'true')).toBe(true);
     // each header shows its document count (AC-6)
-    expect(section('oms-knowledge-base').textContent).toContain('3');
+    expect(section('shop-knowledge-base').textContent).toContain('3');
     expect(section('openwiki').textContent).toContain('2');
 
-    const main = section('oms-knowledge-base').parentElement!;
+    const main = section('shop-knowledge-base').parentElement!;
     expect(within(main).getByText('domain')).toBeTruthy();
-    expect(within(main).queryByText('oms-core')).toBeNull();
+    expect(within(main).queryByText('shop-api')).toBeNull();
     const wiki = section('openwiki').parentElement!;
-    expect(within(wiki).getByText('oms-core')).toBeTruthy();
+    expect(within(wiki).getByText('shop-api')).toBeTruthy();
     expect(within(wiki).queryByText('domain')).toBeNull();
     // openwiki is a section, not a folder inside the main knowledge base
     expect(screen.getAllByText('openwiki')).toHaveLength(1);
@@ -144,19 +144,19 @@ describe('Knowledge base tree: one section per knowledge base (SPEC-0083)', () =
 
   it('opens a document of an additional knowledge base (SPEC-0083)', async () => {
     const getDocuments = vi.fn(async (id: string) =>
-      id === 'openwiki/oms-core'
-        ? [{ path: '/wiki/oms-core/outbox.md', relativePath: 'openwiki/oms-core/outbox.md', title: 'Outbox', frontmatter: {} }]
+      id === 'openwiki/shop-api'
+        ? [{ path: '/wiki/shop-api/notifications.md', relativePath: 'openwiki/shop-api/notifications.md', title: 'Notifications', frontmatter: {} }]
         : [],
     );
     (window as unknown as { cockpit: { kb: Record<string, unknown> } }).cockpit.kb.getDocuments = getDocuments;
     const onSelect = vi.fn();
     render(<KbTree categories={flat} bases={[mainBase, wikiBase]} onSelect={onSelect} />);
 
-    fireEvent.click(within(section('openwiki').parentElement!).getByText('oms-core'));
-    fireEvent.click(await screen.findByText('Outbox'));
+    fireEvent.click(within(section('openwiki').parentElement!).getByText('shop-api'));
+    fireEvent.click(await screen.findByText('Notifications'));
 
-    expect(getDocuments).toHaveBeenCalledWith('openwiki/oms-core');
-    expect(onSelect).toHaveBeenCalledWith('/wiki/oms-core/outbox.md');
+    expect(getDocuments).toHaveBeenCalledWith('openwiki/shop-api');
+    expect(onSelect).toHaveBeenCalledWith('/wiki/shop-api/notifications.md');
   });
 
   it('collapses and expands a knowledge base section on its own (SPEC-0083)', () => {
@@ -164,13 +164,13 @@ describe('Knowledge base tree: one section per knowledge base (SPEC-0083)', () =
 
     fireEvent.click(section('openwiki'));
     expect(section('openwiki').getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByText('oms-core')).toBeNull();
-    expect(section('oms-knowledge-base').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.queryByText('shop-api')).toBeNull();
+    expect(section('shop-knowledge-base').getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByText('domain')).toBeTruthy();
 
     fireEvent.click(section('openwiki'));
     expect(section('openwiki').getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('oms-core')).toBeTruthy();
+    expect(screen.getByText('shop-api')).toBeTruthy();
   });
 
   it('shows an unavailable knowledge base disabled (SPEC-0083)', () => {
@@ -187,7 +187,7 @@ describe('Knowledge base tree: one section per knowledge base (SPEC-0083)', () =
   it('keeps the plain folder tree with a single knowledge base (SPEC-0083)', () => {
     render(<KbTree categories={mainBase.categories} bases={[mainBase]} onSelect={vi.fn()} />);
 
-    expect(screen.queryByText('oms-knowledge-base')).toBeNull();
+    expect(screen.queryByText('shop-knowledge-base')).toBeNull();
     expect(screen.getByText('capabilities')).toBeTruthy();
     expect(screen.getByText('domain')).toBeTruthy();
   });

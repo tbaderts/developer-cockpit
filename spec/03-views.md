@@ -474,12 +474,12 @@ problems.
 
 | Tab | Settings |
 |---|---|
-| General | Workspace root (applies at the next start; use the workspace selector to switch now), theme (light, dark, system), font size (saved, no effect yet: editors use 13 px). |
-| SCM | Default branch, auto fetch and its interval (saved, no effect yet). The **CI token** for the Builds view. |
+| General | Workspace root (applies at the next start; use the workspace selector to switch now), theme (light, dark, system), font size of the editors (10–24 px, default 14; applies to open editors when saved). |
+| SCM | Default branch. The **CI token** for the Builds view. |
 | AI | Provider (Anthropic, OpenAI, local OpenAI-compatible), model, base URL (local), knowledge server MCP URL, max tokens, temperature; **API keys** per provider, encrypted with the OS account; usage totals. |
-| Knowledge Base | Root path, file extensions and exclude patterns (the last two saved, no effect yet); **Storyboards**: roots, writable, size limits. |
+| Knowledge Base | Root path; **Storyboards**: roots, writable, size limits. |
 | Infrastructure | Docker on/off, refresh interval and CLI path; Kubernetes on/off; API Explorer template files. |
-| Specs | OpenAPI and Avro paths for the Contracts view, auto-generate on save (saved, no effect yet). |
+| Specs | OpenAPI and Avro paths for the Contracts view. |
 
 ## Workspace selector
 

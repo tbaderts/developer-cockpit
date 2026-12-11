@@ -50,7 +50,7 @@ table.data th, table.data td { border: 1px solid var(--line); padding: 4px 8px; 
   a { color: inherit; text-decoration: none; }
 }`;
 
-/** Derived outputs of a storyboard (source-spec §9): Mermaid source and the standalone HTML handout. */
+/** Derived outputs of a storyboard (spec/06-storyboards.md §8): Mermaid source and the standalone HTML handout. */
 export class StoryboardExportService {
   constructor(private readonly service: StoryboardService) {}
 

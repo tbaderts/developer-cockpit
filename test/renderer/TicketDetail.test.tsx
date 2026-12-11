@@ -63,7 +63,7 @@ describe('TicketDetail', () => {
         ],
         tasks: { done: 1, total: 2 },
         gate: { stage: 'implement', pass: false, errors: ['tasks.md: T-2 is not done'], warnings: ['a warning'], exceptions: [] },
-        evidence: { result: 'pass', ranAt: '2026-10-24T10:00:00.000Z', modules: ['oms-core'], fresh: false, coversModules: true },
+        evidence: { result: 'pass', ranAt: '2026-10-24T10:00:00.000Z', modules: ['shop-api'], fresh: false, coversModules: true },
       }),
     });
     render(<TicketDetail />);
@@ -91,7 +91,7 @@ describe('TicketDetail', () => {
     useSpecTicketsStore.setState({
       selectedId: 'SPEC-0001',
       detail: detail('SPEC-0001', {
-        evidence: { result: 'pass', ranAt: '2026-10-24T10:00:00.000Z', modules: ['oms-core'], fresh: true, coversModules: true },
+        evidence: { result: 'pass', ranAt: '2026-10-24T10:00:00.000Z', modules: ['shop-api'], fresh: true, coversModules: true },
       }),
     });
     const { unmount } = render(<TicketDetail />);

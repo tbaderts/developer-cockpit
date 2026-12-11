@@ -142,12 +142,12 @@ describe('useSpecTicketsStore', () => {
     api.get.mockResolvedValue(detail('SPEC-0042'));
     // After creation the CLI lists the new ticket (otherwise refresh() treats it as removed).
     api.list.mockResolvedValue({ user: 'Alice', tickets: [summary('SPEC-0042')], errors: [] });
-    const created = await useSpecTicketsStore.getState().run({ kind: 'new', title: 'T', type: 'fix', modules: ['oms-core'], goal: 'G' });
+    const created = await useSpecTicketsStore.getState().run({ kind: 'new', title: 'T', type: 'fix', modules: ['shop-api'], goal: 'G' });
     expect(created).toBe('SPEC-0042');
     expect(useSpecTicketsStore.getState().selectedId).toBe('SPEC-0042');
 
     api.run.mockResolvedValueOnce({ exitCode: 1, stdout: '', stderr: 'bad type', awaitingApproval: false });
-    expect(await useSpecTicketsStore.getState().run({ kind: 'new', title: 'T', type: 'x', modules: ['oms-core'], goal: 'G' })).toBeNull();
+    expect(await useSpecTicketsStore.getState().run({ kind: 'new', title: 'T', type: 'x', modules: ['shop-api'], goal: 'G' })).toBeNull();
     expect(await useSpecTicketsStore.getState().run({ kind: 'advance', id: 'SPEC-0042' })).toBeNull();
 
     // Unsaved edits and the user keeps them: the ticket exists but is not selected, so no id.
@@ -155,7 +155,7 @@ describe('useSpecTicketsStore', () => {
     useDocEditorStore.getState().edit('mine');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     api.run.mockResolvedValueOnce({ exitCode: 0, stdout: 'Created SPEC-0043 in specs/changes/SPEC-0043-x', stderr: '', awaitingApproval: false });
-    expect(await useSpecTicketsStore.getState().run({ kind: 'new', title: 'T', type: 'fix', modules: ['oms-core'], goal: 'G' })).toBeNull();
+    expect(await useSpecTicketsStore.getState().run({ kind: 'new', title: 'T', type: 'fix', modules: ['shop-api'], goal: 'G' })).toBeNull();
     expect(useSpecTicketsStore.getState().selectedId).toBe('SPEC-0042');
     confirm.mockRestore();
     useDocEditorStore.getState().close();

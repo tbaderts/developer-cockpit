@@ -40,7 +40,7 @@ describe('symlinked files (simulated through lstat)', () => {
   it('a symlinked story.md is a scan error and the storyboard is not listed', () => {
     ws = createStoryboardWorkspace();
     ws.writeExample();
-    ws.writeExample({ id: 'other', domain: 'fx', title: 'Other' });
+    ws.writeExample({ id: 'other', domain: 'accounts', title: 'Other' });
     reportAsSymlink('story.md');
     const result = service(ws).scan();
     expect(result.catalogue).toEqual([]);
@@ -52,9 +52,9 @@ describe('symlinked files (simulated through lstat)', () => {
     ws.writeExample();
     const svc = service(ws);
     svc.scan();
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'accept-quote.excalidraw.svg').status).toBe(200);
-    reportAsSymlink('accept-quote.excalidraw.svg');
-    expect(resolveAsset(svc, 'buy-gold-mobile', 'accept-quote.excalidraw.svg').status).toBe(404);
+    expect(resolveAsset(svc, 'place-order-mobile', 'confirm-cart.excalidraw.svg').status).toBe(200);
+    reportAsSymlink('confirm-cart.excalidraw.svg');
+    expect(resolveAsset(svc, 'place-order-mobile', 'confirm-cart.excalidraw.svg').status).toBe(404);
   });
 
   it('a symlinked step file is unreadable, and its illustration counts as missing', () => {
@@ -62,10 +62,10 @@ describe('symlinked files (simulated through lstat)', () => {
     ws.writeExample();
     const svc = service(ws);
     svc.scan();
-    reportAsSymlink('accept-quote.md');
-    const d = svc.detail('buy-gold-mobile');
+    reportAsSymlink('confirm-cart.md');
+    const d = svc.detail('place-order-mobile');
     if (!d.ok) throw new Error(d.message);
-    expect(d.detail.steps[1]).toMatchObject({ id: 'accept-quote', readable: false, unreadableReason: 'the file is a symbolic link' });
-    expect(d.detail.problems).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'step-unreadable', stepId: 'accept-quote' })]));
+    expect(d.detail.steps[1]).toMatchObject({ id: 'confirm-cart', readable: false, unreadableReason: 'the file is a symbolic link' });
+    expect(d.detail.problems).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'step-unreadable', stepId: 'confirm-cart' })]));
   });
 });

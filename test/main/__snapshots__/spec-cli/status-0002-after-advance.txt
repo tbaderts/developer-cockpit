@@ -4,7 +4,7 @@ SPEC-0002 — Ticket SPEC-0002
   dir:       specs/changes/SPEC-0002-proposal-pass
   status:    proposal (awaiting human approval of proposal)
   autopilot: off
-  modules:   oms-knowledge-base
+  modules:   shop-knowledge-base
   approvals: (none)
   tasks:     -
 

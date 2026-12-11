@@ -25,8 +25,22 @@
 
 ## Tasks
 
-<!-- FILL: the task list -->
+- [x] **T-1** Write the failing packaging tests: new app id, pinned installer GUID, settings locations independent of the id (AC-1, AC-2, AC-3)
+  - files: test/main/packaging.test.ts
+  - verify: `npx vitest run test/main/packaging.test.ts` fails on the app id and the GUID (red)
+- [x] **T-2** Extend the neutrality guard to the packaging files with a hitsIn helper (AC-1, AC-4)
+  - files: test/main/noProjectSpecifics.test.ts
+  - verify: `npx vitest run test/main/noProjectSpecifics.test.ts` fails only on "packaging files" (electron-builder.yml:1 appId), with "hitsIn reports the file and line" passing
+- [x] **T-3** Set the new app id and pin nsis.guid in electron-builder.yml (AC-1, AC-2)
+  - files: electron-builder.yml
+  - verify: `npx vitest run test/main/packaging.test.ts test/main/noProjectSpecifics.test.ts` passes
+- [x] **T-4** Document the app id and the pinned GUID in spec/02-architecture.md (AC-2, AC-3)
+  - files: spec/02-architecture.md
+  - verify: `node scripts/docs-check/docs-check.mjs` exits 0
+- [x] **T-5** Run spec verify
+  - files: specs/changes/DC-0006-rename-the-oms-derived-application-id/verification.md
+  - verify: `node specs/tools/spec.mjs verify DC-0006` exits 0
 
 ## Notes
 
-<!-- Optional: sequencing constraints, tasks added during implementation and why. -->
+- T-1 and T-2 are deliberately red until T-3 changes electron-builder.yml.

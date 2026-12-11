@@ -81,7 +81,7 @@ function bestMatch(detail: SourceDetail): SourceMatch {
   return searches.length ? searches.reduce((a, b) => (b.rank < a.rank ? b : a)) : detail.matches[0];
 }
 
-/** The last segment of a breadcrumb ("file.md > Order Cancellation > Summary" → "Summary"). */
+/** The last segment of a breadcrumb ("file.md > Refunds > Summary" → "Summary"). */
 const lastSegment = (breadcrumb: string) => breadcrumb.split(/\s+[>›]\s+/).pop() ?? breadcrumb;
 
 /** One line: "#1 · score 0.0325 · Summary (lines 18-28) · Capability · draft · unverified". */

@@ -4,8 +4,8 @@ import type { Extension, Illustration, Lane, Step, StoryboardDetail } from '../.
 export const lanes: Lane[] = [
   { id: 'customer', label: 'Customer', kind: 'actor' },
   { id: 'app', label: 'Mobile App', kind: 'channel' },
-  { id: 'oms', label: 'OMS', kind: 'system' },
-  { id: 'market', label: 'Market', kind: 'external' },
+  { id: 'shop', label: 'Shop', kind: 'system' },
+  { id: 'payments', label: 'Payment provider', kind: 'external' },
 ];
 
 export function illustration(src: string, missing = false): Illustration {
@@ -38,13 +38,13 @@ export function step(id: string, index: number, overrides: Partial<Step> = {}): 
 
 export function story(steps: Step[], overrides: Partial<StoryboardDetail> = {}): StoryboardDetail {
   return {
-    id: 'buy-gold-mobile',
-    title: 'Buy gold via mobile app',
+    id: 'place-order-mobile',
+    title: 'Place an order via mobile app',
     description: '',
-    domain: 'precious-metals',
+    domain: 'retail',
     status: 'draft',
     tags: [],
-    sourcePath: 'knowledge-base/storyboards/precious-metals/buy-gold-mobile',
+    sourcePath: 'knowledge-base/storyboards/retail/place-order-mobile',
     modified: 0,
     stepCount: steps.length,
     stepTitles: steps.map((s) => s.title),

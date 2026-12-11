@@ -1,4 +1,4 @@
-// Identifier rules for storyboards, steps, extensions, lanes and assets (source-spec §5.2).
+// Identifier rules for storyboards, steps, extensions, lanes and assets (spec/06-storyboards.md §5.1).
 // Pure and dependency-free so the renderer, the main process and the CLI share one definition.
 
 /** Storyboard, step, extension and lane ids. */

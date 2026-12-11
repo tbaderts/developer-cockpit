@@ -34,8 +34,8 @@ export const STEP_BODY = '\n## What happens\n\nSomething happens.\n\n## Business
 export const EXAMPLE_LANES = [
   { id: 'customer', label: 'Customer', kind: 'actor' },
   { id: 'app', label: 'Mobile App', kind: 'channel' },
-  { id: 'oms', label: 'OMS', kind: 'system' },
-  { id: 'market', label: 'Market', kind: 'external' },
+  { id: 'shop', label: 'Shop', kind: 'system' },
+  { id: 'payments', label: 'Payment provider', kind: 'external' },
 ];
 
 export interface StoryboardWorkspace {
@@ -54,7 +54,7 @@ export interface StoryboardWorkspace {
    * allowed here.
    */
   symlink(target: string, link: string, type?: 'file' | 'dir'): boolean;
-  /** Writes the source-spec example story `buy-gold-mobile` under `<storyboards>/<domain>/<id>`. */
+  /** Writes the example story `place-order-mobile` (SPEC-0014's shape) under `<storyboards>/<domain>/<id>`. */
   writeExample(opts?: { id?: string; domain?: string; title?: string; root?: string }): string;
   git(...args: string[]): string;
   cleanup(): void;
@@ -97,42 +97,42 @@ export function createStoryboardWorkspace(opts: { git?: boolean } = {}): Storybo
       fs.symlinkSync(path.join(root, target), path.join(root, link), 'file');
       return true;
     },
-    writeExample({ id = 'buy-gold-mobile', domain = 'precious-metals', title = 'Buy gold via mobile app', root: sbRoot = 'knowledge-base/storyboards' } = {}) {
+    writeExample({ id = 'place-order-mobile', domain = 'retail', title = 'Place an order via mobile app', root: sbRoot = 'knowledge-base/storyboards' } = {}) {
       const dir = `${sbRoot}/${domain}/${id}`;
       write({
         [`${dir}/story.md`]: md(
-          { id, title, domain, status: 'draft', owner: 'analyst-id', tags: ['retail', 'mobile'], lanes: EXAMPLE_LANES, steps: ['request-quote', 'accept-quote', 'route-to-market'] },
-          '\n## Summary\n\nThe customer requests and accepts a quote, after which OMS routes the order to market.\n\n## Scope and assumptions\n\n- The customer is onboarded.\n',
+          { id, title, domain, status: 'draft', owner: 'analyst-id', tags: ['retail', 'mobile'], lanes: EXAMPLE_LANES, steps: ['fill-cart', 'confirm-cart', 'request-payment'] },
+          '\n## Summary\n\nThe customer fills a cart and confirms it, after which the shop requests the payment.\n\n## Scope and assumptions\n\n- The customer is onboarded.\n',
         ),
-        [`${dir}/steps/request-quote.md`]: md(
-          { id: 'request-quote', title: 'Request quote', kind: 'user', from: 'customer', to: 'app', out: [{ name: 'Quote', shape: '{ price, expiry }' }] },
+        [`${dir}/steps/fill-cart.md`]: md(
+          { id: 'fill-cart', title: 'Fill cart', kind: 'user', from: 'customer', to: 'app', out: [{ name: 'Cart', shape: '{ price, expiry }' }] },
           STEP_BODY,
         ),
-        [`${dir}/steps/accept-quote.md`]: md(
+        [`${dir}/steps/confirm-cart.md`]: md(
           {
-            id: 'accept-quote', title: 'Accept quote', kind: 'user', from: 'customer', to: 'app',
-            illustrations: [{ src: 'accept-quote.excalidraw.svg', caption: 'Customer taps Buy' }],
-            in: [{ name: 'Quote', origin: { kind: 'step', ref: 'request-quote' } }],
+            id: 'confirm-cart', title: 'Confirm cart', kind: 'user', from: 'customer', to: 'app',
+            illustrations: [{ src: 'confirm-cart.excalidraw.svg', caption: 'Customer taps Buy' }],
+            in: [{ name: 'Cart', origin: { kind: 'step', ref: 'fill-cart' } }],
             out: [{ name: 'Order', shape: '{ id, side, quantity, price }' }],
           },
           STEP_BODY,
         ),
-        [`${dir}/steps/route-to-market.md`]: md(
+        [`${dir}/steps/request-payment.md`]: md(
           {
-            id: 'route-to-market', title: 'Route order to market', kind: 'system', from: 'oms', to: 'market',
-            links: { api: ['oms-cmd-api#executeCommand'], events: ['OrderMessage'], states: ['NEW -> UNACK'], requirements: ['FR-001'] },
-            in: [{ name: 'Order', origin: { kind: 'step', ref: 'accept-quote' } }],
-            out: [{ name: 'Market instruction', final: true }],
+            id: 'request-payment', title: 'Request payment', kind: 'system', from: 'shop', to: 'payments',
+            links: { api: ['shop-checkout-api#executeCommand'], events: ['CartMessage'], states: ['NEW -> PENDING'], requirements: ['FR-001'] },
+            in: [{ name: 'Order', origin: { kind: 'step', ref: 'confirm-cart' } }],
+            out: [{ name: 'Payment request', final: true }],
             extensions: [
               {
-                id: 'venue-rejects', when: 'The venue rejects the instruction', then: 'OMS records the rejection and notifies operations.',
+                id: 'payment-declined', when: 'The payment provider declines the payment', then: 'The shop records the rejection and notifies operations.',
                 continueAt: { kind: 'end' }, out: [{ name: 'Operations alert', final: true }],
               },
             ],
           },
           STEP_BODY,
         ),
-        [`${dir}/assets/accept-quote.excalidraw.svg`]: EXCALIDRAW_SVG,
+        [`${dir}/assets/confirm-cart.excalidraw.svg`]: EXCALIDRAW_SVG,
       });
       return dir;
     },

@@ -5,10 +5,10 @@ import { StoryboardService } from '../../src/main/storyboards/StoryboardService'
 import { DEFAULT_STORYBOARDS_CONFIG, type StoryboardsConfig } from '../../src/shared/types/storyboards';
 import { EXCALIDRAW_SVG, createStoryboardWorkspace, treeSnapshot, type StoryboardWorkspace } from '../fixtures/storyboards';
 
-const ID = 'buy-gold-mobile';
+const ID = 'place-order-mobile';
 const LANES = [
-  { id: 'trader', label: 'Trader', kind: 'actor' as const },
-  { id: 'oms', label: 'OMS', kind: 'system' as const },
+  { id: 'customer', label: 'Customer', kind: 'actor' as const },
+  { id: 'shop', label: 'Shop', kind: 'system' as const },
 ];
 
 function setup(config: Partial<StoryboardsConfig> = {}) {
@@ -39,15 +39,15 @@ describe('StoryboardService writes: save', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const file = `${dir}/steps/request-quote.md`;
+    const file = `${dir}/steps/fill-cart.md`;
     ws.write({
-      [file]: '---\nid: request-quote\n# reviewed by ops\ntitle: Request quote\nkind: user\nfrom: customer\nto: app\nx-review: { by: ops, ticket: OPS-12 }\nout: [{ name: Quote }]\n---\n\n## What happens\n\nThe customer asks.\n',
+      [file]: '---\nid: fill-cart\n# reviewed by ops\ntitle: Fill cart\nkind: user\nfrom: customer\nto: app\nx-review: { by: ops, ticket: OPS-12 }\nout: [{ name: Cart }]\n---\n\n## What happens\n\nThe customer asks.\n',
     });
     const before = detail(svc).steps[0];
-    const r = svc.saveStep(ID, 'request-quote', { title: 'Ask for a quote' }, before.body, before.revision);
+    const r = svc.saveStep(ID, 'fill-cart', { title: 'Start a cart' }, before.body, before.revision);
     expect(r).toMatchObject({ ok: true, changed: true });
     expect(ws.read(file)).toBe(
-      '---\nid: request-quote\n# reviewed by ops\ntitle: Ask for a quote\nkind: user\nfrom: customer\nto: app\nx-review: { by: ops, ticket: OPS-12 }\nout: [{ name: Quote }]\n---\n\n## What happens\n\nThe customer asks.\n',
+      '---\nid: fill-cart\n# reviewed by ops\ntitle: Start a cart\nkind: user\nfrom: customer\nto: app\nx-review: { by: ops, ticket: OPS-12 }\nout: [{ name: Cart }]\n---\n\n## What happens\n\nThe customer asks.\n',
     );
     expect(detail(svc).steps[0].revision).toBe((r as { revision: string }).revision);
   });
@@ -74,7 +74,7 @@ describe('StoryboardService writes: save', () => {
     let dir: string;
     ({ ws, svc, dir } = setup());
     const d = detail(svc);
-    const stepFile = path.join(ws.root, dir, 'steps', 'accept-quote.md');
+    const stepFile = path.join(ws.root, dir, 'steps', 'confirm-cart.md');
     const storyFile = path.join(ws.root, dir, 'story.md');
     const [stepBefore, storyBefore] = [fs.statSync(stepFile).mtimeMs, fs.statSync(storyFile).mtimeMs];
     const stepBytes = fs.readFileSync(stepFile);
@@ -92,7 +92,7 @@ describe('StoryboardService writes: save', () => {
     let dir: string;
     ({ ws, svc, dir } = setup());
     const s = detail(svc).steps[0];
-    const file = `${dir}/steps/request-quote.md`;
+    const file = `${dir}/steps/fill-cart.md`;
     ws.write({ [file]: ws.read(file).replace('Something happens.', 'Edited elsewhere.') });
     const onDisk = ws.read(file);
     const r = svc.saveStep(ID, s.id, { title: 'Mine' }, s.body, s.revision);
@@ -138,7 +138,7 @@ describe('StoryboardService writes: save', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const file = `${dir}/steps/request-quote.md`;
+    const file = `${dir}/steps/fill-cart.md`;
     ws.write({ [file]: ws.read(file).replace(/\n/g, '\r\n') });
     const s = detail(svc).steps[0];
     expect(svc.saveStep(ID, s.id, { to: null }, s.body.replace(/\r\n/g, '\n'), s.revision)).toMatchObject({ ok: true, changed: true });
@@ -167,45 +167,45 @@ describe('StoryboardService writes: reorder, createStep, deleteStep', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const accept = `${dir}/steps/accept-quote.md`;
+    const accept = `${dir}/steps/confirm-cart.md`;
     ws.write({
-      [accept]: ws.read(accept).replace('---\n\n## What', 'extensions:\n  - { id: quote-expired, when: Too late, then: Re-quote, continueAt: { kind: stay } }\n  - { id: no-funds, when: No funds, then: Stop, continueAt: { kind: end } }\n---\n\n## What'),
+      [accept]: ws.read(accept).replace('---\n\n## What', 'extensions:\n  - { id: cart-expired, when: Too late, then: Refill cart, continueAt: { kind: stay } }\n  - { id: no-funds, when: No funds, then: Stop, continueAt: { kind: end } }\n---\n\n## What'),
     });
     expect(detail(svc).steps[1].extensions.map((e) => e.label)).toEqual(['2a', '2b']);
-    const stepFiles = ['request-quote', 'accept-quote', 'route-to-market'].map((s) => [s, ws.read(`${dir}/steps/${s}.md`)]);
+    const stepFiles = ['fill-cart', 'confirm-cart', 'request-payment'].map((s) => [s, ws.read(`${dir}/steps/${s}.md`)]);
     const storyBefore = ws.read(`${dir}/story.md`);
 
-    const r = svc.reorder(ID, ['request-quote', 'route-to-market', 'accept-quote'], detail(svc).revision);
+    const r = svc.reorder(ID, ['fill-cart', 'request-payment', 'confirm-cart'], detail(svc).revision);
     expect(r).toMatchObject({ ok: true });
     const d = detail(svc);
-    expect(d.steps.map((s) => s.id)).toEqual(['request-quote', 'route-to-market', 'accept-quote']);
+    expect(d.steps.map((s) => s.id)).toEqual(['fill-cart', 'request-payment', 'confirm-cart']);
     expect(d.steps[2].extensions.map((e) => e.label)).toEqual(['3a', '3b']);
     expect(d.steps[1].extensions.map((e) => e.label)).toEqual(['2a']);
     for (const [s, text] of stepFiles) expect(ws.read(`${dir}/steps/${s}.md`)).toBe(text);
     const storyAfter = ws.read(`${dir}/story.md`);
     expect(storyAfter.replace(stepsBlock, '')).toBe(storyBefore.replace(stepsBlock, ''));
-    expect(storyAfter).toContain('steps:\n  - request-quote\n  - route-to-market\n  - accept-quote\n');
+    expect(storyAfter).toContain('steps:\n  - fill-cart\n  - request-payment\n  - confirm-cart\n');
   });
 
   it('reorder accepts only a permutation of the current steps', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup());
     const rev = detail(svc).revision;
-    for (const ids of [['request-quote', 'accept-quote'], ['request-quote', 'accept-quote', 'route-to-market', 'extra'], ['request-quote', 'request-quote', 'accept-quote'], ['a', 'b', 'c']]) {
+    for (const ids of [['fill-cart', 'confirm-cart'], ['fill-cart', 'confirm-cart', 'request-payment', 'extra'], ['fill-cart', 'fill-cart', 'confirm-cart'], ['a', 'b', 'c']]) {
       expect(svc.reorder(ID, ids, rev)).toMatchObject({ ok: false, code: 'invalid' });
     }
-    expect(svc.reorder(ID, ['route-to-market', 'accept-quote', 'request-quote'], 'stale')).toMatchObject({ ok: false, code: 'conflict' });
+    expect(svc.reorder(ID, ['request-payment', 'confirm-cart', 'fill-cart'], 'stale')).toMatchObject({ ok: false, code: 'conflict' });
   });
 
   it('createStep inserts after the given step, or at the end, with a unique slug and the house sections', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const r1 = svc.createStep(ID, 'Check limits', 'request-quote', detail(svc).revision);
+    const r1 = svc.createStep(ID, 'Check limits', 'fill-cart', detail(svc).revision);
     expect(r1).toMatchObject({ ok: true, stepId: 'check-limits' });
     const r2 = svc.createStep(ID, 'Check limits', null, detail(svc).revision);
     expect(r2).toMatchObject({ ok: true, stepId: 'check-limits-2' });
-    expect(detail(svc).steps.map((s) => s.id)).toEqual(['request-quote', 'check-limits', 'accept-quote', 'route-to-market', 'check-limits-2']);
+    expect(detail(svc).steps.map((s) => s.id)).toEqual(['fill-cart', 'check-limits', 'confirm-cart', 'request-payment', 'check-limits-2']);
     const text = ws.read(`${dir}/steps/check-limits.md`);
     expect(text).toMatch(/^---\nid: check-limits\ntitle: Check limits\nkind: system\n---\n/);
     expect(text).toContain('## What happens');
@@ -233,31 +233,31 @@ describe('StoryboardService writes: reorder, createStep, deleteStep', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const r = svc.deleteStep(ID, 'accept-quote', false, detail(svc).revision);
+    const r = svc.deleteStep(ID, 'confirm-cart', false, detail(svc).revision);
     expect(r).toMatchObject({ ok: true, deleted: [] });
-    expect(fs.existsSync(path.join(ws.root, dir, 'steps', 'accept-quote.md'))).toBe(true);
-    expect(fs.existsSync(path.join(ws.root, dir, 'assets', 'accept-quote.excalidraw.svg'))).toBe(true);
+    expect(fs.existsSync(path.join(ws.root, dir, 'steps', 'confirm-cart.md'))).toBe(true);
+    expect(fs.existsSync(path.join(ws.root, dir, 'assets', 'confirm-cart.excalidraw.svg'))).toBe(true);
     const d = detail(svc);
-    expect(d.steps.map((s) => s.id)).toEqual(['request-quote', 'route-to-market']);
-    expect(d.problems).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'orphan-step', stepId: 'accept-quote' })]));
+    expect(d.steps.map((s) => s.id)).toEqual(['fill-cart', 'request-payment']);
+    expect(d.problems).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'orphan-step', stepId: 'confirm-cart' })]));
   });
 
   it('delete with deleteAssets removes the step file and only the assets no other step uses', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const accept = `${dir}/steps/accept-quote.md`;
+    const accept = `${dir}/steps/confirm-cart.md`;
     ws.write({
       [`${dir}/assets/shared.png`]: Buffer.from([1]),
       [`${dir}/assets/own-ext.png`]: Buffer.from([2]),
       [accept]: ws.read(accept)
-        .replace('illustrations:\n  - src: accept-quote.excalidraw.svg\n    caption: Customer taps Buy\n', 'illustrations:\n  - src: accept-quote.excalidraw.svg\n  - src: shared.png\n')
+        .replace('illustrations:\n  - src: confirm-cart.excalidraw.svg\n    caption: Customer taps Buy\n', 'illustrations:\n  - src: confirm-cart.excalidraw.svg\n  - src: shared.png\n')
         .replace('---\n\n## What', 'extensions:\n  - { id: x, when: w, then: t, continueAt: { kind: end }, illustrations: [{ src: own-ext.png }] }\n---\n\n## What'),
-      [`${dir}/steps/request-quote.md`]: ws.read(`${dir}/steps/request-quote.md`).replace('kind: user\n', 'kind: user\nillustrations:\n  - src: shared.png\n'),
+      [`${dir}/steps/fill-cart.md`]: ws.read(`${dir}/steps/fill-cart.md`).replace('kind: user\n', 'kind: user\nillustrations:\n  - src: shared.png\n'),
     });
-    const r = svc.deleteStep(ID, 'accept-quote', true, detail(svc).revision);
+    const r = svc.deleteStep(ID, 'confirm-cart', true, detail(svc).revision);
     expect(r).toMatchObject({ ok: true });
-    expect((r as { deleted: string[] }).deleted.sort()).toEqual(['assets/accept-quote.excalidraw.svg', 'assets/own-ext.png', 'steps/accept-quote.md']);
+    expect((r as { deleted: string[] }).deleted.sort()).toEqual(['assets/confirm-cart.excalidraw.svg', 'assets/own-ext.png', 'steps/confirm-cart.md']);
     expect(fs.existsSync(path.join(ws.root, dir, 'assets', 'shared.png'))).toBe(true);
     expect(detail(svc).problems.filter((p) => p.code === 'orphan-step')).toEqual([]);
   });
@@ -266,7 +266,7 @@ describe('StoryboardService writes: reorder, createStep, deleteStep', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup());
     expect(svc.deleteStep(ID, 'ghost', false, detail(svc).revision)).toMatchObject({ ok: false, code: 'invalid' });
-    expect(svc.deleteStep(ID, 'accept-quote', false, 'stale')).toMatchObject({ ok: false, code: 'conflict' });
+    expect(svc.deleteStep(ID, 'confirm-cart', false, 'stale')).toMatchObject({ ok: false, code: 'conflict' });
   });
 });
 
@@ -278,20 +278,20 @@ describe('StoryboardService writes: create and read-only', () => {
     let svc: StoryboardService;
     ({ ws, svc } = setup());
     const rootId = svc.scan().roots[0].rootId;
-    const r = svc.create({ rootId, domain: 'order-lifecycle', title: 'Place and fill an order', lanes: LANES, stepTitles: ['Submit order', 'Fill arrives', 'Submit order'] });
-    expect(r).toMatchObject({ ok: true, id: 'place-and-fill-an-order' });
-    const dir = 'knowledge-base/storyboards/order-lifecycle/place-and-fill-an-order';
+    const r = svc.create({ rootId, domain: 'checkout', title: 'Pay for a cart', lanes: LANES, stepTitles: ['Submit order', 'Fill arrives', 'Submit order'] });
+    expect(r).toMatchObject({ ok: true, id: 'pay-for-a-cart' });
+    const dir = 'knowledge-base/storyboards/checkout/pay-for-a-cart';
     const story = ws.read(`${dir}/story.md`);
-    expect(story).toContain('id: place-and-fill-an-order\n');
+    expect(story).toContain('id: pay-for-a-cart\n');
     expect(story).toContain('status: draft\n');
     expect(story).toContain('## Summary');
     expect(fs.existsSync(path.join(ws.root, dir, 'assets'))).toBe(true);
-    const d = svc.detail('place-and-fill-an-order');
+    const d = svc.detail('pay-for-a-cart');
     if (!d.ok) throw new Error(d.message);
     expect(d.detail.steps.map((s) => [s.id, s.title])).toEqual([['submit-order', 'Submit order'], ['fill-arrives', 'Fill arrives'], ['submit-order-2', 'Submit order']]);
     expect(d.detail.lanes).toEqual(LANES);
     expect(d.detail.problems.filter((p) => p.severity === 'error')).toEqual([]);
-    expect(svc.scan().catalogue.map((s) => s.id)).toContain('place-and-fill-an-order');
+    expect(svc.scan().catalogue.map((s) => s.id)).toContain('pay-for-a-cart');
   });
 
   it('create uses the root templates when present', () => {
@@ -315,9 +315,9 @@ describe('StoryboardService writes: create and read-only', () => {
     expect(svc.create({ ...good, rootId: 'knowledge-base/storyboards' })).toMatchObject({ ok: false, code: 'invalid' });
     expect(svc.create({ ...good, rootId: 'ffffffffffff' })).toMatchObject({ ok: false, code: 'invalid' });
     expect(svc.create({ ...good, domain: '../escape' })).toMatchObject({ ok: false, code: 'invalid' });
-    expect(svc.create({ ...good, title: 'Buy gold mobile', domain: 'elsewhere' })).toMatchObject({ ok: false, code: 'exists' });
-    expect(svc.create({ ...good, title: 'Sell gold' })).toMatchObject({ ok: true });
-    expect(svc.create({ ...good, title: 'Sell gold' })).toMatchObject({ ok: false, code: 'exists' });
+    expect(svc.create({ ...good, title: 'Place order mobile', domain: 'elsewhere' })).toMatchObject({ ok: false, code: 'exists' });
+    expect(svc.create({ ...good, title: 'Return an order' })).toMatchObject({ ok: true });
+    expect(svc.create({ ...good, title: 'Return an order' })).toMatchObject({ ok: false, code: 'exists' });
     expect(svc.create({ ...good, stepTitles: [] })).toMatchObject({ ok: false, code: 'invalid' });
     expect(svc.create({ ...good, lanes: [{ id: 'A B', label: 'x', kind: 'actor' }] } as never)).toMatchObject({ ok: false, code: 'invalid' });
   });
@@ -352,9 +352,9 @@ describe('StoryboardService writes: illustrations and library', () => {
     let svc: StoryboardService;
     let dir: string;
     ({ ws, svc, dir } = setup());
-    const r = svc.saveIllustration(ID, 'route-to-market.excalidraw.svg', EXCALIDRAW_SVG);
-    expect(r).toEqual({ ok: true, name: 'route-to-market.excalidraw.svg', url: 'storyboard-asset://buy-gold-mobile/route-to-market.excalidraw.svg' });
-    expect(fs.readFileSync(path.join(ws.root, dir, 'assets', 'route-to-market.excalidraw.svg'), 'utf8')).toBe(EXCALIDRAW_SVG);
+    const r = svc.saveIllustration(ID, 'request-payment.excalidraw.svg', EXCALIDRAW_SVG);
+    expect(r).toEqual({ ok: true, name: 'request-payment.excalidraw.svg', url: 'storyboard-asset://place-order-mobile/request-payment.excalidraw.svg' });
+    expect(fs.readFileSync(path.join(ws.root, dir, 'assets', 'request-payment.excalidraw.svg'), 'utf8')).toBe(EXCALIDRAW_SVG);
     // the step does not reference it until the step itself is saved
     expect(detail(svc).steps[2].illustrations).toEqual([]);
   });

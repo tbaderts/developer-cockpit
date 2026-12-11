@@ -1,4 +1,4 @@
-// Generated Mermaid sequenceDiagram for a storyboard (source-spec §9.1). Derived, never edited.
+// Generated Mermaid sequenceDiagram for a storyboard (spec/06-storyboards.md §8). Derived, never edited.
 import type { ContinueAt, StoryboardDetail } from '../types/storyboards';
 import { extensionLabel, stepLabel } from './labels';
 

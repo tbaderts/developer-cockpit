@@ -7,7 +7,7 @@ export type Maturity = 'implemented' | 'partial' | 'planned';
 
 /** Something the project can do, built or planned (knowledge base `capabilities/`). */
 export interface Capability {
-  /** File name without `.md`, e.g. `order-capture`. */
+  /** File name without `.md`, e.g. `cart-checkout`. */
   id: string;
   title: string;
   description: string;

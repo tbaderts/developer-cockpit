@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
+import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import { AlertTriangle, Loader2, Save } from 'lucide-react';
 import { DOCUMENT_FILES } from '@shared/types/specTickets';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +10,7 @@ import { useDocEditorStore } from '@/stores/docEditor';
 
 /** Editor for the open stage document in the doc editor store (follows SpecEditor). */
 export function DocumentEditor() {
+  const fontSize = useEditorFontSize();
   const { doc, text, dirty, checking, conflict, saving, error, edit, save, reload, confirmLeave } = useDocEditorStore();
 
   const handleChange = useCallback((value: string | undefined) => {
@@ -62,7 +64,7 @@ export function DocumentEditor() {
           theme="vs-dark"
           options={{
             minimap: { enabled: false },
-            fontSize: 13,
+            fontSize,
             lineNumbers: 'on',
             scrollBeyondLastLine: false,
             wordWrap: 'on',

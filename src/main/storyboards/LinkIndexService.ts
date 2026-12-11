@@ -24,7 +24,7 @@ const TRANSITION = /^\s*([A-Za-z_][\w]*)\s*-->\s*([A-Za-z_][\w]*)\b/;
 
 /**
  * Valid link targets for storyboard steps, built from the contracts and the knowledge base and
- * cached until a source changes (source-spec §5.6). Unknown targets are warnings, never errors.
+ * cached until a source changes (spec/06-storyboards.md §7.1). Unknown targets are warnings, never errors.
  */
 export class LinkIndexService {
   private cache: LinkIndex | null = null;

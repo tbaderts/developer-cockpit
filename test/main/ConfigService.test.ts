@@ -31,7 +31,7 @@ describe('ConfigService contract paths', () => {
   });
 
   it('keeps custom contract paths and drops the removed API URL setting', async () => {
-    const custom = { openApiPaths: ['api/openapi', 'extra/openapi'], avroPaths: ['my/avro'], autoGenerate: false };
+    const custom = { openApiPaths: ['api/openapi', 'extra/openapi'], avroPaths: ['my/avro'] };
     writeSaved({ ...DEFAULT_CONFIG, specs: custom, infrastructure: { ...DEFAULT_CONFIG.infrastructure, omsCoreUrl: 'http://localhost:8090' } });
 
     const config = await new ConfigService(dir).load();
@@ -84,6 +84,66 @@ describe('ConfigService contract paths', () => {
     }
   });
 
+});
+
+describe('ConfigService removed settings (DC-0009)', () => {
+  let dir: string | undefined;
+  afterEach(() => {
+    if (dir) fs.rmSync(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
+  const file = () => path.join(dir!, 'config.json');
+  const writeSaved = (config: unknown) => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-config-'));
+    fs.writeFileSync(file(), JSON.stringify(config, null, 2));
+  };
+
+  it('drops the removed settings and keeps the rest (DC-0009)', async () => {
+    const saved = {
+      ...DEFAULT_CONFIG,
+      general: { ...DEFAULT_CONFIG.general, fontSize: 18, workspaces: ['C:/work/a'] },
+      scm: { defaultBranch: 'trunk', autoFetch: false, fetchIntervalSeconds: 60 },
+      knowledgeBase: { rootPath: 'handbook', additionalRoots: ['docs'], fileExtensions: ['.md'], excludePatterns: ['x'] },
+      specs: { openApiPaths: ['api'], avroPaths: ['avro'], autoGenerate: true },
+    };
+    writeSaved(saved);
+
+    const config = await new ConfigService(dir).load();
+    const onDisk = JSON.parse(fs.readFileSync(file(), 'utf8'));
+
+    for (const c of [config, onDisk]) {
+      expect(c.scm).toEqual({ defaultBranch: 'trunk' });
+      expect(c.knowledgeBase).toEqual({ rootPath: 'handbook', additionalRoots: ['docs'] });
+      expect(c.specs).toEqual({ openApiPaths: ['api'], avroPaths: ['avro'] });
+      expect(c.general).toMatchObject({ fontSize: 18, workspaces: ['C:/work/a'] });
+    }
+  });
+
+  it('a hand-edited non-object section does not discard the other settings (DC-0009)', async () => {
+    writeSaved({ ...DEFAULT_CONFIG, scm: 'x', general: { ...DEFAULT_CONFIG.general, fontSize: 18 } });
+
+    const config = await new ConfigService(dir).load();
+
+    expect(config.general.fontSize).toBe(18);
+  });
+
+  it('a file without removed settings is not rewritten (DC-0009)', async () => {
+    const saved = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    delete saved.scm.autoFetch;
+    delete saved.scm.fetchIntervalSeconds;
+    delete saved.knowledgeBase.fileExtensions;
+    delete saved.knowledgeBase.excludePatterns;
+    delete saved.specs.autoGenerate;
+    writeSaved(saved);
+    const old = new Date(Date.now() - 60_000);
+    fs.utimesSync(file(), old, old);
+    const before = fs.readFileSync(file(), 'utf8');
+
+    await new ConfigService(dir).load();
+
+    expect(fs.readFileSync(file(), 'utf8')).toBe(before);
+    expect(fs.statSync(file()).mtimeMs).toBe(old.getTime());
+  });
 });
 
 describe('ConfigService storyboards', () => {

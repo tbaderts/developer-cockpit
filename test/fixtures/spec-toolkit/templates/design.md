@@ -7,7 +7,7 @@
 ## Context
 
 <!-- FILL: How the relevant part of the system works today, with file references
-     (e.g. `oms-core/src/main/java/.../OrderAcceptCommandProcessor.java`). Name the closest existing
+     (e.g. `shop-api/src/main/java/.../CartCheckoutCommandProcessor.java`). Name the closest existing
      example this change will follow, and the knowledge-base specs you read. -->
 
 ## Approach
@@ -30,7 +30,7 @@
 
 ## Events & Messaging
 
-<!-- FILL: New or changed order_events entries (P-05), outbox messages and topics (P-06),
+<!-- FILL: New or changed cart_events entries (P-05), notification messages and topics (P-06),
      idempotency on the consumer side, ordering assumptions. "None — <reason>" if not applicable. -->
 
 ## Domain, State & Orchestration
@@ -57,7 +57,7 @@
 
 | AC | Level (unit / web-mvc / integration / e2e) | Test class#method | What it asserts |
 |---|---|---|---|
-| AC-1 | integration | OrderLifecycleIntegrationTest#… | … |
+| AC-1 | integration | CheckoutIntegrationTest#… | … |
 -->
 
 ## Policy Compliance
@@ -72,5 +72,5 @@
 
 ## Knowledge Base Updates
 
-<!-- FILL: Pages under oms-knowledge-base/ to update in this ticket (P-19), with a one-line summary
+<!-- FILL: Pages under shop-knowledge-base/ to update in this ticket (P-19), with a one-line summary
      each, or "None — <reason>". -->

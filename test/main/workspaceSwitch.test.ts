@@ -96,9 +96,9 @@ describe('workspace-bound IPC caches (DC-0002)', () => {
   }
 
   function project(ws: Workspace, name: string, id: string) {
-    fs.writeFileSync(path.join(ws.root, 'cockpit.yaml'), `project:\n  name: ${name}\nknowledgeBase:\n  root: oms-knowledge-base\n`);
-    fs.mkdirSync(path.join(ws.root, 'oms-knowledge-base', 'capabilities'), { recursive: true });
-    fs.writeFileSync(path.join(ws.root, 'oms-knowledge-base', 'capabilities', `${name}.md`), `---\ntitle: ${name} capability\n---\n# ${name}\n`);
+    fs.writeFileSync(path.join(ws.root, 'cockpit.yaml'), `project:\n  name: ${name}\nknowledgeBase:\n  root: shop-knowledge-base\n`);
+    fs.mkdirSync(path.join(ws.root, 'shop-knowledge-base', 'capabilities'), { recursive: true });
+    fs.writeFileSync(path.join(ws.root, 'shop-knowledge-base', 'capabilities', `${name}.md`), `---\ntitle: ${name} capability\n---\n# ${name}\n`);
     fs.writeFileSync(path.join(ws.root, `${name}.txt`), name);
     ws.writeTicket(`changes/${id}-thing`, ticketMeta(id, { title: `${name} ticket` }));
   }

@@ -91,12 +91,12 @@ describe('kb.ipc knowledge bases (SPEC-0083)', () => {
   it('kb:getBases returns the grouped tree (SPEC-0083)', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-ipc-bases-'));
     try {
-      const kbPath = path.join(root, 'oms-knowledge-base');
+      const kbPath = path.join(root, 'shop-knowledge-base');
       fs.mkdirSync(path.join(kbPath, 'domain'), { recursive: true });
       fs.writeFileSync(path.join(kbPath, 'domain', 'order.md'), doc('Order'));
       const wikiPath = path.join(root, 'openwiki');
-      fs.mkdirSync(path.join(wikiPath, 'oms-core'), { recursive: true });
-      fs.writeFileSync(path.join(wikiPath, 'oms-core', 'outbox.md'), doc('Outbox'));
+      fs.mkdirSync(path.join(wikiPath, 'shop-api'), { recursive: true });
+      fs.writeFileSync(path.join(wikiPath, 'shop-api', 'notifications.md'), doc('Notifications'));
       const configService = {
         getWorkspaceRoot: () => root,
         getKnowledgeBasePath: () => kbPath,
@@ -109,8 +109,8 @@ describe('kb.ipc knowledge bases (SPEC-0083)', () => {
       registerKbIpc(ipcMain, configService);
 
       expect(await invoke('kb:getBases')).toEqual([
-        { name: 'oms-knowledge-base', available: true, documentCount: 1, categories: [expect.objectContaining({ id: 'domain' })] },
-        { name: 'openwiki', available: true, documentCount: 1, categories: [expect.objectContaining({ id: 'openwiki/oms-core' })] },
+        { name: 'shop-knowledge-base', available: true, documentCount: 1, categories: [expect.objectContaining({ id: 'domain' })] },
+        { name: 'openwiki', available: true, documentCount: 1, categories: [expect.objectContaining({ id: 'openwiki/shop-api' })] },
         { name: 'later', available: false, documentCount: 0, categories: [] },
       ]);
     } finally {

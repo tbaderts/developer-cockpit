@@ -13,8 +13,8 @@ describe('storyboard fixtures', () => {
     const dir = ws.writeExample();
     const story = ws.read(`${dir}/story.md`);
     const fm = parse(story.split('---\n')[1]);
-    expect(fm.steps).toEqual(['request-quote', 'accept-quote', 'route-to-market']);
-    expect(fs.existsSync(path.join(ws.root, dir, 'assets', 'accept-quote.excalidraw.svg'))).toBe(true);
+    expect(fm.steps).toEqual(['fill-cart', 'confirm-cart', 'request-payment']);
+    expect(fs.existsSync(path.join(ws.root, dir, 'assets', 'confirm-cart.excalidraw.svg'))).toBe(true);
     expect(EXCALIDRAW_SVG).toContain('payload-type:application/vnd.excalidraw+json');
   });
 

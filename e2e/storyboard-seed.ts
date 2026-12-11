@@ -7,30 +7,30 @@ export const STORYBOARDS = path.join('knowledge-base', 'storyboards');
 
 /** Writes a small storyboard (two steps, one Excalidraw sketch) into a temporary workspace. */
 export function seedStoryboard(workspace: string): string {
-  const dir = path.join(workspace, STORYBOARDS, 'retail', 'buy-gold');
+  const dir = path.join(workspace, STORYBOARDS, 'retail', 'place-an-order');
   const files: Record<string, string> = {
     'story.md': [
       '---',
-      'id: buy-gold',
-      'title: Buy gold',
+      'id: place-an-order',
+      'title: Place an order',
       'domain: retail',
       'status: draft',
       'lanes:',
       '  - { id: customer, label: Customer, kind: actor }',
-      '  - { id: oms, label: OMS, kind: system }',
+      '  - { id: shop, label: Shop, kind: system }',
       'steps:',
-      '  - request-quote',
-      '  - accept-quote',
+      '  - fill-cart',
+      '  - confirm-cart',
       '---',
       '',
       '## Summary',
       '',
-      'The customer buys gold.',
+      'The customer places an order.',
       '',
     ].join('\n'),
-    'steps/request-quote.md': '---\nid: request-quote\ntitle: Request quote\nkind: user\nfrom: customer\nto: oms\n---\n\n## What happens\n\nThe customer asks for a price.\n',
-    'steps/accept-quote.md': '---\nid: accept-quote\ntitle: Accept quote\nkind: user\nfrom: customer\nto: oms\nillustrations:\n  - src: accept-quote.excalidraw.svg\n    caption: Customer taps Buy\n---\n\n## What happens\n\nThe customer accepts.\n',
-    'assets/accept-quote.excalidraw.svg': EXCALIDRAW_SVG,
+    'steps/fill-cart.md': '---\nid: fill-cart\ntitle: Fill cart\nkind: user\nfrom: customer\nto: shop\n---\n\n## What happens\n\nThe customer adds items to the cart.\n',
+    'steps/confirm-cart.md': '---\nid: confirm-cart\ntitle: Confirm cart\nkind: user\nfrom: customer\nto: shop\nillustrations:\n  - src: confirm-cart.excalidraw.svg\n    caption: Customer taps Buy\n---\n\n## What happens\n\nThe customer accepts.\n',
+    'assets/confirm-cart.excalidraw.svg': EXCALIDRAW_SVG,
   };
   for (const [rel, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });

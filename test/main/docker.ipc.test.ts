@@ -46,8 +46,8 @@ describe('docker.ipc', () => {
     const { ipcMain, invoke } = fakeIpcMain();
     const configService = fakeConfigService();
     const fakeExecFile = vi.fn((_cmd: string, args: string[], _opts: unknown, cb: (err: NodeJS.ErrnoException | null, stdout: string, stderr: string) => void) => {
-      if (args[0] === 'ps') return cb(null, JSON.stringify({ ID: 'abc', Names: 'oms-core', Image: 'oms-core:latest', State: 'running', Status: 'Up 5m', HealthStatus: 'healthy', Ports: '' }), '');
-      if (args[0] === 'stats') return cb(null, JSON.stringify({ ID: 'abc', Name: 'oms-core', CPUPerc: '0.5%', MemUsage: '100MiB / 8GiB' }), '');
+      if (args[0] === 'ps') return cb(null, JSON.stringify({ ID: 'abc', Names: 'shop-api', Image: 'shop-api:latest', State: 'running', Status: 'Up 5m', HealthStatus: 'healthy', Ports: '' }), '');
+      if (args[0] === 'stats') return cb(null, JSON.stringify({ ID: 'abc', Name: 'shop-api', CPUPerc: '0.5%', MemUsage: '100MiB / 8GiB' }), '');
       cb(null, '', '');
     });
     registerDockerIpc(ipcMain, { configService, execFile: fakeExecFile as never });
@@ -55,7 +55,7 @@ describe('docker.ipc', () => {
     const result = await invoke('docker:list');
     expect(result.ok).toBe(true);
     expect(result.containers).toHaveLength(1);
-    expect(result.containers[0].name).toBe('oms-core');
+    expect(result.containers[0].name).toBe('shop-api');
     expect(result.containers[0].cpu).toBe('0.5%');
   });
 

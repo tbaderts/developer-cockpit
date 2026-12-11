@@ -13,7 +13,7 @@ vi.mock('child_process', async (importOriginal) => {
   return { ...actual, spawnSync: vi.fn(actual.spawnSync) };
 });
 
-const SOURCE = 'oms-core/src/main/java/OrderCaptureService.java';
+const SOURCE = 'shop-api/src/main/java/CheckoutService.java';
 const lines = (n: number, tag = 'v1') => Array.from({ length: n }, (_, i) => `line ${i + 1} ${tag}`).join('\n') + '\n';
 
 function setup() {
@@ -28,11 +28,11 @@ function setup() {
 
 function card(commit: string, extra: Record<string, unknown> = {}) {
   return stringify({
-    id: 'buy-gold-mobile',
+    id: 'place-order-mobile',
     kb_links: ['/domain/order.md'],
     evidence: {
-      repos: [{ module: 'oms-core', commit }],
-      sources: [{ module: 'oms-core', path: 'src/main/java/OrderCaptureService.java', line: 10, end_line: 20, label: 'capture' }],
+      repos: [{ module: 'shop-api', commit }],
+      sources: [{ module: 'shop-api', path: 'src/main/java/CheckoutService.java', line: 10, end_line: 20, label: 'capture' }],
     },
     ...extra,
   });
@@ -43,7 +43,7 @@ function scanOne(ws: StoryboardWorkspace) {
   const evidence = new EvidenceService({ workspaceRoot: ws.root, kbPath });
   const svc = new StoryboardService({ workspaceRoot: ws.root, kbPath, config: DEFAULT_STORYBOARDS_CONFIG, evaluateCard: evidence.evaluator() });
   const result = svc.scan();
-  return { svc, summary: result.catalogue.find((s) => s.id === 'buy-gold-mobile')!, result };
+  return { svc, summary: result.catalogue.find((s) => s.id === 'place-order-mobile')!, result };
 }
 
 const editLine = (text: string, n: number) => text.split('\n').map((l, i) => (i === n - 1 ? `${l} changed` : l)).join('\n');
@@ -73,9 +73,9 @@ describe('EvidenceService', () => {
     ws.git('commit', '-q', '-am', 'touch cited lines');
     const { svc, summary } = scanOne(ws);
     expect(summary.drift).toBe('drifted');
-    const detail = svc.detail('buy-gold-mobile');
+    const detail = svc.detail('place-order-mobile');
     if (!detail.ok) throw new Error(detail.message);
-    expect(detail.detail.evidence?.sources[0]).toMatchObject({ module: 'oms-core', line: 10, endLine: 20, drift: 'drifted' });
+    expect(detail.detail.evidence?.sources[0]).toMatchObject({ module: 'shop-api', line: 10, endLine: 20, drift: 'drifted' });
     expect(detail.detail.evidence?.repos[0].drift).toBe('drifted');
   });
 
@@ -104,7 +104,7 @@ describe('EvidenceService', () => {
     ws.write({ [`${dir}/story.card.yaml`]: card('deadbeef') });
     const { summary, svc } = scanOne(ws);
     expect(summary).toMatchObject({ drift: 'unknown', brokenEvidence: true });
-    const d = svc.detail('buy-gold-mobile');
+    const d = svc.detail('place-order-mobile');
     if (!d.ok) throw new Error(d.message);
     expect(d.detail.evidence?.issues.map((i) => i.kind)).toContain('unknown-commit');
   });
@@ -123,14 +123,14 @@ describe('EvidenceService', () => {
     let dir: string;
     let commit: string;
     ({ ws, dir, commit } = setup());
-    ws.write({ [`${dir}/story.card.yaml`]: card(commit, { kb_links: ['/domain/order.md', '/requirements/use-cases/UC-OMS-001.md'] }) });
+    ws.write({ [`${dir}/story.card.yaml`]: card(commit, { kb_links: ['/domain/order.md', '/requirements/use-cases/UC-SHOP-001.md'] }) });
     const { summary, svc } = scanOne(ws);
     expect(summary.brokenEvidence).toBe(true);
-    const d = svc.detail('buy-gold-mobile');
+    const d = svc.detail('place-order-mobile');
     if (!d.ok) throw new Error(d.message);
     expect(d.detail.evidence?.kbLinks).toEqual([
       { path: '/domain/order.md', exists: true },
-      { path: '/requirements/use-cases/UC-OMS-001.md', exists: false },
+      { path: '/requirements/use-cases/UC-SHOP-001.md', exists: false },
     ]);
     expect(d.detail.evidence?.issues).toEqual([expect.objectContaining({ kind: 'kb-link-missing' })]);
   });
@@ -141,9 +141,9 @@ describe('EvidenceService', () => {
     ({ ws, dir, commit } = setup());
     ws.write({ [`${dir}/story.card.yaml`]: card(commit) });
     const { svc } = scanOne(ws);
-    expect(svc.backlinks('/domain/order.md')).toEqual([{ id: 'buy-gold-mobile', title: 'Buy gold via mobile app' }]);
-    expect(svc.backlinks('domain/order.md')).toEqual([{ id: 'buy-gold-mobile', title: 'Buy gold via mobile app' }]);
-    expect(svc.backlinks('FR-001')).toEqual([{ id: 'buy-gold-mobile', title: 'Buy gold via mobile app' }]);
+    expect(svc.backlinks('/domain/order.md')).toEqual([{ id: 'place-order-mobile', title: 'Place an order via mobile app' }]);
+    expect(svc.backlinks('domain/order.md')).toEqual([{ id: 'place-order-mobile', title: 'Place an order via mobile app' }]);
+    expect(svc.backlinks('FR-001')).toEqual([{ id: 'place-order-mobile', title: 'Place an order via mobile app' }]);
     expect(svc.backlinks('FR-002')).toEqual([]);
   });
 
@@ -153,7 +153,7 @@ describe('EvidenceService', () => {
     ({ ws, dir, commit } = setup());
     ws.write({ [`${dir}/story.card.yaml`]: card(commit) });
     const evidence = new EvidenceService({ workspaceRoot: ws.root, kbPath: path.join(ws.root, 'knowledge-base'), gitTimeoutMs: 1 });
-    const result = evidence.evaluate({ id: 'x', evidence: { repos: [{ module: 'oms-core', commit }], sources: [{ module: 'oms-core', path: 'src/main/java/OrderCaptureService.java', line: 1 }] } });
+    const result = evidence.evaluate({ id: 'x', evidence: { repos: [{ module: 'shop-api', commit }], sources: [{ module: 'shop-api', path: 'src/main/java/CheckoutService.java', line: 1 }] } });
     expect(result.drift).toBe('unknown');
     expect(result.brokenEvidence).toBe(false);
     expect(result.evidence?.issues.map((i) => i.kind)).not.toContain('unknown-commit');
@@ -167,7 +167,7 @@ describe('EvidenceService', () => {
   it('evaluates many sources with a bounded number of git processes, each with its own drift', () => {
     let commit: string;
     ({ ws } = setup());
-    const OTHER = 'oms-core/src/main/java/ExecutionService.java';
+    const OTHER = 'shop-api/src/main/java/PaymentService.java';
     ws.write({ [OTHER]: lines(40) });
     ws.git('add', '.');
     ws.git('commit', '-q', '-m', 'other');
@@ -176,14 +176,14 @@ describe('EvidenceService', () => {
     ws.git('commit', '-q', '-am', 'touch both');
 
     const sources = [
-      ...Array.from({ length: 6 }, (_, i) => ({ module: 'oms-core', path: 'src/main/java/OrderCaptureService.java', line: 10 + i, end_line: 20 })),
-      { module: 'oms-core', path: 'src/main/java/ExecutionService.java', line: 1, end_line: 10 },
-      { module: 'oms-core', path: 'src/main/java/Gone.java', line: 1 },
+      ...Array.from({ length: 6 }, (_, i) => ({ module: 'shop-api', path: 'src/main/java/CheckoutService.java', line: 10 + i, end_line: 20 })),
+      { module: 'shop-api', path: 'src/main/java/PaymentService.java', line: 1, end_line: 10 },
+      { module: 'shop-api', path: 'src/main/java/Gone.java', line: 1 },
     ];
     const evidence = new EvidenceService({ workspaceRoot: ws.root, kbPath: path.join(ws.root, 'knowledge-base') });
     const spawn = vi.mocked(spawnSync);
     spawn.mockClear();
-    const result = evidence.evaluate({ id: 'x', evidence: { repos: [{ module: 'oms-core', commit }], sources } });
+    const result = evidence.evaluate({ id: 'x', evidence: { repos: [{ module: 'shop-api', commit }], sources } });
     const gitCalls = spawn.mock.calls.filter(([cmd]) => cmd === 'git').length;
 
     expect(result.evidence?.sources.map((s) => s.drift)).toEqual([...Array(6).fill('drifted'), 'current', 'missing']);

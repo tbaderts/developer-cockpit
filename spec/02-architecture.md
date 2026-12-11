@@ -115,7 +115,7 @@ subscribers (`useEventBus`).
 | `connection:status` | server, event bus | A client connected or the connection dropped. |
 | `ai:message`, `ai:tool-call`, `ai:tool-result`, `ai:done`, `ai:error` | AI | Streaming events of an assistant or KB-chat run, scoped by `runId`. |
 
-The types are in `src/shared/types/events.ts`, which also declares `config:changed`, `kb:updated` and `git:changed`; nothing sends those today. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; other views re-read when they open or on Refresh. Actions never travel over the WebSocket: they go
+The types are in `src/shared/types/events.ts`; each one has a sender in the table above. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; other views re-read when they open or on Refresh. Actions never travel over the WebSocket: they go
 through IPC, so nothing that connects to the port can change anything.
 
 ## Configuration
@@ -137,7 +137,7 @@ Both are described in [04 · Data model](04-data-model.md).
 |---|---|
 | `npm run dev` | Copies the Excalidraw assets, starts Vite on port 5180 and Electron with the compiled main process. |
 | `npm run build` | `tsc -p tsconfig.node.json` (main) and `vite build` (renderer) into `dist/`. |
-| `npm run package` | Build, then installers with electron-builder (`electron-builder.yml`, NSIS on Windows) into `release/`. |
+| `npm run package` | Build, then installers with electron-builder (`electron-builder.yml`, NSIS on Windows) into `release/`. The app id is `io.github.tbaderts.developer-cockpit` (also the shortcuts' AppUserModelID, so a taskbar pin from an older build may need re-pinning once). `nsis.guid` is pinned to the GUID of the previous id, so a new installer upgrades an existing install in place. Settings do not depend on either: they stay in `~/.developer-cockpit/`. |
 | `npm test` | Vitest: `test/main/` (node), `test/renderer/` (jsdom), `test/shared/`, `test/docs/`; then the `.perf.test` files. |
 | `npm run typecheck` | Both tsconfig projects, no emit. |
 | `npm run test:e2e` | Build, then Playwright against the built Electron app (`e2e/`). |
