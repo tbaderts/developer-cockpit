@@ -1,5 +1,6 @@
 appId: com.oms.developer-cockpit
 productName: Developer Cockpit
+copyright: Copyright (c) 2026 Toni Badertscher
 directories:
   output: release
   buildResources: build

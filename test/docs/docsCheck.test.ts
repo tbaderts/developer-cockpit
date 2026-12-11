@@ -62,6 +62,26 @@ describe('docs-check rules on fixtures', () => {
     expect(check(dir)[0].message).toContain('## Architecture');
   });
 
+  it('SECTIONS and MISSING report a missing License section, link or file', () => {
+    // Line endings as a Windows checkout (core.autocrlf) gives them, so the cases hold in CI too.
+    const crlf = (text: string) => text.replace(/\r?\n/g, '\r\n');
+    const noSection = fixture((write, read) => write('README.md', crlf(read('README.md')).replace(/\r?\n## License\r?\n[\s\S]*$/, '\r\n')));
+    expect(rules(check(noSection))).toEqual(['README.md [SECTIONS]']);
+    expect(check(noSection)[0].message).toContain('## License');
+    expect(runCli(['--root', noSection]).code).toBe(1);
+
+    const noLink = fixture((write, read) => write('README.md', crlf(read('README.md')).replace('[MIT](LICENSE).', 'MIT.')));
+    expect(rules(check(noLink))).toEqual(['README.md [SECTIONS]']);
+    expect(check(noLink)[0].message).toContain('does not link LICENSE');
+    expect(runCli(['--root', noLink]).code).toBe(1);
+
+    const noFile = fixture(() => {});
+    fs.rmSync(path.join(noFile, 'LICENSE'));
+    expect(rules(check(noFile)).sort()).toEqual(['LICENSE [MISSING]', 'README.md [LINKS]']);
+    expect(check(noFile).find((e) => e.rule === 'MISSING')?.message).toContain('LICENSE');
+    expect(runCli(['--root', noFile]).code).toBe(1);
+  });
+
   it('svgProblems accepts the house style and rejects unsafe SVGs', () => {
     expect(svgProblems(GOOD_SVG())).toEqual([]);
     expect(svgProblems(GOOD_SVG('', '<style>@media (prefers-color-scheme: dark) { text { fill: #fff } }</style><text>a</text>'))).toEqual([]);
@@ -181,7 +201,9 @@ describe('docs-check on this repository', () => {
   it('the repository passes docs-check', () => {
     expect(check(REPO).map((e) => `${e.file} [${e.rule}]: ${e.message}`)).toEqual([]);
     expect(CONFIG.readme.minSvg).toBeGreaterThanOrEqual(3);
-    expect(CONFIG.readme.sections).toEqual(['Overview', 'Architecture', 'Features', 'Getting started', 'Configuration', 'Documentation', 'Development workflow']);
+    expect(CONFIG.readme.sections).toEqual(['Overview', 'Architecture', 'Features', 'Getting started', 'Configuration', 'Documentation', 'Development workflow', 'License']);
+    expect(CONFIG.readme.sectionLinks).toEqual({ License: 'LICENSE' });
+    expect(CONFIG.required).toContain('LICENSE');
   });
 
   it('CI runs docs-check in its own job', () => {

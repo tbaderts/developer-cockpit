@@ -1,0 +1,58 @@
+# Verification — DC-0008: Send or remove the unused event types
+
+> **Is the goal really met?** Every claim here must point to evidence: a passing test, a file in
+> `evidence/`, a command output. "Looks right" is not evidence. The gate requires every AC to be
+> PASS, every policy reviewed, fresh automated evidence, and the verdict `GOAL MET`.
+
+## Acceptance Criteria Results
+
+<!-- FILL: one row per AC from the proposal. Evidence = test class#method that ran and passed in
+     the latest `spec verify` (check build/test-results), plus anything else observed. Result is
+     PASS, FAIL or PARTIAL; anything other than PASS sends the ticket back to implement.
+
+| AC | Criterion (short) | Evidence | Result |
+|---|---|---|---|
+| AC-1 | … | `OrderLifecycleIntegrationTest#…` (evidence/oms-core-1.log) | PASS |
+-->
+
+## Goal Assessment
+
+<!-- FILL: Re-read the Goal in ticket.md. Would the requester agree it is met, in spirit and not
+     only by the letter of the ACs? Name any gap between the goal and what the ACs captured, and
+     what is left out on purpose. -->
+
+## Policy Review
+
+<!-- For each policy: PASS, N/A (with reason) or EXCEPTION (only if the design declared it).
+     Answer the policy's review questions against the actual diff
+     (`git diff $(git merge-base main HEAD)`), not against the design. -->
+
+| Policy | Title | Result | Notes |
+|---|---|---|---|
+| P-01 | The cockpit stays project-neutral | <!-- FILL --> | |
+| P-02 | Infrastructure views are read-only unless a decision says otherwise | <!-- FILL --> | |
+| P-03 | The renderer reaches the system only through preload IPC | <!-- FILL --> | |
+| P-04 | External commands run without a shell, with validated arguments | <!-- FILL --> | |
+| P-05 | IPC handlers resolve to typed results and never throw | <!-- FILL --> | |
+| P-06 | Settings and contracts evolve compatibly | <!-- FILL --> | |
+| P-07 | Test first, every acceptance criterion is proven by an automated test | <!-- FILL --> | |
+| P-08 | Simplicity and dependencies | <!-- FILL --> | |
+| P-09 | Documentation follows behaviour | <!-- FILL --> | |
+
+## Independent Review
+
+<!-- FILL: Summary of the spec-reviewer agent's findings. For each one: fixed (how), or rejected
+     (why it is not a real problem). Unresolved blocking findings mean GOAL NOT MET. -->
+
+## Automated Evidence
+
+<!-- FILL: Summary of evidence/last-run.json: when it ran, modules, each command with exit code,
+     and policy-check result. -->
+
+## Follow-ups
+
+<!-- Optional: work discovered but out of scope, filed as new tickets. -->
+
+## Verdict
+
+Verdict: <!-- FILL: GOAL MET | GOAL NOT MET -->

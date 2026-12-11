@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Electron-34-47848F" alt="Electron 34">
   <img src="https://img.shields.io/badge/React-19-61DAFB" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6" alt="TypeScript 5">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT"></a>
 </p>
 
 ## Overview
@@ -180,3 +181,8 @@ every pull request: typecheck, unit tests, perf tests, a production build, and t
 check, which keeps this README and [spec/](spec/README.md) in step with the code (every view and
 every `cockpit.yaml` key documented, links and diagrams valid). Run it locally with
 `node scripts/docs-check/docs-check.mjs`; see [scripts/docs-check](scripts/docs-check/README.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Toni Badertscher. You may use, copy, modify and distribute the code,
+provided the copyright notice and the licence text stay in copies.

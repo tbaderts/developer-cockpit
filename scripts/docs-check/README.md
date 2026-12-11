@@ -19,8 +19,8 @@ What each rule looks at is set in [`docs-check.config.json`](docs-check.config.j
 
 | Rule | Fails when |
 |---|---|
-| `MISSING` | A configured file (the README, a source file, the docs index) does not exist. |
-| `SECTIONS` | The README lacks one of the required `##` sections. |
+| `MISSING` | A configured file (the README, a source file, the docs index) or a file listed in `required` (`LICENSE`) does not exist. |
+| `SECTIONS` | The README lacks one of the required `##` sections (`readme.sections`), or a section in `readme.sectionLinks` does not link its file (`## License` must link `LICENSE`). |
 | `SVG-COUNT` | The README embeds fewer than `readme.minSvg` repository-local SVGs. |
 | `SVG-RULES` | An SVG embedded in the README or `spec/*.md` is not well-formed, has no `viewBox`, or contains a script, `foreignObject`, `<image>`, an `on…=` handler or an external `href`, or has no background (it must read on light and dark themes). |
 | `LINKS` | A relative link, image or reference-style definition (`[label]: path`) in a checked document points at a file that does not exist, or differs from it in case (which works on Windows but breaks on GitHub). Links in code blocks and external links are skipped. |

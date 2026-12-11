@@ -9,9 +9,12 @@
       "Getting started",
       "Configuration",
       "Documentation",
-      "Development workflow"
-    ]
+      "Development workflow",
+      "License"
+    ],
+    "sectionLinks": { "License": "LICENSE" }
   },
+  "required": ["LICENSE"],
   "views": { "source": "src/renderer/stores/navigation.ts", "section": "Features" },
   "configKeys": { "source": "src/shared/projectConfig.ts", "section": "Configuration" },
   "docsIndex": { "dir": "spec", "index": "spec/README.md", "cockpitYaml": "cockpit.yaml" },

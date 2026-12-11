@@ -41,3 +41,7 @@ Run `npm install`. See [the docs](spec/README.md#documents).
 ## Development workflow
 
 Tests and CI.
+
+## License
+
+[MIT](LICENSE).

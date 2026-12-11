@@ -5,57 +5,90 @@
 
 ## Why
 
-<!-- FILL: The problem or opportunity in 3–8 sentences. Who is affected (traders, ops, downstream
-     systems)? What evidence is there (incident, spec gap, data, user request)? What happens if we
-     do nothing? Link the ticket Goal and any knowledge-base page it relates to. -->
+The ticket Goal asks for licensing information in the oms, knowledge-server and developer-cockpit
+repositories, using a very open, permissive licence such as MIT. Today developer-cockpit has none:
+
+- there is no `LICENSE` file at the root;
+- `package.json` has no `license` field (`npm` reports it as unlicensed);
+- the README does not say under which terms the code may be used;
+- `electron-builder.yml` sets no `copyright`, so the installer and the app's file properties carry
+  none.
+
+Without a licence the code is "all rights reserved" by default. Nobody can legally reuse, fork or
+contribute to it, even though the repository is public on GitHub, and GitHub shows no licence in the
+sidebar. With MIT, anyone may use, copy, modify and distribute the code, provided the copyright
+notice stays in copies.
+
+This ticket covers the developer-cockpit repository only; oms and knowledge-server have their own
+workflows and get their own tickets there.
 
 ## What Changes
 
-<!-- FILL: Bullet list of observable changes in behaviour, API, messages, data or UI.
-     Prefix breaking changes with **BREAKING** and name who they break. -->
+- A `LICENSE` file at the repository root with the standard MIT License text (as published by the
+  Open Source Initiative), with the copyright line `Copyright (c) 2026 Toni Badertscher`.
+- `package.json` declares `"license": "MIT"` (an SPDX identifier, which npm and GitHub read).
+- `electron-builder.yml` sets `copyright: Copyright (c) 2026 Toni Badertscher`, so installers and
+  the Windows executable's properties carry the notice.
+- README.md gets a `## License` section that names the MIT License and links `LICENSE`, and an MIT
+  badge next to the existing badges.
+- The documentation check requires the `## License` section and the `LICENSE` file, so they cannot
+  silently disappear.
+
+No behaviour, IPC, settings or data change.
 
 ## Scope
 
 ### In scope
 
-<!-- FILL: What this ticket delivers. -->
+- The licence file, the `package.json` field, the installer copyright, the README section and
+  badge, and the documentation-check rule for this repository.
 
 ### Out of scope
 
-<!-- FILL: Explicit non-goals and things deferred to later tickets. Being clear here keeps the
-     agent from gold-plating. -->
+- Licences for the oms and knowledge-server repositories (their own tickets in those repositories,
+  under the same terms).
+- Licence headers in individual source files (MIT does not need them; the root `LICENSE` covers the
+  repository).
+- A third-party notices file for the dependencies bundled into the packaged app (`node_modules` in
+  the installer), and licence-compliance scanning of dependencies. Worth a follow-up if the app is
+  distributed as an installer.
+- A contribution policy (CONTRIBUTING, DCO or CLA).
+- The application id `com.oms.developer-cockpit` (DC-0006).
 
 ## Acceptance Criteria
 
-<!-- One criterion per bullet, numbered AC-1, AC-2, …, in the form
-       - **AC-n** — Given <context>, when <action>, then <observable outcome>.
-     Rules:
-       * Objectively testable by an automated test, with no judgement needed.
-       * Observable from outside the unit (API response, persisted state, event in order_events,
-         message on a topic, metric, log line), not "the code uses X".
-       * Cover the unhappy paths: invalid input, illegal state transition, duplicate delivery,
-         concurrency conflict, where relevant.
-       * Include non-functional criteria (latency, throughput, observability) when the change
-         affects them, with a number and how it is measured. -->
-
-- **AC-1** — <!-- FILL: Given …, when …, then … -->
+- **AC-1** — Given the repository, when the root `LICENSE` file is read, then its text equals the
+  standard MIT License text with `Copyright (c) 2026 Toni Badertscher` as the copyright line, apart
+  from line endings and trailing whitespace.
+- **AC-2** — Given `package.json`, when it is parsed, then its `license` field is exactly `MIT`.
+- **AC-3** — Given `electron-builder.yml`, when it is parsed, then its `copyright` field is
+  `Copyright (c) 2026 Toni Badertscher`, the same holder and year as `LICENSE`.
+- **AC-4** — Given README.md, when the documentation check runs on the repository, then it finds a
+  `## License` section that links to `LICENSE`, and exits 0.
+- **AC-5** — Given a fixture repository whose README has no `## License` section, or which has no
+  `LICENSE` file, when the documentation check runs, then it reports a finding naming the missing
+  section or file and exits 1.
 
 ## Impact
 
 | Area | Impact |
 |---|---|
-| Modules | <!-- FILL: e.g. oms-contracts, oms-core (also run `spec set DC-0005 modules …`) --> |
-| Contracts (OpenAPI / Avro) | <!-- FILL: none, or which spec/schema and whether additive --> |
-| Data (tables, migrations) | <!-- FILL --> |
-| Events / Kafka topics | <!-- FILL --> |
-| Consumers (oms-ui, downstream) | <!-- FILL --> |
-| Knowledge base | <!-- FILL: pages that will need updating --> |
+| Modules | developer-cockpit |
+| Contracts (OpenAPI / Avro) | none |
+| Data (tables, migrations) | none |
+| Events / Kafka topics | none |
+| Consumers (oms-ui, downstream) | none; anyone using the code gains the right to under MIT terms |
+| Knowledge base | README.md (new License section and badge), `scripts/docs-check/README.md` (rule table), `spec/README.md` unaffected |
 
 ## Open Questions
 
-<!-- List each question as one of:
-       - [open] question                      ← the gate fails while any of these remain
-       - [resolved] question → answer
-       - [deferred] question → why it is safe to defer
-     On autopilot, do not block on a question you can answer with a reasonable, reversible
-     assumption: record it as [resolved] with "assumption: …". Write "None." if there are none. -->
+- [resolved] Which licence? → MIT, as the Goal asks ("a very open, permissive license such as
+  MIT").
+- [resolved] Who is the copyright holder, and which year? → assumption: Toni Badertscher (the
+  ticket owner and the only commit author in the history), year 2026. Easy to change before
+  release; say so at approval if it should be an organisation or a year range.
+- [resolved] Do oms and knowledge-server belong in this ticket? → No: each repository has its own
+  spec workflow, so each gets its own ticket with the same licence and holder.
+- [deferred] Third-party notices for bundled dependencies in the installer → safe to defer: MIT
+  for this repository's own code does not depend on it, and nothing is distributed as an installer
+  yet.

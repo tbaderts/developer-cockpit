@@ -1,6 +1,7 @@
 {
   "name": "developer-cockpit",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Developer Cockpit - Unified workbench for spec-driven development",
   "main": "dist/main/index.js",
   "scripts": {

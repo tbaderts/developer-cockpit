@@ -4,8 +4,9 @@
  * repository's tools/docs-check (SPEC-0117) without dependencies, plus rules for this repository.
  *
  * Rules (each finding is printed as `ERROR <file> [<RULE>]: <message>`):
- * - MISSING      a configured file (README, source, index, cockpit.yaml) does not exist
- * - SECTIONS     a required `##` section of the README is missing (case-insensitive prefix match)
+ * - MISSING      a configured file (README, source, index, cockpit.yaml) or a `required` file does not exist
+ * - SECTIONS     a required `##` section of the README is missing (case-insensitive prefix match), or
+ *                a section named in `readme.sectionLinks` does not link its file
  * - SVG-COUNT    the README embeds fewer repository-local SVGs than required
  * - SVG-RULES    an embedded SVG is malformed, scriptable, references outside itself, embeds
  *                raster data or would be unreadable in a dark theme
@@ -267,6 +268,12 @@ export function checkRepo(root, config) {
       for (const s of readme.sections ?? []) {
         if (!heads.some((h) => h.startsWith(s.toLowerCase()))) err(readme.file, 'SECTIONS', `missing section "## ${s}"`);
       }
+      // A section that must link a given file (e.g. License → LICENSE); a missing section is reported above.
+      for (const [s, target] of Object.entries(readme.sectionLinks ?? {})) {
+        if (!heads.some((h) => h.startsWith(s.toLowerCase()))) continue;
+        const linked = linksOf(sectionText(readmeText, s)).some((l) => resolveLink(readme.file, l.target) === target);
+        if (!linked) err(readme.file, 'SECTIONS', `the "## ${s}" section does not link ${target}`);
+      }
       const svgs = localSvgs(readme.file, readmeText);
       if (svgs.length < (readme.minSvg ?? 0)) {
         err(readme.file, 'SVG-COUNT', `embeds ${svgs.length} repository-local SVG(s), needs at least ${readme.minSvg}`);
@@ -314,6 +321,11 @@ export function checkRepo(root, config) {
         if (re.test(line)) err(file, 'RETIRED', `line ${i + 1} mentions retired term "${term}"`);
       }
     });
+  }
+
+  // Files that must exist (e.g. LICENSE).
+  for (const p of config.required ?? []) {
+    if (!exists(p)) err(p, 'MISSING', `required file ${p} does not exist`);
   }
 
   // Files that must not exist.
