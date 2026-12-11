@@ -1,6 +1,6 @@
 name: CI
 
-# Typecheck, tests and a production build on every push to main and every pull request.
+# Typecheck, tests, a production build and the documentation check on every push to main and every pull request.
 # The jobs depend on each other (needs:), so the cockpit's Builds view shows them as a graph.
 
 on:
@@ -65,3 +65,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+  # Structural documentation check (DC-0004): README sections and diagrams, links, retired terms,
+  # every view and cockpit.yaml key documented. No dependencies, so no npm ci.
+  docs:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/docs-check/docs-check.mjs

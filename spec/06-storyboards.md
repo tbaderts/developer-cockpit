@@ -1,6 +1,7 @@
-# 11 - Storyboards (Process Journeys)
+# 06 · Storyboards
 
-> **Status:** Built in SPEC-0014 · **Date:** 2026-10-29 · **Group:** Knowledge
+The Storyboards view (Knowledge group) shows end-to-end process journeys. This page describes what
+the cockpit implements.
 
 A storyboard answers the question *how does this process actually run?* for people who may never
 read the code: operations leads, analysts, new joiners and workshop participants. It is an ordered
@@ -11,9 +12,6 @@ and out, and alternate paths.
 The business journey is the primary artefact. Sequence diagrams, the HTML handout and the
 presentation are **generated** from it, so nothing is maintained twice. Storyboards are plain files
 reviewed in git: there is no database.
-
-The original requirements, as supplied, are in
-`specs/changes/SPEC-0014-…/source-spec.md`. This page describes what the cockpit implements.
 
 ---
 
@@ -32,20 +30,20 @@ The original requirements, as supplied, are in
 
 ---
 
-## 2. Example in the repository
+## 2. An example
 
-`oms-knowledge-base/storyboards/order-lifecycle/place-and-fill-order/`: *Place and fill a client
-order*.
+The examples on this page use an online shop's checkout (the project of
+[`examples/cockpit.yaml`](../examples/cockpit.yaml)): `knowledge-base/storyboards/checkout/check-out-basket/`,
+*Check out a basket*.
 
 | # | Step | Hand-off | Kind |
 |---|---|---|---|
-| 1 | Trader submits a new order | Trader → OMS | user |
-| 2 | OMS publishes the order to the venue | OMS → Exchange simulator | system |
-| 3 | The venue accepts the order (alternate path 3a: the venue rejects it) | Exchange simulator → OMS | external |
-| 4 | Fills arrive from the venue (alternate path 4a: a partial fill keeps the order LIVE) | Exchange simulator → OMS | external |
-| 5 | The fill shows up on the trade blotter | OMS → Trade blotter | system |
+| 1 | The customer checks out the basket | Customer → Web shop | user |
+| 2 | The web shop places the order | Web shop → Shop API | system |
+| 3 | The payment provider authorises the card (alternate path 3a: the card is declined) | Payment provider → Shop API | external |
+| 4 | The customer sees the confirmation | Shop API → Customer | system |
 
-Its evidence card pins `oms-core`, `oms-exchange-simulator` and `oms-streaming-service`.
+Its evidence card pins the `api` and `web` folders of the shop's repository.
 
 ---
 
@@ -61,7 +59,7 @@ Its evidence card pins `oms-core`, `oms-exchange-simulator` and `oms-streaming-s
 | Electron end-to-end tests | `@playwright/test` (dev only) | Drives the built app: lazy loading, protocol, PDF |
 
 Not used: MDXEditor (the editor is Monaco source plus a live preview), React Flow (no free-form
-graph is needed), an AI SDK (one `fetch` call is enough).
+graph is needed). AI assists use the cockpit's AI SDK seam (see [05 · AI](05-ai.md)).
 
 ---
 
@@ -172,11 +170,11 @@ Two toggles, as buttons or keys, start from the reader's layers:
 ### 5.1 Layout
 
 ```text
-oms-knowledge-base/storyboards/            default root; roots are configurable (§10)
+knowledge-base/storyboards/               default root; roots are configurable (§10)
   README.md
   _templates/story.md, step.md            placeholders {{id}}, {{title}}, {{domain}}
-  _library/oms-storyboard.excalidrawlib   person, phone frame, desktop window, service box, OMS box,
-                                          venue / exchange, back-office ledger, document, envelope
+  _library/storyboard.excalidrawlib       the stencil library (storyboards.library in cockpit.yaml):
+                                          person, phone frame, desktop window, service box, …
   <domain>/                               domain folders may be nested
     <storyboard-id>/                      a folder is a storyboard when it contains story.md
       story.md
@@ -185,8 +183,8 @@ oms-knowledge-base/storyboards/            default root; roots are configurable 
       assets/<name>.excalidraw.svg        also .svg, .png, .jpg, .jpeg, .webp (read-only)
 ```
 
-- `storyboards/` is **outside the OKF bundle**: `tools/okf-check` and the cockpit's
-  knowledge-base view skip it.
+- A `storyboards/` folder at the knowledge-base root has its own view: the Knowledge Base view
+  skips it, and a knowledge-base checker should too.
 - Storyboard, step, extension and lane ids, and asset file stems, are slugs
   (`^[a-z0-9][a-z0-9-]{0,63}$`).
 - A storyboard id is unique across all roots. A duplicate makes **both** folders scan errors.
@@ -197,19 +195,22 @@ oms-knowledge-base/storyboards/            default root; roots are configurable 
 
 ```markdown
 ---
-id: place-and-fill-order
-title: Place and fill a client order
-domain: order-lifecycle
+id: check-out-basket
+title: Check out a basket
+domain: checkout
 status: draft                  # draft | stable | deprecated
-owner: oms-team
-tags: [order-lifecycle, exchange-simulator]
+owner: shop-team
+tags: [checkout, payments]
 lanes:
-  - { id: trader, label: Trader, kind: actor }          # actor | channel | system | external
-  - { id: oms-core, label: OMS, kind: system }
-  - { id: exchange, label: Exchange simulator, kind: external }
+  - { id: customer, label: Customer, kind: actor }        # actor | channel | system | external
+  - { id: web, label: Web shop, kind: channel }
+  - { id: api, label: Shop API, kind: system }
+  - { id: psp, label: Payment provider, kind: external }
 steps:
-  - submit-order
-  - publish-order
+  - check-out
+  - place-order
+  - authorise-payment
+  - confirm
 ---
 
 ## Summary
@@ -225,37 +226,37 @@ Unknown front-matter keys are kept on every save.
 
 ```markdown
 ---
-id: venue-accepts                 # must equal the file name
-title: The venue accepts the order
+id: authorise-payment             # must equal the file name
+title: The payment provider authorises the card
 kind: external                    # user | system | external | manual
-from: exchange
-to: oms-core
+from: psp
+to: api
 illustrations:
-  - src: venue-accepts.excalidraw.svg      # a flat file name in assets/, never a path
-    caption: The simulator acknowledges
+  - src: authorise-payment.excalidraw.svg  # a flat file name in assets/, never a path
+    caption: The provider approves the charge
 links:
-  api: [oms-cmd-api#OrderAcceptCmd]        # <spec file>#<operationId or command type>
-  events: [OrderMessage]                   # Avro record names
-  states: ["UNACK -> LIVE"]                # from the order-state diagram
-  requirements: [FR-027]
+  api: [shop#authorisePayment]             # <spec file>#<operationId or command type>
+  events: [PaymentAuthorised]              # Avro record names
+  states: ["PENDING -> PAID"]              # from knowledgeBase.stateDiagramDoc
+  requirements: [FR-012]
 in:
-  - name: Order message                    # case-insensitive matching key
-    shape: "OrderMessage on oms_orders"    # free text, not a schema
-    origin: { kind: step, ref: publish-order }
+  - name: Payment request                  # case-insensitive matching key
+    shape: "amount, currency, card token"  # free text, not a schema
+    origin: { kind: step, ref: place-order }
     # or { kind: extension, ref: <step>/<ext> } | { kind: external, lane: <lane> }
     #  | { kind: external, label: <text> } | { kind: unknown }
 out:
-  - name: Live order
-  - name: Audit entry
+  - name: Paid order
+  - name: Receipt
     final: true                            # deliberately leaves the journey
 extensions:
-  - id: venue-rejects
-    when: The venue decides to reject the order
-    then: The OMS moves the order to REJ and keeps the reason.
+  - id: card-declined
+    when: The provider declines the card
+    then: The order stays PENDING and the customer is asked for another card.
     continueAt: { kind: end }              # { kind: stay } | { kind: step, step: <later step> } | { kind: end }
     illustrations: []
     in: []
-    out: [{ name: Reject reason, final: true }]
+    out: [{ name: Decline reason, final: true }]
 ---
 
 ## What happens          (stands alone; presentation mode shows only this)
@@ -272,20 +273,20 @@ Extensions are one level deep. A jump goes only to a **later** step, because loo
 ## 6. Evidence and provenance (`story.card.yaml`)
 
 ```yaml
-id: place-and-fill-order
-title: "Place and fill a client order"          # the card wins for title, description, status, tags
+id: check-out-basket
+title: "Check out a basket"                      # the card wins for title, description, status, tags
 description: "…"
-kb_links: [/capabilities/order-capture.md]       # must exist in the knowledge base
+kb_links: [/capabilities/checkout.md]            # must exist in the knowledge base
 evidence:
   repos:
-    - module: oms-core                           # a module folder of this repository
+    - module: api                                # a folder of this repository
       commit: "8dc1ced"                          # always quoted
   sources:
-    - module: oms-core
-      path: src/main/java/org/example/oms/service/command/OrderCreateCommandProcessor.java
+    - module: api
+      path: src/payments/authorise.ts
       line: 64
       end_line: 88
-      label: "order capture"
+      label: "payment authorisation"
 verified:
   - by: human:reviewer-id                        # only after walking the process end to end
     at: 2026-10-21T00:00:00Z
@@ -311,10 +312,10 @@ verified:
 | Service | Responsibility |
 |---|---|
 | `StoryboardService` | `scan`, `detail`, writes, revision tokens, watcher echo suppression, `storyboards:changed` |
-| `LinkIndexService` | Link targets from `oms-contracts` (operation ids and command types, Avro records), `domain/order-state.md` and the FR/NFR files; cached until a source changes |
+| `LinkIndexService` | Link targets from the contracts in `specs.openApiPaths` and `specs.avroPaths` (operation ids and command types, Avro records), the `stateDiagram` in `knowledgeBase.stateDiagramDoc`, and the FR/NFR files; cached until a source changes |
 | `EvidenceService` | Trust, drift and `kb_links` per card, cached per `HEAD` |
 | `StoryboardExportService` | Mermaid and standalone HTML |
-| `StoryboardAiService` + `AnthropicAdapter` | Optional assists (§9) |
+| `StoryboardAiService` + `SdkAdapter` | Optional assists (§9), through the cockpit's AI provider seam |
 | `svgSafety.checkSvg` / `assets.resolveAsset` | SVG reject rules and safe asset serving |
 
 ### 7.2 IPC (`window.cockpit.storyboards.*`)
@@ -417,8 +418,8 @@ throw across IPC.
 
 ## 9. AI assists (optional)
 
-Enabled only when `ai.provider` is `anthropic` and the API key variable (`ai.apiKeyEnvVar`) is set.
-All assists return **proposals** that the user applies to the editor draft; no assist writes a file,
+Enabled when the configured AI provider is usable: a key for `anthropic` or `openai`, a base URL
+for `local` (see [05 · AI](05-ai.md)). All assists return **proposals** that the user applies to the editor draft; no assist writes a file,
 and the service has no file-system access.
 
 - **Draft prose.** Markdown with the three house sections, from the title, lanes, links and up to
@@ -435,12 +436,13 @@ The prompt is capped at 12 000 characters and carries no file paths and no other
 
 ## 10. Configuration and CI
 
-`CockpitConfig.storyboards`, editable in Settings → Knowledge Base:
+The roots come from `cockpit.yaml` → `storyboards.roots` when the project states them, otherwise
+from the personal settings (`storyboards` in `config.json`, editable in Settings → Knowledge Base):
 
 | Key | Default |
 |---|---|
 | `enabled` | `true` |
-| `roots` | `["oms-knowledge-base/storyboards"]` (workspace-relative; `*` matches one folder level) |
+| `roots` | `<knowledge base>/storyboards` (workspace-relative; `*` matches one folder level) |
 | `maxSourceBytes` | 1 MiB |
 | `maxAssetBytes` | 512 KiB |
 | `writable` | `true` |
@@ -449,8 +451,8 @@ The prompt is capped at 12 000 characters and carries no file paths and no other
 and `_WRITABLE` override the saved values. A configuration change clears the catalogue and the link
 index and rescans.
 
-Content gate, in `developer-cockpit`. It uses the defaults plus the environment and ignores the
-personal config:
+The content gate runs from the cockpit's folder on a workspace. It uses the workspace's
+`cockpit.yaml` (or the defaults) plus the environment and ignores the personal config:
 
 ```bash
 npm run check:storyboards              # fails on scan errors, error-level problems, broken evidence
@@ -472,9 +474,9 @@ npm run check:storyboards -- --strict  # also on warnings, drift and unevidenced
 ## 12. Out of scope
 
 Arbitrary branching, loops and nested alternate paths; real-time co-editing and comments (use
-pull requests); replaying live order events against a journey; AI-generated sketches; PPTX; a
-database; fuzzy search over prose; a WYSIWYG Markdown editor; exposing storyboards through
-`oms-mcp-server` (a planned follow-up).
+pull requests); replaying live events against a journey; AI-generated sketches; PPTX; a
+database; fuzzy search over prose; a WYSIWYG Markdown editor; serving storyboards to AI agents
+through an MCP server.
 
 ## 13. Tests
 
@@ -487,14 +489,5 @@ database; fuzzy search over prose; a WYSIWYG Markdown editor; exposing storyboar
   - the round trip from the wizard to the exports;
   - the PDF export.
 
-## 14. History
-
-This page replaces the draft of 2026-10-21. Compared with that draft:
-
-- **Status values** are now `draft / stable / deprecated`.
-- **Exceptions** are structured alternate paths, no longer a prose section.
-- **Illustration paths** are flat file names.
-- **New:** data annotations, evidence cards with drift, revision tokens, SVG reject rules,
-  session-storage drafts and the CI content gate.
-- **Story-level links** are superseded by the card's `kb_links`; an existing key is kept on save
-  but not interpreted.
+A `links` key in `story.md` from early versions is kept on save but not interpreted; the card's
+`kb_links` replaced it.

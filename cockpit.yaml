@@ -6,7 +6,7 @@ project:
   description: Electron desktop app for spec tickets, knowledge base, contracts, storyboards, Git, Docker and Kubernetes
 
 knowledgeBase:
-  # The cockpit's original design documents.
+  # The cockpit's design and reference documents (spec/README.md).
   root: spec
 
 specs:

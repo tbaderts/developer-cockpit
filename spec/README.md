@@ -1,21 +1,32 @@
-# Developer Cockpit - Generic Blueprint Specification
+# Developer Cockpit · design and reference
 
-A comprehensive, architecture-agnostic specification for building a **Developer Cockpit**: a unified browser-based (or desktop) workbench that consolidates spec-driven development, knowledge base browsing, infrastructure monitoring, AI-assisted code sessions, and incident investigation into a single interface.
+How the cockpit is built and how each part behaves, in more depth than the
+[repository README](../README.md). These documents describe the code as it is; when the code
+changes, the document that describes it changes in the same ticket (architecture policy P-09).
 
-This spec is designed so that an AI agent (or human team) can bootstrap a complete implementation from scratch on any technology stack (Electron, Tauri, web app, etc.).
+This folder is also the cockpit's own knowledge base: the repository's `cockpit.yaml` sets
+`knowledgeBase.root: spec`, so opening this repository in the cockpit shows these pages in the
+Knowledge Base view. Not to be confused with [`specs/`](../specs/README.md), which holds the spec
+workflow's tickets, policies and engine.
 
 ## Documents
 
-| Document | Purpose |
-|----------|---------|
-| [01-vision.md](./01-vision.md) | Product vision, goals, target users, principles |
-| [02-information-architecture.md](./02-information-architecture.md) | Navigation structure, views, layout patterns |
-| [03-features.md](./03-features.md) | Detailed feature specifications for every view |
-| [04-backend-services.md](./04-backend-services.md) | Backend service catalogue, APIs, responsibilities |
-| [05-data-model.md](./05-data-model.md) | Data model, configuration, persistence strategy |
-| [06-realtime.md](./06-realtime.md) | Real-time update architecture (WebSocket/SSE) |
-| [07-ai-integration.md](./07-ai-integration.md) | AI features: sessions, investigator, explainers |
-| [08-extension-points.md](./08-extension-points.md) | Plugin system, custom views, adapters |
-| [09-tech-stack-options.md](./09-tech-stack-options.md) | Reference architectures for Web, Electron, Tauri |
-| [10-implementation-guide.md](./10-implementation-guide.md) | Phased build plan with task checklists |
-| [11-storyboards.md](./11-storyboards.md) | Storyboards: end-to-end process journeys with sketches, prose, data, alternate paths and evidence (built in SPEC-0014) |
+| Document | What it covers |
+|---|---|
+| [01 · Overview](01-overview.md) | Purpose, goals, design principles and non-goals. |
+| [02 · Architecture](02-architecture.md) | Electron layers, window layout, IPC, the service catalogue, events, configuration, build and tests, adding a view. |
+| [03 · Views](03-views.md) | Every view in sidebar order: what it shows, what it does, which `cockpit.yaml` keys it reads. |
+| [04 · Data model](04-data-model.md) | The files the cockpit reads and writes: `cockpit.yaml`, personal settings, spec tickets, knowledge-base documents, requirements, API Explorer files. |
+| [05 · AI](05-ai.md) | Providers, keys, the AI Assistant, the knowledge-base chat, storyboard assists, usage. |
+| [06 · Storyboards](06-storyboards.md) | Process journeys: user experience, storage model, evidence and drift, backend, exports, configuration. |
+
+Diagrams are in [`images/`](images/), hand-written SVG checked by the documentation check
+([`scripts/docs-check`](../scripts/docs-check/README.md)).
+
+## History
+
+The cockpit was first built inside an order management system repository from a technology-neutral
+blueprint. When it moved to its own repository and became project-neutral, the parts of that
+blueprint that were never built, or only applied to that system, were removed (DC-0004); Git
+history keeps them. The tickets that built the cockpit before then (SPEC-0002 … SPEC-0085) are in
+that repository's spec archive.

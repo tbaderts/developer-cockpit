@@ -1,0 +1,160 @@
+# 02 · Architecture
+
+![Developer Cockpit architecture](images/architecture.svg)
+
+## Layers
+
+The cockpit is one Electron app with the usual three layers. Each layer has its own folder and
+tsconfig.
+
+| Layer | Folder | Runs as | Responsibility |
+|---|---|---|---|
+| Main process | `src/main/` | Node (CommonJS, `tsconfig.node.json`) | Services, IPC handlers, the file watcher, the event WebSocket, the window and the menu. Everything that touches files, processes or the network. |
+| Preload | `src/main/preload.ts` | Isolated bridge | Exposes `window.cockpit.<area>.<method>`, each a thin `ipcRenderer.invoke` of one channel. |
+| Renderer | `src/renderer/` | Chromium, sandboxed (`tsconfig.json`, Vite) | React 19 views in `views/<area>/`, zustand stores in `stores/`, helpers in `lib/`, UI parts in `components/`. |
+| Shared | `src/shared/` | Both | Types of every IPC call and event (`types/`), the `cockpit.yaml` schema (`projectConfig.ts`), parsers used on both sides. |
+
+The window is created with `contextIsolation`, `sandbox` and no `nodeIntegration`. The renderer's
+Content Security Policy allows scripts only from the app itself, WebSocket connections only to
+`ws://127.0.0.1:*`, and images from the app, `data:` and the `storyboard-asset:` scheme. Monaco is
+bundled (`src/renderer/lib/monaco.ts`), never loaded from a CDN. Mermaid is loaded on first use.
+
+Electron was chosen over a web app because the cockpit runs local CLIs (`git`, `docker`, `kubectl`,
+the spec CLI), watches the workspace and keeps secrets with the OS account; a browser would need
+a local server for all of that anyway.
+
+## Window layout
+
+- **Sidebar**: the 16 views in five groups (Development, Source Control, Knowledge,
+  Infrastructure, System), declared once in `src/renderer/stores/navigation.ts` → `NAV_ITEMS`.
+  It collapses to icons. One view is shown at a time; stores keep each view's state while you
+  switch.
+- **Content area**: the active view. Views with a list and a detail use a master-detail layout;
+  wider views (Spec Tickets, Storyboards) use the whole area with a side rail.
+- **Status bar**: the event connection, the workspace root, the signals indicator (unseen
+  spec-ticket signals; a click opens the Dashboard) and the workspace selector (project name and
+  GitHub `owner/name`).
+- **Command palette**: Ctrl/Cmd+K, fuzzy search over the views and the storyboard commands (open, new, present).
+- **Menu**: hidden until Alt is pressed. The Help menu lists the project's `links` from
+  `cockpit.yaml`.
+- **Themes**: light, dark or system, as CSS variables in `src/renderer/styles/globals.css`.
+
+## IPC
+
+Each area has an `ipc/<area>.ipc.ts` in the main process that registers `ipcMain.handle('<area>:<method>', …)`
+handlers (the Kubernetes area's channels are `k8s:*`, the key store's `ai:keys:*`). `preload.ts` binds them to `window.cockpit.<area>.<method>`, and
+`src/shared/types/ipc.ts` types the whole API.
+
+| `window.cockpit.…` | Handler file | Service(s) |
+|---|---|---|
+| `config` | `config.ipc.ts` | `ConfigService`, `ProjectConfigService` |
+| `workspaces` | `workspaces.ipc.ts` | `WorkspacesService`, `workspaceSwitch.ts` |
+| `kb` | `kb.ipc.ts` | `KbService`, `OkfCli` |
+| `requirements` | `requirements.ipc.ts` | `RequirementsService` |
+| `fs` | `fs.ipc.ts` | `FsService` |
+| `git` | `git.ipc.ts` | `GitService` (simple-git) |
+| `ci` | `ci.ipc.ts` | `CiService`, `GitHubActionsProvider`, `CiTokenStore` |
+| `specs` | `specs.ipc.ts` | `SpecsService`, `CodeGenService` (Contracts) |
+| `specTickets` | `specTickets.ipc.ts` | `SpecTicketsService`, `SpecCli` |
+| `apiExplorer` | `apiExplorer.ipc.ts` | `ApiCatalogService`, `ApiTemplateService`, `ApiHistoryService`, `HttpRequestService` |
+| `storyboards` | `storyboards.ipc.ts` | `src/main/storyboards/*` |
+| `ai` (with `ai.keys`) | `ai.ipc.ts`, `aiKeys.ipc.ts` | `src/main/ai/*` |
+| `docker` | `docker.ipc.ts` | `DockerService`, `DockerFreshness` |
+| `k8s` | `kubernetes.ipc.ts` | `KubernetesService` |
+| `monitor` | `monitor.ipc.ts` | `MonitorService` |
+| `shell` | `shell.ipc.ts` | opens URLs and files with the OS |
+| `events` | `events.ipc.ts` | tells the renderer the event WebSocket URL |
+
+Rules every handler follows (architecture policies P-03 … P-05):
+
+- **Typed results, no throws.** A service returns `{ ok, code?, message?, … }` or a typed value,
+  logs failures with an `[area]` prefix, and the view shows the reason.
+- **No shell.** CLIs run through `execFile`/`spawn` with an argument list, with timeouts, behind
+  an injectable runner so tests use fakes. Values from the renderer, labels or files are validated
+  before they become arguments.
+- **Paths stay inside.** File services resolve paths against the workspace (or the configured
+  roots) and refuse anything that escapes them.
+
+## Services
+
+| Service | File | Responsibility |
+|---|---|---|
+| `ConfigService` | `services/ConfigService.ts` | Loads and saves the personal `config.json`, fills defaults, lays the project's `cockpit.yaml` settings over it, resolves the workspace root. |
+| `ProjectConfigService` | `services/ProjectConfigService.ts` | Reads and validates `cockpit.yaml` (zod schema in `src/shared/projectConfig.ts`); re-reads it when it changes; never throws. |
+| `WorkspacesService` | `services/WorkspacesService.ts` | The repositories the workspace selector offers. A switch rebinds every service, the watcher and the menu, then reloads the window (`workspaceSwitch.ts`). |
+| `WatcherService` | `services/WatcherService.ts` | chokidar on `specs/changes`, `specs/archive`, the knowledge bases, `cockpit.yaml`, the project's `watch` list and storyboard roots; debounces and broadcasts events. |
+| `SpecTicketsService`, `SpecCli` | `services/` | Lists and reads tickets through `spec list/status/gate --json`, runs workflow actions, saves stage documents and ticks tasks with conflict checks. |
+| `KbService`, `OkfCli` | `services/` | Scans the knowledge base and additional roots, builds the folder and type trees, searches with Fuse.js; runs the project's knowledge-base checker. |
+| `RequirementsService` | `services/RequirementsService.ts` | Reads capabilities, use cases, actors and requirements from the folders in `kbLayout.ts`. |
+| `SpecsService`, `CodeGenService` | `services/` | Contract files under `specs.openApiPaths` / `specs.avroPaths`: list, validate, save, parse the domain model; run the project's `codegen` commands. |
+| `ApiCatalogService`, `ApiTemplateService`, `ApiHistoryService`, `HttpRequestService` | `services/` | API Explorer: operations and schemas from `apiExplorer.apis`, `.http` templates, request history, sending requests. |
+| `FsService` | `services/FsService.ts` | Workspace file tree and file contents for the File Explorer. |
+| `GitService` | `services/GitService.ts` | Status, log, diffs, branches; create, check out and delete branches. |
+| `CiService`, `GitHubActionsProvider`, `CiTokenStore` | `services/ci/` | GitHub Actions runs, jobs, workflow graphs and logs for the `origin` repository; the encrypted CI token. `CiProvider` is the seam for other providers. |
+| `DockerService`, `DockerFreshness` | `services/` | Containers, stats and logs from the `docker` CLI; image age and staleness against compose build contexts. |
+| `KubernetesService` | `services/KubernetesService.ts` | Contexts, nodes, namespaces, pods, deployments, services and pod logs through `kubectl`. |
+| `MonitorService` | `services/MonitorService.ts` | Health checks (`http`, `spring-actuator`, `tcp`), Prometheus queries and `/metrics` scrapes for the Monitoring view. |
+| Storyboards | `src/main/storyboards/` | Scan, parse, write, evidence and drift, link index, exports, SVG safety, AI assists. See [06 · Storyboards](06-storyboards.md). |
+| AI | `src/main/ai/` | Provider adapters, the assistant's tool loop, MCP tools, KB chat, encrypted keys, usage. See [05 · AI](05-ai.md). |
+
+`src/main/index.ts` creates the services, registers every IPC area and owns the window.
+
+## Events
+
+The main process pushes events to the renderer over a WebSocket bound to `127.0.0.1`
+(`src/main/websocket/server.ts`, port 9321 or `COCKPIT_WS_PORT`). It is a broadcast: every
+connected client gets every event, and there are no client-to-server messages. The renderer's
+event bus (`src/renderer/lib/event-bus.ts`) connects, reconnects after a drop, and dispatches to
+subscribers (`useEventBus`).
+
+| Event | Sent by | When |
+|---|---|---|
+| `file:changed`, `file:created`, `file:deleted` | `WatcherService` | A watched file changed (debounced 300 ms per path). |
+| `specs:tickets-changed` | `WatcherService` | Anything under `specs/changes` or `specs/archive` changed; one event per burst. |
+| `storyboards:changed` | storyboards | A storyboard root changed, or its configuration did. |
+| `connection:status` | server, event bus | A client connected or the connection dropped. |
+| `ai:message`, `ai:tool-call`, `ai:tool-result`, `ai:done`, `ai:error` | AI | Streaming events of an assistant or KB-chat run, scoped by `runId`. |
+
+The types are in `src/shared/types/events.ts`, which also declares `config:changed`, `kb:updated` and `git:changed`; nothing sends those today. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; other views re-read when they open or on Refresh. Actions never travel over the WebSocket: they go
+through IPC, so nothing that connects to the port can change anything.
+
+## Configuration
+
+Two sources, merged by `ConfigService`:
+
+- **`cockpit.yaml`** in the workspace: what the project is (knowledge base, spec CLI, contracts,
+  code generators, APIs, services to monitor, links). Committed with the project. Settings it states
+  are read-only in Settings.
+- **`~/.developer-cockpit/config.json`**: the user's own settings (workspace root and saved
+  workspaces, theme, AI provider, Docker and Kubernetes options). Override the folder with
+  `COCKPIT_CONFIG_DIR`.
+
+Both are described in [04 · Data model](04-data-model.md).
+
+## Build, test and packaging
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Copies the Excalidraw assets, starts Vite on port 5180 and Electron with the compiled main process. |
+| `npm run build` | `tsc -p tsconfig.node.json` (main) and `vite build` (renderer) into `dist/`. |
+| `npm run package` | Build, then installers with electron-builder (`electron-builder.yml`, NSIS on Windows) into `release/`. |
+| `npm test` | Vitest: `test/main/` (node), `test/renderer/` (jsdom), `test/shared/`, `test/docs/`; then the `.perf.test` files. |
+| `npm run typecheck` | Both tsconfig projects, no emit. |
+| `npm run test:e2e` | Build, then Playwright against the built Electron app (`e2e/`). |
+| `npm run check:storyboards` | The storyboard content gate (see [06 · Storyboards](06-storyboards.md)). |
+| `node scripts/docs-check/docs-check.mjs` | The documentation check (see [`scripts/docs-check`](../scripts/docs-check/README.md)). |
+
+CI (`.github/workflows/ci.yml`) runs typecheck, unit tests, perf tests, the build and the
+documentation check on every push to `main` and every pull request.
+
+## Adding a view
+
+Follow an existing one end to end, for example Docker or Kubernetes:
+
+1. Types in `src/shared/types/<area>.ts` and the channels in `ipc.ts`.
+2. A service in `src/main/services/` with an injectable runner, returning typed results.
+3. `src/main/ipc/<area>.ipc.ts`, registered in `index.ts`, and the bridge in `preload.ts`.
+4. A store in `src/renderer/stores/<area>.ts` and the view in `src/renderer/views/<area>/`.
+5. A `NAV_ITEMS` entry. The documentation check then requires the view in the README's Features
+   section, and P-09 asks for its section in [03 · Views](03-views.md).
+6. Tests in `test/main/` and `test/renderer/`.

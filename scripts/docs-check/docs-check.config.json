@@ -1,0 +1,51 @@
+{
+  "readme": {
+    "file": "README.md",
+    "minSvg": 3,
+    "sections": [
+      "Overview",
+      "Architecture",
+      "Features",
+      "Getting started",
+      "Configuration",
+      "Documentation",
+      "Development workflow"
+    ]
+  },
+  "views": { "source": "src/renderer/stores/navigation.ts", "section": "Features" },
+  "configKeys": { "source": "src/shared/projectConfig.ts", "section": "Configuration" },
+  "docsIndex": { "dir": "spec", "index": "spec/README.md", "cockpitYaml": "cockpit.yaml" },
+  "svgDocs": ["README.md", "spec/*.md"],
+  "linkChecked": [
+    "README.md",
+    "spec/**/*.md",
+    "specs/project.md",
+    "specs/policies/architecture-policies.md",
+    "scripts/docs-check/README.md"
+  ],
+  "liveDocs": [
+    "README.md",
+    "spec/**/*.md",
+    "specs/project.md",
+    "specs/policies/architecture-policies.md",
+    "examples/cockpit.yaml"
+  ],
+  "retiredTerms": [
+    "Flight Deck",
+    "Investigator",
+    "Message Bus",
+    "Roadmap",
+    "SCM Browser",
+    "oms-core",
+    "oms-contracts",
+    "oms-knowledge-base",
+    "oms-mcp-server",
+    "omsCoreUrl",
+    "OmsHttpService",
+    "UBS",
+    "secrets.env",
+    "missions.json",
+    "Tauri"
+  ],
+  "absent": ["spec/disclaim.txt"]
+}

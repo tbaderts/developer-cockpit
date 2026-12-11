@@ -1,0 +1,6 @@
+project:
+  name: Fixture
+
+knowledgeBase:
+  # the docs folder
+  root: spec

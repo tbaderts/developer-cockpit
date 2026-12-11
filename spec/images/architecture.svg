@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="Developer Cockpit architecture: an Electron app whose React renderer reaches the system only through the preload bridge. The main process holds the services, reads the project's files and cockpit.yaml, runs git, docker, kubectl and the spec CLI, calls GitHub, AI providers, MCP servers and Prometheus, keeps personal settings in the user's home folder, and pushes events to the renderer over a loopback WebSocket.">
+  <title>Developer Cockpit architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="700" fill="#FFFFFF"/>
+
+  <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" fill="#334155">
+    <text x="40" y="46" font-size="22" font-weight="700" fill="#0F172A">Developer Cockpit · architecture</text>
+    <text x="40" y="68" font-size="13" fill="#64748B">One Electron app. The renderer never touches the system: every file, command and request goes through typed preload IPC to the main process.</text>
+
+    <!-- Project workspace -->
+    <rect x="30" y="92" width="262" height="420" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="48" y="120" font-size="15" font-weight="700" fill="#0F172A">Project workspace</text>
+    <text x="48" y="139" font-size="12" fill="#64748B">the Git repository you open</text>
+    <g font-size="12.5">
+      <rect x="46" y="154" width="230" height="44" rx="8" fill="#EFF6FF" stroke="#2563EB"/>
+      <text x="58" y="172" font-weight="700" fill="#1D4ED8">cockpit.yaml</text>
+      <text x="58" y="189" fill="#475569">what to show, run and monitor</text>
+      <rect x="46" y="208" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="58" y="226" font-weight="600">specs/</text>
+      <text x="58" y="243" fill="#475569">tickets and the project's spec CLI</text>
+      <rect x="46" y="262" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="58" y="280" font-weight="600">Knowledge base</text>
+      <text x="58" y="297" fill="#475569">Markdown, requirements, storyboards</text>
+      <rect x="46" y="316" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="58" y="334" font-weight="600">Contracts</text>
+      <text x="58" y="351" fill="#475569">OpenAPI, Avro, .http templates</text>
+      <rect x="46" y="370" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="58" y="388" font-weight="600">Source files</text>
+      <text x="58" y="405" fill="#475569">File Explorer, Git diffs</text>
+      <rect x="46" y="424" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="58" y="442" font-weight="600">.git</text>
+      <text x="58" y="459" fill="#475569">status, log, branches, origin</text>
+    </g>
+    <text x="48" y="494" font-size="11.5" fill="#64748B">watched with chokidar; changes refresh views</text>
+
+    <!-- Personal settings -->
+    <rect x="30" y="540" width="262" height="128" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="48" y="566" font-size="15" font-weight="700" fill="#0F172A">Personal settings</text>
+    <g font-size="12" fill="#475569">
+      <text x="48" y="588">~/.developer-cockpit/</text>
+      <text x="60" y="607">config.json · theme, workspaces, AI</text>
+      <text x="60" y="625">AI keys, ci-token.json (OS-encrypted)</text>
+      <text x="60" y="643">API Explorer history, AI usage</text>
+    </g>
+
+    <!-- Electron app -->
+    <rect x="330" y="92" width="540" height="576" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+    <text x="348" y="118" font-size="15" font-weight="700" fill="#0F172A">Electron app</text>
+
+    <!-- Renderer -->
+    <rect x="348" y="132" width="504" height="122" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="362" y="155" font-size="14" font-weight="700">Renderer</text>
+    <text x="436" y="155" font-size="12" fill="#64748B">React 19 · zustand stores · Tailwind · Monaco · Mermaid</text>
+    <g font-size="12" font-weight="600">
+      <rect x="362" y="170" width="152" height="30" rx="6" fill="#EFF6FF" stroke="#2563EB"/>
+      <text x="438" y="190" text-anchor="middle" fill="#1D4ED8">Development</text>
+      <rect x="524" y="170" width="152" height="30" rx="6" fill="#F5F3FF" stroke="#7C3AED"/>
+      <text x="600" y="190" text-anchor="middle" fill="#6D28D9">Source Control</text>
+      <rect x="686" y="170" width="152" height="30" rx="6" fill="#F0FDFA" stroke="#0F766E"/>
+      <text x="762" y="190" text-anchor="middle" fill="#0F766E">Knowledge</text>
+      <rect x="362" y="208" width="152" height="30" rx="6" fill="#FFFBEB" stroke="#D97706"/>
+      <text x="438" y="228" text-anchor="middle" fill="#B45309">Infrastructure</text>
+      <rect x="524" y="208" width="152" height="30" rx="6" fill="#F1F5F9" stroke="#64748B"/>
+      <text x="600" y="228" text-anchor="middle" fill="#334155">System</text>
+      <text x="694" y="228" font-weight="400" fill="#64748B">16 views, one at a time</text>
+    </g>
+
+    <!-- Preload -->
+    <rect x="348" y="282" width="420" height="44" rx="10" fill="#EEF2FF" stroke="#4F46E5"/>
+    <text x="362" y="302" font-size="13.5" font-weight="700" fill="#3730A3">Preload bridge · window.cockpit.&lt;area&gt;.&lt;method&gt;</text>
+    <text x="362" y="319" font-size="11.5" fill="#4338CA">contextIsolation, sandbox, typed in src/shared/types (ipc.ts)</text>
+    <line x1="560" y1="254" x2="560" y2="280" stroke="#475569" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <line x1="560" y1="326" x2="560" y2="350" stroke="#475569" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="570" y="272" font-size="11" fill="#64748B">invoke / result</text>
+    <text x="570" y="344" font-size="11" fill="#64748B">ipcMain handlers (src/main/ipc)</text>
+
+    <!-- Event WebSocket -->
+    <line x1="812" y1="352" x2="812" y2="256" stroke="#0F766E" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
+    <text x="826" y="300" font-size="11" fill="#0F766E" font-weight="600">events</text>
+    <text x="826" y="315" font-size="10.5" fill="#0F766E">WebSocket</text>
+    <text x="826" y="329" font-size="10.5" fill="#0F766E">127.0.0.1</text>
+
+    <!-- Main process -->
+    <rect x="348" y="354" width="504" height="298" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="362" y="377" font-size="14" font-weight="700">Main process</text>
+    <text x="462" y="377" font-size="12" fill="#64748B">Node · services return typed results, never throw</text>
+    <g font-size="11.5">
+      <rect x="362" y="390" width="154" height="122" rx="8" fill="#EFF6FF" stroke="#2563EB"/>
+      <text x="372" y="408" font-size="12.5" font-weight="700" fill="#1D4ED8">Project files</text>
+      <text x="372" y="427">SpecTicketsService</text>
+      <text x="372" y="444">KbService · OkfCli</text>
+      <text x="372" y="461">RequirementsService</text>
+      <text x="372" y="478">SpecsService · CodeGen</text>
+      <text x="372" y="495">FsService · ApiCatalog</text>
+
+      <rect x="524" y="390" width="154" height="122" rx="8" fill="#F5F3FF" stroke="#7C3AED"/>
+      <text x="534" y="408" font-size="12.5" font-weight="700" fill="#6D28D9">Source control</text>
+      <text x="534" y="427">GitService</text>
+      <text x="534" y="444">CiService</text>
+      <text x="534" y="461">GitHubActionsProvider</text>
+      <text x="534" y="478">CiTokenStore</text>
+
+      <rect x="686" y="390" width="154" height="122" rx="8" fill="#FFFBEB" stroke="#D97706"/>
+      <text x="696" y="408" font-size="12.5" font-weight="700" fill="#B45309">Infrastructure</text>
+      <text x="696" y="427">DockerService</text>
+      <text x="696" y="444">DockerFreshness</text>
+      <text x="696" y="461">KubernetesService</text>
+      <text x="696" y="478">MonitorService</text>
+      <text x="696" y="495">HttpRequestService</text>
+
+      <rect x="362" y="520" width="154" height="118" rx="8" fill="#F0FDFA" stroke="#0F766E"/>
+      <text x="372" y="538" font-size="12.5" font-weight="700" fill="#0F766E">Storyboards</text>
+      <text x="372" y="557">StoryboardService</text>
+      <text x="372" y="574">EvidenceService</text>
+      <text x="372" y="591">LinkIndexService</text>
+      <text x="372" y="608">StoryboardExportService</text>
+
+      <rect x="524" y="520" width="154" height="118" rx="8" fill="#F1F5F9" stroke="#64748B"/>
+      <text x="534" y="538" font-size="12.5" font-weight="700">AI</text>
+      <text x="534" y="557">AiService (AI SDK)</text>
+      <text x="534" y="574">McpToolRegistry</text>
+      <text x="534" y="591">KbChatTools</text>
+      <text x="534" y="608">KeyStore · UsageTracker</text>
+
+      <rect x="686" y="520" width="154" height="118" rx="8" fill="#F1F5F9" stroke="#64748B"/>
+      <text x="696" y="538" font-size="12.5" font-weight="700">Platform</text>
+      <text x="696" y="557">ConfigService</text>
+      <text x="696" y="574">ProjectConfigService</text>
+      <text x="696" y="591">WatcherService</text>
+      <text x="696" y="608">WorkspacesService</text>
+    </g>
+
+    <!-- Arrows main <-> workspace and settings -->
+    <line x1="348" y1="450" x2="296" y2="450" stroke="#475569" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="300" y="440" font-size="10.5" fill="#64748B">files</text>
+    <line x1="348" y1="610" x2="296" y2="610" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- External systems -->
+    <rect x="908" y="92" width="262" height="576" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="926" y="120" font-size="15" font-weight="700" fill="#0F172A">External systems</text>
+    <text x="926" y="139" font-size="12" fill="#64748B">CLIs run with execFile, no shell</text>
+    <g font-size="12.5">
+      <rect x="924" y="154" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#2563EB"/>
+      <text x="936" y="172" font-weight="600">node specs/tools/spec.mjs</text>
+      <text x="936" y="189" fill="#475569">the project's spec workflow CLI</text>
+      <rect x="924" y="208" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#7C3AED"/>
+      <text x="936" y="226" font-weight="600">git · GitHub REST API</text>
+      <text x="936" y="243" fill="#475569">repository, Actions runs and jobs</text>
+      <rect x="924" y="262" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+      <text x="936" y="280" font-weight="600">docker · docker compose</text>
+      <text x="936" y="297" fill="#475569">containers, stats, logs, images</text>
+      <rect x="924" y="316" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+      <text x="936" y="334" font-weight="600">kubectl</text>
+      <text x="936" y="351" fill="#475569">a local cluster, read-only</text>
+      <rect x="924" y="370" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+      <text x="936" y="388" font-weight="600">Services and Prometheus</text>
+      <text x="936" y="405" fill="#475569">health checks, PromQL, /metrics</text>
+      <rect x="924" y="424" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+      <text x="936" y="442" font-weight="600">Your HTTP APIs</text>
+      <text x="936" y="459" fill="#475569">API Explorer requests</text>
+      <rect x="924" y="478" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#64748B"/>
+      <text x="936" y="496" font-weight="600">AI providers</text>
+      <text x="936" y="513" fill="#475569">Anthropic, OpenAI, local models</text>
+      <rect x="924" y="532" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#64748B"/>
+      <text x="936" y="550" font-weight="600">MCP servers</text>
+      <text x="936" y="567" fill="#475569">knowledge server, agent tools</text>
+      <rect x="924" y="586" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#2563EB"/>
+      <text x="936" y="604" font-weight="600">Code generators</text>
+      <text x="936" y="621" fill="#475569">commands from cockpit.yaml</text>
+    </g>
+    <line x1="852" y1="450" x2="904" y2="450" stroke="#475569" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="858" y="440" font-size="10.5" fill="#64748B">call</text>
+  </g>
+</svg>

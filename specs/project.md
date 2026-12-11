@@ -4,9 +4,14 @@ The `spec-*` skills and the spec-reviewer read this file for what is specific to
 
 ## Where to read first
 
-- `README.md`: the views, `cockpit.yaml`, settings and how each view behaves.
-- `spec/01-vision.md` … `spec/10-implementation-guide.md`: the original design of the cockpit
-  (information architecture, features, backend services, data model).
+- `README.md`: purpose, architecture, the views, how to run it, `cockpit.yaml` and settings.
+- `spec/README.md` and the documents it indexes: `01-overview`, `02-architecture` (layers, IPC,
+  services, events), `03-views` (each view's behaviour), `04-data-model` (`cockpit.yaml` keys,
+  personal settings, files read and written), `05-ai`, `06-storyboards`.
+- Docs follow behaviour (P-09): a change to a view, an IPC area, a service or a `cockpit.yaml` key
+  updates the README and the `spec/` document that describes it. `node scripts/docs-check/docs-check.mjs`
+  (also a CI job) fails when a sidebar view or a top-level `cockpit.yaml` key is missing from the
+  README, a link is broken or a diagram breaks the SVG rules.
 - Architecture policies: `specs/policies/architecture-policies.md` (P-01 … P-09).
 - Tickets for the cockpit made before SPEC-0086 live in the oms repository (`oms/specs/archive/`,
   SPEC-0002 … SPEC-0085). Their designs explain many existing decisions.
@@ -34,7 +39,8 @@ script: never edit either.
 ## Tests
 
 - vitest: `test/main/` (node) and `test/renderer/` (jsdom, add `// @vitest-environment jsdom`).
-  Fixtures are in `test/fixtures/`.
+  Fixtures are in `test/fixtures/`. `test/docs/` tests the documentation check and runs it on the
+  repository.
 - One file: `npx vitest run test/main/DockerService.test.ts`. List each test by name with
   `--reporter=verbose`. `npm test` logs only list failing files.
 - `npm run typecheck` checks both tsconfig projects. ESLint isn't configured.
