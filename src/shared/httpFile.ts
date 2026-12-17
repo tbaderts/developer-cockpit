@@ -1,5 +1,6 @@
 // The subset of the VS Code REST Client `.http` format the API Explorer uses for templates
-// (SPEC-0008): requests separated by `###`, `# @name`, comments and `@var = value` file variables.
+// (SPEC-0008): requests separated by `###`, `# @name`, comments, headers and `@var = value` file
+// variables.
 
 export interface HttpRequestBlock {
   /** From `# @name X` or `// @name X`. */
@@ -10,6 +11,8 @@ export interface HttpRequestBlock {
   method: string;
   /** As written, variables unresolved. */
   url: string;
+  /** `Name: value` header lines as written, variables unresolved. */
+  headers: string[];
   /** Text after the headers, trimmed at the end; null when there is none. */
   body: string | null;
   /** 1-based line of the request line. */
@@ -76,11 +79,12 @@ export function parseHttpFile(text: string): HttpFile {
       if (!line.trim()) return;
       const r = REQUEST.exec(line.trim());
       const [method, url] = r ? [r[1].toUpperCase(), r[2]] : ['GET', line.trim()];
-      current = { name, comment, method, url, body: null, line: i + 1 };
+      current = { name, comment, method, url, headers: [], body: null, line: i + 1 };
       return;
     }
     // Headers run up to the first blank line; the body follows.
     if (!line.trim()) inBody = true;
+    else if (line.indexOf(':') > 0) current.headers.push(line.trim());
   });
   finish();
 

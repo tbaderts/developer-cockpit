@@ -104,6 +104,8 @@ export interface ApiResponse {
   /** Parsed JSON when the response was JSON, otherwise the text. */
   body: unknown;
   contentType: string;
+  /** The response headers, for request variables; absent when no HTTP response was received. */
+  headers?: Record<string, string>;
   url: string;
   error?: string;
   /** The request was refused before it was sent (invalid URL, unconfirmed host, invalid method). */

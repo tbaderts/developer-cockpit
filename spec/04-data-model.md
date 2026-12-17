@@ -208,7 +208,10 @@ cockpit reads this subset:
 - `#` and `//` lines are comments.
 - `@name = value` lines declare file variables for the whole file (the last declaration wins).
 - In each request, the first other non-empty line is `METHOD URL [HTTP/1.1]` (a bare URL means
-  GET). Header lines follow up to the first blank line; the rest is the body.
+  GET). Header lines follow up to the first blank line; the rest is the body. Picking a template
+  fills the editor's headers from those lines, so a template's `content-type` (for example
+  `application/x-www-form-urlencoded` for a token request) is sent as written. Without one, a body
+  is sent as `application/json`.
 
 ```http
 @baseUrl = http://localhost:8000/v1
@@ -222,8 +225,17 @@ content-type: application/json
 ```
 
 Variables resolved when a request is sent: `{{$guid}}`, `{{$datetime iso8601}}`, `{{$timestamp}}`,
-`{{$randomInt min max}}` and file variables (recursively, up to depth 5). Environments, `$dotenv`,
-`$processEnv` and request variables are not supported and are reported as unresolved.
+`{{$randomInt min max}}`, file variables (recursively, up to depth 5) and request variables.
+
+A request variable reads the last response of a template named with `# @name`:
+- `{{token.response.body.access_token}}`: a value from the body, by a dot path with `[n]` indices.
+  A leading JSONPath `$.` is accepted.
+- `{{token.response.body.*}}`: the whole body.
+- `{{token.response.headers.Location}}`: a header, matched without regard to case.
+
+The responses are held in memory until the cockpit restarts. A request that uses a request
+variable before its request was sent is not sent; the error names the request to send first.
+Environments, `$dotenv` and `$processEnv` are not supported and are reported as unresolved.
 
 **History** (`api-explorer-history.json`, type `HistoryEntry` in `src/shared/apiExplorer.ts`): the
 newest 100 requests, each with time, label, method, path and URL, status (or `null` when no response came back, with `refused: true` when the cockpit refused to

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inlineFileVariables, resolveVariables, type ResolveContext } from '../../src/renderer/lib/api-templates';
+import { inlineFileVariables, resolveVariables, unsentRequests, type ResolveContext } from '../../src/renderer/lib/api-templates';
 
 function ctx(over: Partial<ResolveContext> = {}): ResolveContext {
   let n = 0;
@@ -23,6 +23,29 @@ describe('resolveVariables', () => {
   it('reports unresolved variables once each', () => {
     const r = resolveVariables('{{basketId}} {{nope}} {{$dotenv X}} {{$datetime rfc1123}} {{nope}} {{loop}}', ctx({ variables: { loop: '{{loop}}' } }));
     expect(r.unresolved).toEqual(['basketId', 'nope', '$dotenv X', '$datetime rfc1123', 'loop']);
+  });
+});
+
+describe('request variables', () => {
+  const responses = {
+    token: { body: { access_token: 'abc', nested: { list: [{ id: 7 }] } }, headers: { 'Content-Type': 'application/json' } },
+    plain: { body: 'just text', headers: {} },
+  };
+
+  it('resolves a named response body by path, JSONPath or whole, and its headers', () => {
+    const c = ctx({ responses, variables: { auth: 'Bearer {{token.response.body.access_token}}' } });
+    const r = resolveVariables(
+      '{{token.response.body.access_token}} {{token.response.body.$.access_token}} {{token.response.body.nested.list[0].id}} {{plain.response.body.*}} {{token.response.headers.content-type}} {{auth}}',
+      c,
+    );
+    expect(r).toEqual({ text: 'abc abc 7 just text application/json Bearer abc', unresolved: [] });
+    expect(resolveVariables('{{token.response.body.*}}', c).text).toBe(JSON.stringify(responses.token.body));
+  });
+
+  it('reports a request not yet sent and a path that is not in the response', () => {
+    const r = resolveVariables('{{venueToken.response.body.access_token}} {{token.response.body.missing}}', ctx({ responses }));
+    expect(r.unresolved).toEqual(['venueToken.response.body.access_token', 'token.response.body.missing']);
+    expect(unsentRequests(r.unresolved)).toEqual(['venueToken', 'token']);
   });
 });
 

@@ -81,7 +81,8 @@ export class HttpRequestService {
         }
       }
       logLine(res.status);
-      return { ok: res.status < 400, status: res.status, durationMs: elapsed(), body: parsed, contentType, url: url.toString(), ...(error ? { error } : {}) };
+      const responseHeaders = Object.fromEntries(res.headers.entries());
+      return { ok: res.status < 400, status: res.status, durationMs: elapsed(), body: parsed, contentType, headers: responseHeaders, url: url.toString(), ...(error ? { error } : {}) };
     } catch (err) {
       logLine('unreachable');
       return { ok: false, status: null, durationMs: elapsed(), body: null, contentType: '', url: url.toString(), error: `Not reachable: ${url.origin}: ${reason(err, this.timeoutMs)}` };

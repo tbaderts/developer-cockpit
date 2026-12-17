@@ -47,6 +47,16 @@ describe('parseHttpFile', () => {
     expect(f.requests[2].body).toBe('{"express":true}');
   });
 
+  it('keeps the headers between the request line and the body', () => {
+    const f = parseHttpFile(FILE);
+    expect(f.requests.map((r) => r.headers)).toEqual([['content-type: application/json'], [], ['Content-Type: application/json'], [], []]);
+    const token = parseHttpFile(
+      'POST {{tokenUrl}} HTTP/1.1\ncontent-type: application/x-www-form-urlencoded\nAuthorization: Basic {{basic}}\n\ngrant_type=client_credentials\n',
+    ).requests[0];
+    expect(token.headers).toEqual(['content-type: application/x-www-form-urlencoded', 'Authorization: Basic {{basic}}']);
+    expect(token.body).toBe('grant_type=client_credentials');
+  });
+
   it('lists a request by its name, its comment, or its method and URL', () => {
     const f = parseHttpFile(FILE);
     expect(effectiveNames(f)).toEqual(['Create basket', 'GET http://localhost:8000/search?q=lamp', 'Checkout a basket', 'drop', 'GET http://localhost:8000/health']);

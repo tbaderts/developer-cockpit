@@ -133,6 +133,51 @@ describe('API Explorer', () => {
     expect(sent.label).toBe('Add a lamp');
   });
 
+  it('a token template sends its own headers, and a later template uses its response', async () => {
+    const file = parseHttpFile(
+      [
+        '@tokenUrl = http://localhost:8180/token',
+        '###',
+        '# @name token',
+        'POST {{tokenUrl}} HTTP/1.1',
+        'content-type: application/x-www-form-urlencoded',
+        '',
+        'grant_type=client_credentials&client_id=dev',
+        '###',
+        '# @name search',
+        'GET http://localhost:8090/api/query/search HTTP/1.1',
+        'Authorization: Bearer {{token.response.body.access_token}}',
+      ].join('\n'),
+    );
+    const api = mockApiExplorer({ templates: [{ path: 'requests/auth.http', file }] });
+    render(<ApiExplorerView />);
+    fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Templates' }));
+
+    // Not yet signed in: sending is refused with a hint to send "token" first.
+    fireEvent.click(await screen.findByRole('button', { name: /search/ }));
+    expect((screen.getByLabelText('Headers') as HTMLTextAreaElement).value).toBe('Authorization: Bearer {{token.response.body.access_token}}');
+    fireEvent.click(sendButton());
+    expect(await screen.findByText(/send "token" first/)).toBeTruthy();
+    expect(api.send).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /token/ }));
+    expect((screen.getByLabelText('Headers') as HTMLTextAreaElement).value).toBe('content-type: application/x-www-form-urlencoded');
+    api.send.mockResolvedValueOnce(response({ body: { access_token: 'jwt-1' } }));
+    fireEvent.click(sendButton());
+    await waitFor(() => expect(api.send).toHaveBeenCalledTimes(1));
+    expect(api.send.mock.calls[0][0]).toMatchObject({
+      method: 'POST',
+      url: 'http://localhost:8180/token',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=client_credentials&client_id=dev',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /search/ }));
+    fireEvent.click(sendButton());
+    await waitFor(() => expect(api.send).toHaveBeenCalledTimes(2));
+    expect(api.send.mock.calls[1][0].headers).toEqual({ Authorization: 'Bearer jwt-1' });
+  });
+
   it('a history entry can be restored into the editor', async () => {
     const history: HistoryEntry[] = [
       { id: 'h1', at: '2026-11-25T10:00:00Z', label: 'Shop · execute', method: 'POST', path: '/v1/commands', url: 'http://localhost:8000/v1/commands', status: 201, durationMs: 9, request: { body: '{"kind":"Checkout"}', truncated: true, headers: { 'X-Trace': 'abc' } } },

@@ -15,7 +15,7 @@ import {
 import { templateName, type HttpRequestBlock } from '@shared/httpFile';
 import { getCockpitApi } from '@/api/cockpit-api';
 import { buildBody, checkBody, type CheckResult } from '@/lib/api-schema';
-import { inlineFileVariables, liveContext, resolveVariables } from '@/lib/api-templates';
+import { inlineFileVariables, liveContext, resolveVariables, unsentRequests, type NamedResponse } from '@/lib/api-templates';
 
 export type ApiExplorerTab = 'operations' | 'templates' | 'history';
 
@@ -51,6 +51,10 @@ interface ApiExplorerState {
   templateVars: Record<string, string>;
   /** The file of the template the request came from; Save as template offers it first. */
   templateSource: string | null;
+  /** The `# @name` of the template the request came from; its response is kept under that name. */
+  templateRequest: string | null;
+  /** The last response per `# @name`, for request variables such as `{{token.response.body.access_token}}`. */
+  responses: Record<string, NamedResponse>;
 
   sending: boolean;
   response: ApiResponse | null;
@@ -115,7 +119,7 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
     const s = get();
     const target = bodySchema(s.catalog, s.selection, s.variant);
     if (!s.bodyText.trim() || SAFE_METHODS.includes(s.method)) return set({ check: NO_CHECK });
-    const r = resolveVariables(s.bodyText, liveContext(s.templateVars));
+    const r = resolveVariables(s.bodyText, liveContext(s.templateVars, s.responses));
     if (r.unresolved.length) {
       return set({ check: { findings: r.unresolved.map((n) => ({ path: `{{${n}}}`, message: 'unresolved variable' })), unresolved: r.unresolved } });
     }
@@ -159,6 +163,8 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
     check: NO_CHECK,
     templateVars: {},
     templateSource: null,
+    templateRequest: null,
+    responses: {},
     sending: false,
     response: null,
     history: [],
@@ -218,6 +224,7 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
         label: `${apiName} · ${op.id}`,
         templateVars: {},
         templateSource: null,
+        templateRequest: null,
         notice: null,
       });
       return true;
@@ -258,11 +265,12 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
         queryParams: {},
         method: request.method,
         url: request.url,
-        headersText: '',
+        headersText: request.headers.join('\n'),
         bodyText: request.body ?? '',
         label: templateName(request),
         templateVars: variables,
         templateSource: source,
+        templateRequest: request.name,
         notice: null,
       });
       return true;
@@ -285,6 +293,7 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
         label: entry.label,
         templateVars: {},
         templateSource: null,
+        templateRequest: null,
         notice: entry.request.truncated ? 'This body was stored truncated; check it before sending.' : null,
       });
       return true;
@@ -293,11 +302,13 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
     send: async () => {
       const s = get();
       if (s.sending || s.check.parseError || s.check.unresolved?.length) return;
-      const ctx = liveContext(s.templateVars);
+      const ctx = liveContext(s.templateVars, s.responses);
       const resolved = [s.url, s.headersText, s.bodyText].map((t) => resolveVariables(t, ctx));
       const unresolved = [...new Set(resolved.flatMap((r) => r.unresolved))];
       if (unresolved.length) {
-        set({ response: { ok: false, status: null, durationMs: 0, body: null, contentType: '', url: s.url, error: `Unresolved variables: ${unresolved.join(', ')}`, refused: true } });
+        const unsent = unsentRequests(unresolved).filter((n) => !(n in s.responses));
+        const hint = unsent.length ? ` (send ${unsent.map((n) => `"${n}"`).join(', ')} first)` : '';
+        set({ response: { ok: false, status: null, durationMs: 0, body: null, contentType: '', url: s.url, error: `Unresolved variables: ${unresolved.join(', ')}${hint}`, refused: true } });
         return;
       }
       const [url, headersText, body] = resolved.map((r) => r.text);
@@ -320,7 +331,9 @@ export const useApiExplorerStore = create<ApiExplorerState>((set, get) => {
           { method: s.method, url, headers: parseHeaders(headersText), ...(body.trim() ? { body } : {}), label: s.label },
           confirmedHost,
         );
-        set({ response, sending: false });
+        // A named template's response feeds the request variables of later requests (REST Client style).
+        const named = s.templateRequest && response.status !== null ? { [s.templateRequest]: { body: response.body, headers: response.headers ?? {} } } : {};
+        set({ response, sending: false, responses: { ...get().responses, ...named } });
       } catch (err) {
         set({ response: { ok: false, status: null, durationMs: 0, body: null, contentType: '', url, error: (err as Error).message }, sending: false });
       }

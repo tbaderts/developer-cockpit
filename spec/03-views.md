@@ -206,8 +206,10 @@ Lists the operations of each spec under `apiExplorer.apis`. Picking one fills th
 path and query parameters, and a body built from the request schema. A polymorphic body (OpenAPI
 `discriminator` or `oneOf`) offers one variant per concrete schema. The body is checked against the
 schema as you type. `.http` files under `templateSources` are listed as templates; their
-`@variables` and `{{$guid}}`, `{{$timestamp}}`, `{{$datetime iso8601}}` and `{{$randomInt a b}}`
-are resolved when you send. Requests other than GET, HEAD and OPTIONS to a host that is not local
+headers fill the editor, and their `@variables`, request variables such as
+`{{token.response.body.access_token}}` (from the last response of the template `# @name token`)
+and `{{$guid}}`, `{{$timestamp}}`, `{{$datetime iso8601}}` and `{{$randomInt a b}}` are resolved
+when you send. Requests other than GET, HEAD and OPTIONS to a host that is not local
 ask for confirmation first, and redirects are shown rather than followed. Sent requests are kept in
 a history of 100; the values of credential headers (`Authorization`, `Cookie`, API keys, tokens)
 are not stored.
