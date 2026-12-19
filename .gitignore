@@ -7,3 +7,8 @@ release/
 src/renderer/public/excalidraw-assets/
 test-results/
 playwright-report/
+
+# Spec workflow: which session drives an autopilot ticket is local hook state.
+specs/*/*/.autopilot.json
+# Live progress of a verification: local working state.
+specs/*/*/evidence/progress.json
