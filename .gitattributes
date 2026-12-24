@@ -1,0 +1,2 @@
+# The test runner cannot load a script that starts with #! and has CRLF line endings.
+*.mjs text eol=lf

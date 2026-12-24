@@ -5,12 +5,13 @@
 
 ## Acceptance Criteria Results
 
-All tests below are in the passing run in `evidence/developer-cockpit-2.log`.
+All tests below are in the passing Linux run in `evidence/developer-cockpit-2.log`. AC-1 and AC-2 can only fail on
+Windows, so their proof is the CI run.
 
 | AC | Criterion (short) | Evidence | Result |
 |---|---|---|---|
-| AC-1 | Ticket folder can be renamed while watched | `WatcherService.tickets.test.ts` "a ticket folder with evidence can be renamed while watched" passes on Linux, where it cannot fail; **not yet run on Windows** | PARTIAL |
-| AC-2 | spec archive and withdraw succeed | `WatcherService.tickets.test.ts` "spec archive and spec withdraw succeed while watched": as AC-1, **not yet run on Windows** | PARTIAL |
+| AC-1 | Ticket folder can be renamed while watched | `WatcherService.tickets.test.ts` "a ticket folder with evidence can be renamed while watched" passes on `windows-latest` in [CI run 51592083331](https://github.com/tbaderts/developer-cockpit/actions/runs/51592083331) | PASS |
+| AC-2 | spec archive and withdraw succeed | `WatcherService.tickets.test.ts` "spec archive and spec withdraw succeed while watched" passes on `windows-latest` in the same run | PASS |
 | AC-3 | No handle below the ticket folders | `WatcherService.tickets.test.ts` "holds no handle below the ticket folders" (win32, darwin) | PASS |
 | AC-4 | One event per burst | `WatcherService.tickets.test.ts` "reports create, change, delete and archive once per burst", "maps native events"; `WatcherService.test.ts` "broadcasts specs:tickets-changed within 2s…" | PASS |
 | AC-5 | Missing folders | `WatcherService.tickets.test.ts` "starts without specs and picks it up later", "picks up a new archive folder", "opens again within 2 s each time…" | PASS |
@@ -19,11 +20,13 @@ All tests below are in the passing run in `evidence/developer-cockpit-2.log`.
 
 ## Goal Assessment
 
-Not proven yet. The goal is about Windows, and nothing has run on Windows. What is shown here is that the
-cause is gone: with the Windows and macOS branch, the only watch handle is on `specs`, none below it.
-That a rename then works on Windows is reasoned from how Windows locks folders. The `unit-tests` job in
-CI runs on `windows-latest` and contains the real rename and the real CLI commands; when it is green, AC-1
-and AC-2 can be set to PASS with a link to that run.
+Met. On Windows, with the watcher running, a ticket folder with evidence was renamed and the real
+`spec archive` and `spec withdraw` commands succeeded: all 13 tests in `WatcherService.tickets.test.ts`
+passed on `windows-latest` in [CI run 51592083331](https://github.com/tbaderts/developer-cockpit/actions/runs/51592083331) (commit `6d281fe`).
+
+The `unit-tests` job of that run is red for two reasons outside this ticket: `docsCheck.test.ts` does not
+load with CRLF line endings (failing since 2026-12-11), and "tail refuses paths outside evidence" (DC-0012)
+fails on Windows. Because of that, the `build` and `perf-tests` jobs were skipped.
 
 ## Policy Review
 
@@ -41,7 +44,7 @@ and AC-2 can be set to PASS with a link to that run.
 
 ## Independent Review
 
-One round by the spec-reviewer agent: MET in code, with AC-1 and AC-2 weak until Windows CI has run.
+One round by the spec-reviewer agent: MET in code, with AC-1 and AC-2 weak until Windows CI had run. They have since passed there.
 
 - **Minor, fixed:** the retry pause never went back to 1 s on Linux; a deleted `specs` would go unnoticed on
   newer Node versions; failed retries reported changes that had not happened; the design did not
@@ -66,4 +69,4 @@ One round by the spec-reviewer agent: MET in code, with AC-1 and AC-2 weak until
 
 ## Verdict
 
-Verdict: GOAL NOT MET — waiting for the Windows CI run (AC-1, AC-2)
+Verdict: GOAL MET

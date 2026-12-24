@@ -196,6 +196,8 @@ export class SpecTicketsService {
       if (!folder) return no(`${id} is not an active ticket`);
       const file = await fs.promises.realpath(path.join(changes, folder, log));
       if (path.dirname(file) !== path.join(changes, folder, 'evidence')) return no(`${log} is outside the ticket's evidence`);
+      // Windows opens a folder without an error and reads nothing from it.
+      if (!(await fs.promises.stat(file)).isFile()) return no(`${log} is not a file`);
       return { ok: true, lines: await lastLines(file) };
     } catch (e: unknown) {
       return no(`${log} cannot be read (${(e as NodeJS.ErrnoException).code ?? e})`);

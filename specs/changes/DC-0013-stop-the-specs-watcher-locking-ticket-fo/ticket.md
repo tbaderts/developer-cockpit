@@ -2,7 +2,7 @@
 id: DC-0013
 title: Stop the specs watcher locking ticket folders
 type: fix
-status: verify
+status: done
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
@@ -35,3 +35,4 @@ spec archive and spec withdraw fail with EPERM on Windows while the cockpit is r
 - 2026-12-24 12:50 — verify run: pass
 - 2026-12-24 12:55 — implement → verify
 - 2026-12-24 13:08 — verify run: pass
+- 2026-12-24 13:15 — verify → done
