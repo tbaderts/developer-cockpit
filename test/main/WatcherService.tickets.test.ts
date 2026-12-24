@@ -4,7 +4,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { FSWatcher as ChokidarWatcher } from 'chokidar';
 import { WatcherService } from '../../src/main/services/WatcherService';
-import type { WebSocketServer } from '../../src/main/websocket/server';
 import type { CockpitEvent } from '../../src/shared/types/events';
 import { createWorkspace, ticketMeta, type Workspace } from '../fixtures/workspace';
 
@@ -29,7 +28,7 @@ describe('WatcherService: ticket folders (DC-0013)', () => {
   const spec = (...p: string[]) => path.join(ws.root, 'specs', ...p);
 
   function start(projectPaths: string[] = [], deps?: ReturnType<typeof fakeNative>['deps']): WatcherService {
-    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer;
+    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) };
     watcher = new WatcherService(ws.root, broadcaster, projectPaths, deps);
     watcher.start();
     return watcher;

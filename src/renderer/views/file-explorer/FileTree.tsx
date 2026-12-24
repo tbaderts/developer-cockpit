@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, ChevronDown, File, Folder } from 'lucide-react';
-import type { FsEntry } from '@shared/types/fs';
+import type { FsEntry, FsResult } from '@shared/types/fs';
 import { cn } from '@/lib/utils';
 
 interface FileTreeProps {
@@ -8,26 +8,34 @@ interface FileTreeProps {
   onFileSelect: (path: string) => void;
 }
 
+/** Why a folder cannot be shown. */
+function Refusal({ message, indent }: { message: string; indent?: number }) {
+  return <p role="alert" className="px-3 py-1 text-xs text-muted-foreground" style={indent ? { paddingLeft: `${indent}px` } : undefined}>{message}</p>;
+}
+
 export function FileTree({ rootPath, onFileSelect }: FileTreeProps) {
-  const [entries, setEntries] = useState<FsEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<FsResult<FsEntry[]> | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    window.cockpit.fs.readDir(rootPath).then(setEntries).catch(() => setEntries([])).finally(() => setLoading(false));
+    let current = true;
+    setResult(null);
+    void window.cockpit.fs.readDir(rootPath).then((r) => { if (current) setResult(r); });
+    return () => { current = false; };
   }, [rootPath]);
 
-  if (loading) {
+  if (!result) {
     return <p className="px-3 py-2 text-xs text-muted-foreground">Loading...</p>;
   }
 
-  if (entries.length === 0) {
+  if (!result.ok) return <Refusal message={result.message} />;
+
+  if (result.value.length === 0) {
     return <p className="px-3 py-2 text-xs text-muted-foreground">Empty directory</p>;
   }
 
   return (
     <div className="space-y-0.5">
-      {entries.map((entry) => (
+      {result.value.map((entry) => (
         <FileTreeNode key={entry.path} entry={entry} onFileSelect={onFileSelect} depth={0} />
       ))}
     </div>
@@ -44,19 +52,15 @@ function FileTreeNode({
   depth: number;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [children, setChildren] = useState<FsEntry[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [children, setChildren] = useState<FsResult<FsEntry[]> | null>(null);
 
   const toggle = async () => {
     if (!entry.isDirectory) {
       onFileSelect(entry.path);
       return;
     }
-    if (!loaded) {
-      const entries = await window.cockpit.fs.readDir(entry.path).catch(() => []);
-      setChildren(entries);
-      setLoaded(true);
-    }
+    // A folder that could not be read is asked for again when it is opened again.
+    if (!expanded && !children?.ok) setChildren(await window.cockpit.fs.readDir(entry.path));
     setExpanded(!expanded);
   };
 
@@ -81,9 +85,10 @@ function FileTreeNode({
         )}
         <span className="truncate">{entry.name}</span>
       </button>
-      {expanded && children.length > 0 && (
+      {expanded && children && !children.ok && <Refusal message={children.message} indent={(depth + 1) * 16 + 20} />}
+      {expanded && children?.ok && children.value.length > 0 && (
         <div>
-          {children.map((child) => (
+          {children.value.map((child) => (
             <FileTreeNode key={child.path} entry={child} onFileSelect={onFileSelect} depth={depth + 1} />
           ))}
         </div>

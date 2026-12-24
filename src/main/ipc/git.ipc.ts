@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { GitService } from '../services/GitService';
 
@@ -12,7 +12,7 @@ function getGitService(configService: ConfigService): GitService {
   return gitService;
 }
 
-export function registerGitIpc(ipcMain: IpcMain, configService: ConfigService): void {
+export function registerGitIpc(ipcMain: TrustedIpc, configService: ConfigService): void {
   ipcMain.handle('git:getStatus', async () => {
     const svc = getGitService(configService);
     return svc.getStatus();

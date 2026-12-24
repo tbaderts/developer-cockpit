@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="Developer Cockpit architecture: an Electron app whose React renderer reaches the system only through the preload bridge. The main process holds the services, reads the project's files and cockpit.yaml, runs git, docker, kubectl and the spec CLI, calls GitHub, AI providers, MCP servers and Prometheus, keeps personal settings in the user's home folder, and pushes events to the renderer over a loopback WebSocket.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="Developer Cockpit architecture: an Electron app whose React renderer reaches the system only through the preload bridge. The main process holds the services, reads the project's files and cockpit.yaml, runs git, docker, kubectl and the spec CLI, calls GitHub, AI providers, MCP servers and Prometheus, keeps personal settings in the user's home folder, and sends events to its own window.">
   <title>Developer Cockpit architecture</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -81,11 +81,11 @@
     <text x="570" y="272" font-size="11" fill="#64748B">invoke / result</text>
     <text x="570" y="344" font-size="11" fill="#64748B">ipcMain handlers (src/main/ipc)</text>
 
-    <!-- Event WebSocket -->
+    <!-- Events -->
     <line x1="812" y1="352" x2="812" y2="256" stroke="#0F766E" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
     <text x="826" y="300" font-size="11" fill="#0F766E" font-weight="600">events</text>
-    <text x="826" y="315" font-size="10.5" fill="#0F766E">WebSocket</text>
-    <text x="826" y="329" font-size="10.5" fill="#0F766E">127.0.0.1</text>
+    <text x="826" y="315" font-size="10.5" fill="#0F766E">Electron IPC</text>
+    <text x="826" y="329" font-size="10.5" fill="#0F766E">own window only</text>
 
     <!-- Main process -->
     <rect x="348" y="354" width="504" height="298" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>

@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import type { CockpitConfig } from '../../shared/types/config';
 import { isValidEnvVarName } from '../ai/keys';
@@ -19,7 +19,7 @@ export function withoutSecrets(config: CockpitConfig): CockpitConfig {
 }
 
 /** `onSaved` lets main react to settings changes, e.g. watching new template files. */
-export function registerConfigIpc(ipcMain: IpcMain, configService: ConfigService, onSaved?: (config: CockpitConfig) => void): void {
+export function registerConfigIpc(ipcMain: TrustedIpc, configService: ConfigService, onSaved?: (config: CockpitConfig) => void): void {
   ipcMain.handle('config:load', async () => {
     return withoutSecrets(configService.getConfig());
   });

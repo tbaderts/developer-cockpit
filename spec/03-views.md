@@ -173,7 +173,7 @@ read-only.
 
 Approving and requesting changes are human actions. The cockpit refuses them when the ticket is not awaiting approval or
 no git user is configured. Actions, document saves and ticks are reachable only from the cockpit
-UI (renderer IPC), never over the WebSocket event server or from AI features.
+UI (renderer IPC), never through events or from AI features.
 
 `spec verify` and `spec archive` stay in the terminal for now; their results show up in the
 detail panel.
@@ -245,7 +245,7 @@ Requests are sent by the main process (`HttpRequestService`), so no CORS or CSP 
 
 The workspace repository through simple-git: the current branch with ahead/behind counts, a **Commits**
 tab (the log, with a CI state dot per commit, see [Builds](#builds)) and a **Changed Files** tab
-(staged, unstaged, untracked and conflicted files) with the unified diff of the selected file. It refreshes when
+(staged, unstaged, untracked and conflicted files) with the unified diff of the selected file, or the reason why there is none. It refreshes when
 files in the watched folders change and on **Refresh**. It does not stage, commit or push.
 
 ## Branch Manager
@@ -320,13 +320,16 @@ A **Folders / Types** toggle above the tree switches how it browses:
 ### Document
 
 Rendered Markdown (GitHub-flavoured) with syntax-highlighted code, heading anchors, the table of
-contents, and a front-matter panel (type, status, dates, tags, sources).
+contents, and a front-matter panel (type, status, dates, tags, sources). A link to an `http` or `https`
+address opens in the browser, here and in every other document and diagram. Relative and `#section`
+links do nothing yet, and other addresses are refused.
 
 **Mermaid diagrams** (here and in spec ticket documents, one shared renderer): a ` ```mermaid `
 block renders as an SVG diagram in the cockpit theme, re-rendered when the theme changes. While it
 loads the source is shown; invalid syntax shows the error and the source, and the rest of the
 document renders normally. **Copy diagram source** copies the block's text, and a diagram can be
-zoomed (wheel or buttons), panned and opened full screen. Mermaid runs with
+zoomed (wheel or buttons), panned and opened full screen. Linked nodes
+open in the browser, also full screen; a drag that starts on one pans. Mermaid runs with
 `securityLevel: 'strict'` and is loaded on first use, so it does not slow app startup.
 
 ### Chat
@@ -401,7 +404,8 @@ The full description is [06 · Storyboards](06-storyboards.md).
 ## File Explorer
 
 The workspace's file tree (`FsService`), and a read-only Monaco preview of the selected file, with
-syntax highlighting chosen by file extension. Paths are resolved inside the workspace only.
+syntax highlighting chosen by file extension. A path outside the workspace is refused,
+also when a symbolic link leads there, and the tree or the preview says so. Links that stay inside work.
 
 ## Docker
 

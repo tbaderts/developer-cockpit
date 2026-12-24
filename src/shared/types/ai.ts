@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Shared AI types (SPEC-0042). The renderer is sandboxed and never sees an API key: it only
- * receives these events over the cockpit WebSocket and calls the `ai.*` IPC namespace.
+ * receives these events through `events.subscribe` and calls the `ai.*` IPC namespace.
  */
 
 /** A single run's identifier, minted by the renderer and echoed on every event of that run. */

@@ -1,61 +1,66 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import type { FsEntry, FsStat } from '../../shared/types/fs';
+import type { FsEntry, FsResult, FsStat } from '../../shared/types/fs';
+import { fsFailure, resolveInside } from './containedPath';
 
+/** Reads the workspace for the File Explorer; anything outside it is refused, also through links. */
 export class FsService {
   constructor(private workspaceRoot: string) {}
 
-  private validatePath(requestedPath: string): string {
-    const resolved = path.resolve(this.workspaceRoot, requestedPath);
-    const normalized = path.normalize(resolved);
-    if (!normalized.startsWith(path.normalize(this.workspaceRoot))) {
-      throw new Error('Access denied: path is outside workspace root');
+  private read<T>(requested: string, reader: (realPath: string, asRequested: string) => T): FsResult<T> {
+    const inside = resolveInside(this.workspaceRoot, requested);
+    if (!inside.ok) {
+      if (inside.code === 'outside-workspace') console.warn(`[fs] refused ${requested}: outside the workspace`);
+      return inside;
     }
-    return normalized;
+    try {
+      return { ok: true, value: reader(inside.realPath, inside.path) };
+    } catch (err) {
+      return fsFailure(err);
+    }
   }
 
-  readDir(dirPath: string): FsEntry[] {
-    const safePath = this.validatePath(dirPath);
-    if (!fs.existsSync(safePath)) return [];
-
-    const entries = fs.readdirSync(safePath, { withFileTypes: true });
-    return entries
-      .filter((e) => !e.name.startsWith('.') && e.name !== 'node_modules')
-      .map((e) => {
-        const fullPath = path.join(safePath, e.name);
-        let size = 0;
-        try {
-          if (e.isFile()) size = fs.statSync(fullPath).size;
-        } catch { /* ignore */ }
-        return {
-          name: e.name,
-          path: fullPath,
-          isDirectory: e.isDirectory(),
-          isFile: e.isFile(),
-          extension: e.isFile() ? path.extname(e.name) : '',
-          size,
-        };
-      })
-      .sort((a, b) => {
-        if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
-        return a.name.localeCompare(b.name);
-      });
+  /** The entries of a folder, folders first; none when the folder does not exist. */
+  readDir(dirPath: string): FsResult<FsEntry[]> {
+    const result = this.read(dirPath, (realPath, asRequested) =>
+      fs
+        .readdirSync(realPath, { withFileTypes: true })
+        .filter((e) => !e.name.startsWith('.') && e.name !== 'node_modules')
+        .map((e) => {
+          let size = 0;
+          try {
+            if (e.isFile()) size = fs.statSync(path.join(realPath, e.name)).size;
+          } catch { /* ignore */ }
+          return {
+            name: e.name,
+            path: path.join(asRequested, e.name),
+            isDirectory: e.isDirectory(),
+            isFile: e.isFile(),
+            extension: e.isFile() ? path.extname(e.name) : '',
+            size,
+          };
+        })
+        .sort((a, b) => {
+          if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        }));
+    return !result.ok && result.code === 'not-found' ? { ok: true, value: [] } : result;
   }
 
-  readFile(filePath: string): string {
-    const safePath = this.validatePath(filePath);
-    return fs.readFileSync(safePath, 'utf-8');
+  readFile(filePath: string): FsResult<string> {
+    return this.read(filePath, (realPath) => fs.readFileSync(realPath, 'utf-8'));
   }
 
-  stat(filePath: string): FsStat {
-    const safePath = this.validatePath(filePath);
-    const s = fs.statSync(safePath);
-    return {
-      size: s.size,
-      isDirectory: s.isDirectory(),
-      isFile: s.isFile(),
-      created: s.birthtimeMs,
-      modified: s.mtimeMs,
-    };
+  stat(filePath: string): FsResult<FsStat> {
+    return this.read(filePath, (realPath) => {
+      const s = fs.statSync(realPath);
+      return {
+        size: s.size,
+        isDirectory: s.isDirectory(),
+        isFile: s.isFile(),
+        created: s.birthtimeMs,
+        modified: s.mtimeMs,
+      };
+    });
   }
 }

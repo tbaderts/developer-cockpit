@@ -23,7 +23,7 @@ afterEach(() => {
   delete (window as unknown as { cockpit?: unknown }).cockpit;
 });
 
-/** Sends a question and answers it with `answer`, as the WebSocket events would. */
+/** Sends a question and answers it with `answer`, as the main process would. */
 async function turn(question: string, answer: string) {
   await useKbChatStore.getState().send(question);
   const runId = useKbChatStore.getState().activeRunId!;

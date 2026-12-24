@@ -14,3 +14,11 @@ export interface FsStat {
   created: number;
   modified: number;
 }
+
+export interface FsFailure {
+  ok: false;
+  code: 'outside-workspace' | 'not-found' | 'unreadable';
+  message: string;
+}
+
+export type FsResult<T> = { ok: true; value: T } | FsFailure;

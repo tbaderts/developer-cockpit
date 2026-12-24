@@ -29,7 +29,7 @@ interface AssistantState {
   clear: () => void;
 }
 
-/** The event shape the renderer receives (the `ai:*` WebSocket payload, typed loosely to avoid a cycle). */
+/** The event shape the renderer receives (the payload of the `ai:*` events, typed loosely to avoid a cycle). */
 type AiEventLike = { type: string; runId: string } & Record<string, unknown>;
 
 let entrySeq = 0;

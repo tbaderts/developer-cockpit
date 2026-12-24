@@ -40,12 +40,12 @@ describe('editor font size (DC-0009)', () => {
   it('FilePreview and DocumentEditor pass the configured font size', () => {
     window.matchMedia ??= (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     useConfigStore.setState({ config: withFontSize(18) });
-    render(<FilePreview path="a/b.ts" content="x" loading={false} />);
+    render(<FilePreview path="a/b.ts" content={{ ok: true, value: 'x' }} loading={false} />);
     expect(lastFontSize()).toBe(18);
     cleanup();
 
     useConfigStore.setState({ config: withFontSize(30) });
-    render(<FilePreview path="a/b.ts" content="x" loading={false} />);
+    render(<FilePreview path="a/b.ts" content={{ ok: true, value: 'x' }} loading={false} />);
     expect(lastFontSize()).toBe(14);
     cleanup();
 
@@ -61,7 +61,7 @@ describe('editor font size (DC-0009)', () => {
     window.matchMedia ??= (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     (window as unknown as { cockpit: unknown }).cockpit = { config: { save: vi.fn(async () => {}) } };
     useConfigStore.setState({ config: withFontSize(14) });
-    render(<FilePreview path="a/b.ts" content="x" loading={false} />);
+    render(<FilePreview path="a/b.ts" content={{ ok: true, value: 'x' }} loading={false} />);
     expect(lastFontSize()).toBe(14);
 
     await act(() => useConfigStore.getState().saveConfig(withFontSize(20)));

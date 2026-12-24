@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { CockpitEvent } from '../shared/types/events';
 import type { CockpitAPI } from '../shared/types/ipc';
 
 const api: CockpitAPI = {
@@ -138,7 +139,12 @@ const api: CockpitAPI = {
     poll: () => ipcRenderer.invoke('monitor:poll'),
   },
   events: {
-    getWebSocketUrl: () => ipcRenderer.invoke('events:getWebSocketUrl'),
+    subscribe: (listener) => {
+      // The page gets the event only: Electron's own event object would expose ipcRenderer.
+      const forward = (_event: unknown, event: CockpitEvent) => listener(event);
+      ipcRenderer.on('cockpit:event', forward);
+      return () => { ipcRenderer.removeListener('cockpit:event', forward); };
+    },
   },
 };
 

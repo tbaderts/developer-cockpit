@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { FsService } from '../services/FsService';
 
@@ -11,7 +11,7 @@ function getFsService(configService: ConfigService): FsService {
   return fsService;
 }
 
-export function registerFsIpc(ipcMain: IpcMain, configService: ConfigService): void {
+export function registerFsIpc(ipcMain: TrustedIpc, configService: ConfigService): void {
   ipcMain.handle('fs:readDir', async (_event, path: string) => {
     return getFsService(configService).readDir(path);
   });

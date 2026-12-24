@@ -2,73 +2,34 @@ import type { CockpitEvent, EventType } from '@shared/types/events';
 
 type EventHandler = (event: CockpitEvent) => void;
 
+/** `window.cockpit.events.subscribe`: calls the listener for each event, returns a function that stops it. */
+type Subscribe = (listener: EventHandler) => () => void;
+
 export class EventBus {
-  private ws: WebSocket | null = null;
   private listeners = new Map<EventType | '*', Set<EventHandler>>();
-  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  private url: string = '';
-  private _connected = false;
+  private unsubscribe: (() => void) | null = null;
 
+  /** True while the bus receives the events of the main process. */
   get connected(): boolean {
-    return this._connected;
+    return this.unsubscribe !== null;
   }
 
-  connect(url: string): void {
-    this.url = url;
-    this.doConnect();
+  /** Starts receiving events. A second call replaces the first subscription, so no event arrives twice. */
+  connect(subscribe: Subscribe): void {
+    this.unsubscribe?.();
+    this.unsubscribe = subscribe((event) => this.emit(event));
+    this.emitStatus();
   }
 
-  private doConnect(): void {
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-    this.reconnectTimer = null;
-    if (this.ws) this.release(this.ws);
-
-    const socket = new WebSocket(this.url);
-    this.ws = socket;
-
-    // Only the current socket may change the status or reconnect. A replaced socket's late close
-    // used to report Disconnected and reconnect, replacing the current one in a loop (SPEC-0036).
-    socket.onopen = () => {
-      if (this.ws !== socket) return;
-      this._connected = true;
-      this.emit({ type: 'connection:status', timestamp: Date.now(), payload: { connected: true } });
-    };
-
-    socket.onmessage = (event) => {
-      if (this.ws !== socket) return;
-      try {
-        const parsed = JSON.parse(event.data) as CockpitEvent;
-        this.emit(parsed);
-      } catch {
-        // Ignore malformed messages
-      }
-    };
-
-    socket.onclose = () => {
-      if (this.ws !== socket) return;
-      this._connected = false;
-      this.emit({ type: 'connection:status', timestamp: Date.now(), payload: { connected: false } });
-      this.scheduleReconnect();
-    };
-
-    socket.onerror = () => {
-      if (this.ws !== socket) return;
-      this._connected = false;
-    };
+  disconnect(): void {
+    if (!this.unsubscribe) return;
+    this.unsubscribe();
+    this.unsubscribe = null;
+    this.emitStatus();
   }
 
-  /** Closes a socket we no longer want, without letting its events reach the bus. */
-  private release(socket: WebSocket): void {
-    socket.onopen = null;
-    socket.onmessage = null;
-    socket.onclose = null;
-    socket.onerror = null;
-    socket.close();
-  }
-
-  private scheduleReconnect(): void {
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-    this.reconnectTimer = setTimeout(() => this.doConnect(), 3000);
+  private emitStatus(): void {
+    this.emit({ type: 'connection:status', timestamp: Date.now(), payload: { connected: this.connected } });
   }
 
   on(type: EventType | '*', handler: EventHandler): () => void {
@@ -86,17 +47,9 @@ export class EventBus {
     this.listeners.get('*')?.forEach((h) => h(event));
   }
 
-  /** Test-only: delivers an event as if it had arrived over the WebSocket. */
+  /** Test-only: delivers an event as if the main process had sent it. */
   emitForTest(event: CockpitEvent): void {
     this.emit(event);
-  }
-
-  disconnect(): void {
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-    this.reconnectTimer = null;
-    if (this.ws) this.release(this.ws);
-    this.ws = null;
-    this._connected = false;
   }
 }
 

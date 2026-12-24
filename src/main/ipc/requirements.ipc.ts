@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { RequirementsService } from '../services/RequirementsService';
 
@@ -11,7 +11,7 @@ function getReqService(configService: ConfigService): RequirementsService {
   return reqService;
 }
 
-export function registerRequirementsIpc(ipcMain: IpcMain, configService: ConfigService): void {
+export function registerRequirementsIpc(ipcMain: TrustedIpc, configService: ConfigService): void {
   ipcMain.handle('requirements:getCapabilities', async () => {
     return getReqService(configService).getCapabilities();
   });

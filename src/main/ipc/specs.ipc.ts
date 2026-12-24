@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import type { CockpitConfig } from '../../shared/types/config';
 import { SpecsService } from '../services/SpecsService';
@@ -23,7 +23,7 @@ function services(configService: ConfigService) {
 const getSpecsService = (configService: ConfigService) => services(configService).specs;
 const getCodeGenService = (configService: ConfigService) => services(configService).codeGen;
 
-export function registerSpecsIpc(ipcMain: IpcMain, configService: ConfigService): void {
+export function registerSpecsIpc(ipcMain: TrustedIpc, configService: ConfigService): void {
   ipcMain.handle('specs:discoverFiles', async () => {
     return getSpecsService(configService).discoverFiles();
   });

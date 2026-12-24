@@ -8,7 +8,7 @@ interface GitState {
   selectedCommit: GitLogEntry | null;
   selectedFile: string | null;
   currentDiff: GitDiff | null;
-  fileDiff: string | null;
+  fileDiff: GitDiff | null;
   error: string | null;
   loading: boolean;
 

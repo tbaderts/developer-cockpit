@@ -31,15 +31,7 @@ export function App() {
   }, [loadConfig]);
 
   useEffect(() => {
-    async function connectWs() {
-      try {
-        const url = await window.cockpit.events.getWebSocketUrl();
-        eventBus.connect(url);
-      } catch {
-        // Will retry on reconnect
-      }
-    }
-    connectWs();
+    eventBus.connect(window.cockpit.events.subscribe);
     return () => eventBus.disconnect();
   }, []);
 

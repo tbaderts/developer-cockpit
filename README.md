@@ -46,8 +46,10 @@ generators to run, which services to monitor.
   file, process and network work. They return typed results and never throw across IPC.
 - **The project's tools stay authoritative.** The spec CLI, the knowledge-base checker and the code
   generators are called, never reimplemented, so the cockpit, the terminal and CI agree.
-- **Live updates.** A file watcher and a loopback WebSocket push changes to the views within about
+- **Live updates.** A file watcher and Electron messages push changes to the views within about
   a second.
+- **The window shows only the cockpit.** Links in documents and diagrams open in your browser, and only
+  `http` and `https` addresses are opened.
 - **Two kinds of configuration.** The project's `cockpit.yaml` (committed) and your personal
   settings in `~/.developer-cockpit/`.
 
@@ -66,10 +68,10 @@ Sixteen views in five sidebar groups. Each is described in [spec/03-views.md](sp
 | Source Control | Git Overview | Branch, ahead/behind, changed files with diffs, the commit log |
 | | Branch Manager | Local and remote branches; check out, create, delete |
 | | Builds | GitHub Actions runs, a job graph per run, steps and failed-job logs |
-| Knowledge | Knowledge Base | Folders or types tree, rendered Markdown with Mermaid, search, health checks, AI chat |
+| Knowledge | Knowledge Base | Folders or types tree, rendered Markdown with Mermaid, search, health checks, AI chat. Only YAML front matter is read; other files are left out with a warning in the log |
 | | Requirements | Capabilities, use cases, functional and non-functional requirements, actors |
 | | Storyboards | End-to-end journeys with sketches, prose, data, alternate paths and evidence; presentation and exports |
-| | File Explorer | The workspace's files, read-only |
+| | File Explorer | The workspace's files, read-only; paths and links that lead outside the workspace are refused |
 | Infrastructure | Docker | Containers, stats and logs; image age and outdated images |
 | | Kubernetes | A local cluster, read-only: pods, deployments, services, pod logs |
 | | Monitoring | Health tiles for the project's services and metric panels |
@@ -147,7 +149,6 @@ it, encrypted with your OS account. Settings that `cockpit.yaml` states are show
 | `COCKPIT_WORKSPACE_ROOT` | Workspace for this run only; switching in the selector is refused while it is set |
 | `COCKPIT_CONFIG_DIR` | Folder of the personal settings instead of `~/.developer-cockpit` |
 | `COCKPIT_STORYBOARDS_ROOTS`, `_ENABLED`, `_WRITABLE`, `_MAX_SOURCE_BYTES`, `_MAX_ASSET_BYTES` | Storyboard overrides |
-| `COCKPIT_WS_PORT` | Port of the internal event WebSocket (default 9321) |
 | `COCKPIT_DEVTOOLS` | `1` opens the developer tools at start |
 
 ## Documentation

@@ -70,7 +70,7 @@ export interface StoryboardServiceOptions {
   evaluateCard?: CardEvaluator;
   /** Valid link targets; categories left empty are not checked. */
   linkIndex?: { get(): LinkIndex };
-  /** Sends `storyboards:changed` to the renderer (the cockpit WebSocket). */
+  /** Sends `storyboards:changed` to the renderer. */
   broadcast?: (event: CockpitEvent) => void;
   /** Quiet period before a burst of external changes becomes one rescan and one event. */
   debounceMs?: number;

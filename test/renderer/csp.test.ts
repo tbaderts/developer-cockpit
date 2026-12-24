@@ -15,13 +15,8 @@ function csp(): Map<string, string[]> {
   );
 }
 
-describe('renderer CSP (SPEC-0036)', () => {
-  it('connect-src allows only self and IPv4 loopback WebSockets', () => {
-    const connectSrc = csp().get('connect-src');
-    expect(connectSrc).toEqual(["'self'", 'ws://127.0.0.1:*']);
-    for (const source of connectSrc!) {
-      expect(source).not.toMatch(/localhost/);
-      expect(source).not.toMatch(/^(ws:|wss:|\*)$|^wss?:\/\/\*/);
-    }
+describe('renderer CSP', () => {
+  it('connect-src allows only the page itself (DC-0016)', () => {
+    expect(csp().get('connect-src')).toEqual(["'self'"]);
   });
 });

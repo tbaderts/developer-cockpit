@@ -3,11 +3,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * DC-0008: the WebSocket event contract. Every type declared in `EventType` is sent by the main
- * process, and the Events table in spec/02-architecture.md lists exactly the declared types.
+ * DC-0008: the event contract. Every type declared in `EventType` is sent by the main
+ * process (`connection:status` by the page's event bus, DC-0016), and the Events table in spec/02-architecture.md lists exactly the declared types.
  *
- * A type counts as sent when it appears as a quoted literal in a file under src/main/ (every event
- * is sent from the main process; the renderer only listens). Any quoted occurrence under src/main
+ * A type counts as sent when it appears as a quoted literal in a file under src/main/ (every other
+ * event is sent from the main process; the renderer only listens). Any quoted occurrence under src/main
  * counts, so a type named only in a comment, a comparison or an IPC channel there (e.g. `kb:search`)
  * would pass: accepted in the DC-0008 design, since the check is there to catch types nothing
  * mentions. `EventType` must stay an inline union of string literals; the AC-1 test fails otherwise.
@@ -17,6 +17,7 @@ const REPO = path.resolve(__dirname, '..', '..');
 const EVENTS_TS = path.join(REPO, 'src', 'shared', 'types', 'events.ts');
 const ARCHITECTURE = path.join(REPO, 'spec', '02-architecture.md');
 const MAIN = path.join(REPO, 'src', 'main');
+const EVENT_BUS = path.join(REPO, 'src', 'renderer', 'lib', 'event-bus.ts');
 const REMOVED = ['config:changed', 'kb:updated', 'git:changed'];
 
 /** The quoted members of `export type EventType = … ;`, comments stripped. */
@@ -72,6 +73,8 @@ function filesUnder(dir: string): string[] {
 function repository() {
   const declared = declaredTypes(fs.readFileSync(EVENTS_TS, 'utf8'));
   const sent = sentTypes(declared, filesUnder(MAIN).map((f) => fs.readFileSync(f, 'utf8')));
+  // The page itself knows whether it receives events; nobody sends it that.
+  sent.push(...sentTypes(['connection:status'], [fs.readFileSync(EVENT_BUS, 'utf8')]));
   const table = tableTypes(fs.readFileSync(ARCHITECTURE, 'utf8'));
   return { declared, sent, table };
 }

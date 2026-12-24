@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RequirementsService } from '../../src/main/services/RequirementsService';
 import { COCKPIT_ROOT } from '../fixtures/workspace';
 
@@ -199,4 +199,37 @@ describe('RequirementsService (SPEC-0061 layout)', () => {
     expect(offenders).toEqual([]);
   });
 
+});
+
+describe('front matter (DC-0015)', () => {
+  const ran = globalThis as unknown as { __ran?: boolean };
+  const good = (title: string) => `---\ntitle: ${title}\n---\n# ${title}\n`;
+  const kinds: [string, string, string, (s: RequirementsService) => unknown[]][] = [
+    ['capabilities', 'capabilities', 'good', (s) => s.getCapabilities()],
+    ['use cases', 'capabilities/use-cases', 'UC-001-good', (s) => s.getUseCases()],
+    ['actors', 'capabilities/actors', 'good', (s) => s.getActors()],
+    ['functional requirements', 'capabilities/functional-requirements', 'FR-001-good', (s) => s.getFunctionalRequirements()],
+    ['non-functional requirements', 'capabilities/non-functional-requirements', 'NFR-001-good', (s) => s.getNonFunctionalRequirements()],
+  ];
+
+  it.each(kinds)('never runs code from front matter, and leaves the file out with a warning: %s', (_name, folder, file, read) => {
+    const root = kb({
+      [`${folder}/${file}.md`]: good('Good'),
+      [`${folder}/a-bad.md`]: '---js\n{ title: (globalThis.__ran = true) }\n---\n# Bad\n',
+      [`${folder}/b-bad.md`]: '---toml\ntitle = "Bad"\n---\n# Bad\n',
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      delete ran.__ran;
+      const result = read(new RequirementsService(root));
+      expect(ran.__ran).toBeUndefined();
+      expect(result).toHaveLength(1);
+      const messages = warn.mock.calls.map(([m]) => String(m)).filter((m) => m.includes('-bad.md'));
+      expect(messages).toContain(`[requirements] left out ${path.join(root, folder, 'a-bad.md')}: front matter language "js" is not supported, only YAML`);
+      expect(messages.some((m) => m.includes('b-bad.md') && m.includes('"toml"'))).toBe(true);
+    } finally {
+      warn.mockRestore();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

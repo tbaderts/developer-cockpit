@@ -3,22 +3,18 @@ import { FileTree } from './FileTree';
 import { FilePreview } from './FilePreview';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useConfigStore } from '@/stores/config';
+import type { FsResult } from '@shared/types/fs';
 
 export function FileExplorerView() {
   const workspaceRoot = useConfigStore((s) => s.config.general.workspaceRoot);
-  const [selectedFile, setSelectedFile] = useState<{ path: string; content: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<{ path: string; content: FsResult<string> } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleFileSelect = async (path: string) => {
     setLoading(true);
-    try {
-      const content = await window.cockpit.fs.readFile(path);
-      setSelectedFile({ path, content });
-    } catch (err) {
-      setSelectedFile({ path, content: `Error reading file: ${err}` });
-    } finally {
-      setLoading(false);
-    }
+    const content = await window.cockpit.fs.readFile(path);
+    setSelectedFile({ path, content });
+    setLoading(false);
   };
 
   return (

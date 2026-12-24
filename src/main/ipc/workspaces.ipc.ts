@@ -1,6 +1,6 @@
 import * as cp from 'child_process';
 import * as path from 'path';
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { WorkspacesService } from '../services/WorkspacesService';
 import type { WorkspaceEntry, WorkspaceSelectResult } from '../../shared/types/workspaces';
@@ -24,7 +24,7 @@ const same = (a: string, b: string) => {
  * knowledge base, spec tickets and storyboards bind to the workspace root, so `switched` rebinds
  * them and reloads the page. The app keeps running, so a dev session (npm run dev) survives.
  */
-export function registerWorkspacesIpc(ipcMain: IpcMain, deps: WorkspacesIpcDeps): void {
+export function registerWorkspacesIpc(ipcMain: TrustedIpc, deps: WorkspacesIpcDeps): void {
   const service = new WorkspacesService((deps.execFile ?? cp.execFile) as never);
   const list = (): Promise<WorkspaceEntry[]> => {
     const general = deps.configService.getConfig().general;

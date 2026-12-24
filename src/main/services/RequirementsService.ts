@@ -1,6 +1,5 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import matter from 'gray-matter';
 import type {
   Actor,
   Capability,
@@ -12,6 +11,7 @@ import type {
   UseCase,
 } from '../../shared/types/requirements';
 import { ACTORS_DIR, CAPABILITIES_DIR, FR_DIR, NFR_DIR, USE_CASES_DIR } from './kbLayout';
+import { parseMarkdown, warnLeftOut } from './markdown';
 
 interface Doc {
   data: Record<string, unknown>;
@@ -106,10 +106,10 @@ export class RequirementsService {
     for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'index.md').sort()) {
       const source = path.join(dir, file);
       try {
-        const { data, content } = matter(fs.readFileSync(source, 'utf-8'));
+        const { data, content } = parseMarkdown(fs.readFileSync(source, 'utf-8'));
         docs.push({ data, content, source });
-      } catch {
-        // an unreadable document is skipped; okf-check reports it
+      } catch (err) {
+        warnLeftOut('requirements', source, err);
       }
     }
     return docs;

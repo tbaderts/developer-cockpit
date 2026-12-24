@@ -1,5 +1,5 @@
 import * as cp from 'child_process';
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { KubernetesService } from '../services/KubernetesService';
 import type { K8sKind, K8sResult } from '../../shared/types/kubernetes';
@@ -22,7 +22,7 @@ const str = (v: unknown): v is string => typeof v === 'string';
  * lists and pod logs. Every channel resolves (never rejects); with "Kubernetes Enabled" off it
  * returns `disabled` without running kubectl (AC-7).
  */
-export function registerKubernetesIpc(ipcMain: IpcMain, deps: KubernetesIpcDeps): void {
+export function registerKubernetesIpc(ipcMain: TrustedIpc, deps: KubernetesIpcDeps): void {
   const service = new KubernetesService((deps.execFile ?? cp.execFile) as never, deps.kubectlPath ?? 'kubectl');
   const enabled = () => deps.configService.getConfig().infrastructure.kubernetesEnabled;
 

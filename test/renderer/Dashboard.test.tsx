@@ -8,17 +8,10 @@ import { useSpecTicketsStore } from '../../src/renderer/stores/specTickets';
 import { useNavigationStore } from '../../src/renderer/stores/navigation';
 import { useSignalsStore } from '../../src/renderer/stores/signals';
 import { SignalsWatcher } from '../../src/renderer/components/SignalsWatcher';
+import { fakeEvents } from './event-fixtures';
 import { mockCockpit, summary } from './ticket-fixtures';
 
-class FakeWebSocket {
-  static last: FakeWebSocket | null = null;
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  constructor() { FakeWebSocket.last = this; }
-  close() {}
-}
+const events = fakeEvents();
 
 const TICKETS = [
   summary('SPEC-0001', { title: 'Bob waits', status: 'proposal', awaiting: 'proposal', owner: 'Bob' }),
@@ -36,8 +29,7 @@ const tableIds = () =>
 
 describe('Dashboard', () => {
   beforeEach(() => {
-    vi.stubGlobal('WebSocket', FakeWebSocket);
-    eventBus.connect('ws://test');
+    eventBus.connect(events.subscribe);
   });
   afterEach(() => {
     cleanup();
@@ -342,7 +334,7 @@ describe('Dashboard', () => {
       tickets: [...TICKETS, summary('SPEC-0006', { title: 'Brand new', status: 'proposal', owner: 'Alice' })],
       errors: [],
     });
-    FakeWebSocket.last!.onmessage!({ data: JSON.stringify({ type: 'specs:tickets-changed', timestamp: Date.now(), payload: { path: 'x' } }) });
+    events.send('specs:tickets-changed', { path: 'x' });
 
     await screen.findByRole('group', { name: /6 active tickets/ });
     expect(screen.getByTestId('donut-total').textContent).toBe('6');
@@ -368,7 +360,7 @@ describe('Dashboard', () => {
       tickets: before.map((t) => (t.id === 'SPEC-0003' ? { ...t, recentLog: [...t.recentLog, '2026-10-30 08:30 — plan → implement'] } : t)),
       errors: [],
     });
-    FakeWebSocket.last!.onmessage!({ data: JSON.stringify({ type: 'specs:tickets-changed', timestamp: Date.now(), payload: { path: 'x' } }) });
+    events.send('specs:tickets-changed', { path: 'x' });
 
     await waitFor(() => expect(activity()).toHaveLength(2));
     expect(activity()[0].textContent).toContain('plan → implement');

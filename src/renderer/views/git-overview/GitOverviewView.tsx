@@ -47,7 +47,7 @@ export function GitOverviewView() {
     void useCiStore.getState().loadBadges(true);
   }, [refreshAll]);
 
-  const diffContent = selectedCommit ? currentDiff?.raw ?? null : fileDiff;
+  const diff = selectedCommit ? currentDiff : fileDiff;
   const diffContext = selectedCommit
     ? { commit: selectedCommit }
     : selectedFile
@@ -87,7 +87,7 @@ export function GitOverviewView() {
 
         {/* Right panel: Diff viewer */}
         <div className="flex-1 overflow-hidden">
-          <DiffViewer diff={diffContent} context={diffContext} />
+          <DiffViewer diff={diff?.raw ?? null} message={diff?.message} context={diffContext} />
         </div>
       </div>
     </div>

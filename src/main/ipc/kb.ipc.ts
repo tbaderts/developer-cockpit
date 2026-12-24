@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { KbService } from '../services/KbService';
 import { OkfCli } from '../services/OkfCli';
@@ -19,7 +19,7 @@ export interface KbIpcDeps {
   createOkfCli?: (workspaceRoot: string) => OkfCli;
 }
 
-export function registerKbIpc(ipcMain: IpcMain, configService: ConfigService, deps: KbIpcDeps = {}): void {
+export function registerKbIpc(ipcMain: TrustedIpc, configService: ConfigService, deps: KbIpcDeps = {}): void {
   kbService = null;
   const okfCli = () =>
     (deps.createOkfCli ?? ((root: string) => new OkfCli(root, process.execPath, configService.getProject().config.knowledgeBase.checkScript)))(

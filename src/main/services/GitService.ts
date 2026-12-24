@@ -92,34 +92,34 @@ export class GitService {
     }
   }
 
+  /** The diff of one commit, or of the working tree with the index. */
   async getDiff(ref?: string): Promise<GitDiff> {
-    try {
-      let raw: string;
-      if (ref) {
-        raw = await this.git.diff([`${ref}~1`, ref]);
-      } else {
-        raw = await this.git.diff();
-        const stagedDiff = await this.git.diff(['--cached']);
-        if (stagedDiff) {
-          raw = raw ? `${stagedDiff}\n${raw}` : stagedDiff;
-        }
-      }
-
-      const files = this.parseDiffFiles(raw);
-      return { raw, files };
-    } catch {
-      return { raw: '', files: [] };
+    if (ref && (typeof ref !== 'string' || ref.startsWith('-'))) {
+      console.warn('[git] refused a diff: the commit is not valid');
+      return { raw: '', files: [], message: `Invalid commit: ${ref}` };
     }
+    return this.diff(async () => {
+      if (ref) return this.git.diff([`${ref}~1`, ref, '--']);
+      const raw = await this.git.diff();
+      const stagedDiff = await this.git.diff(['--cached']);
+      if (!stagedDiff) return raw;
+      return raw ? `${stagedDiff}\n${raw}` : stagedDiff;
+    });
   }
 
-  async getFileDiff(filePath: string): Promise<string> {
+  /** The unstaged diff of one file, or else its staged one. After `--` Git reads any name as a file (DC-0017). */
+  async getFileDiff(filePath: string): Promise<GitDiff> {
+    return this.diff(async () => (await this.git.diff(['--', filePath])) || this.git.diff(['--cached', '--', filePath]));
+  }
+
+  private async diff(run: () => Promise<string>): Promise<GitDiff> {
     try {
-      const diff = await this.git.diff([filePath]);
-      if (diff) return diff;
-      const staged = await this.git.diff(['--cached', filePath]);
-      return staged || '';
-    } catch {
-      return '';
+      const raw = await run();
+      return raw ? { raw, files: this.parseDiffFiles(raw) } : { raw, files: [], message: 'No changes to show' };
+    } catch (err) {
+      const message = this.errorMessage(err).split('\n', 1)[0];
+      console.warn(`[git] diff failed: ${message}`);
+      return { raw: '', files: [], message };
     }
   }
 
@@ -127,6 +127,9 @@ export class GitService {
     try {
       const branchSummary = await this.git.branch(['-a', '--no-color']);
       const branches: GitBranch[] = [];
+      // The setting is free text, and Git would read a leading dash as an option (DC-0017).
+      const canCompare = this.isValidBranchName(this.defaultBranch);
+      if (!canCompare) console.warn('[git] the default branch in the settings is not a valid branch name; branches are not compared with it');
 
       for (const [name, data] of Object.entries(branchSummary.branches)) {
         const isRemote = name.startsWith('remotes/');
@@ -136,7 +139,7 @@ export class GitService {
         if (displayName.includes('HEAD')) continue;
 
         let merged = false;
-        if (!data.current && !isRemote) {
+        if (canCompare && !data.current && !isRemote) {
           try {
             const mergedBranches = await this.git.branch(['--merged', this.defaultBranch]);
             merged = mergedBranches.all.includes(name);
@@ -147,7 +150,7 @@ export class GitService {
 
         let aheadDefault = 0;
         let behindDefault = 0;
-        if (data.current && !isRemote) {
+        if (canCompare && data.current && !isRemote) {
           try {
             const revList = await this.git.raw([
               'rev-list',
@@ -183,10 +186,10 @@ export class GitService {
   }
 
   async createBranch(name: string): Promise<GitBranchResult> {
+    if (!this.isValidBranchName(name)) {
+      return { success: false, message: `Invalid branch name: ${name}` };
+    }
     try {
-      if (!this.isValidBranchName(name)) {
-        return { success: false, message: `Invalid branch name: ${name}` };
-      }
       await this.git.checkoutLocalBranch(name);
       return { success: true, message: `Created and switched to branch '${name}'` };
     } catch (err) {
@@ -195,6 +198,9 @@ export class GitService {
   }
 
   async checkoutBranch(name: string): Promise<GitBranchResult> {
+    if (!this.isValidBranchName(name)) {
+      return { success: false, message: `Invalid branch name: ${name}` };
+    }
     try {
       const status = await this.git.status();
       if (!status.isClean()) {
@@ -211,6 +217,9 @@ export class GitService {
   }
 
   async deleteBranch(name: string, force = false): Promise<GitBranchResult> {
+    if (!this.isValidBranchName(name)) {
+      return { success: false, message: `Invalid branch name: ${name}` };
+    }
     try {
       const branchSummary = await this.git.branch();
       if (branchSummary.current === name) {
@@ -232,8 +241,9 @@ export class GitService {
   }
 
   private isValidBranchName(name: string): boolean {
-    if (!name || name.trim() !== name) return false;
-    if (/[\s~^:?*\[\\]/.test(name)) return false;
+    if (typeof name !== 'string' || !name) return false;
+    // Spaces and control characters in ASCII, as Git has it; other spaces are allowed.
+    if (/[\x00-\x20\x7f~^:?*\[\\]/.test(name)) return false;
     if (name.startsWith('-') || name.startsWith('.')) return false;
     if (name.endsWith('.') || name.endsWith('.lock') || name.endsWith('/')) return false;
     if (name.includes('..') || name.includes('@{')) return false;

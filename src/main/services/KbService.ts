@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import matter from 'gray-matter';
 import Fuse from 'fuse.js';
 import type { KbBase, KbDocument, KbCategory, KbRoot, KbScope, KbScopeStats, KbSearchResult, KbTreeEntry, KbTypeGroup } from '../../shared/types/kb';
+import { parseMarkdown, warnLeftOut } from './markdown';
 
 export class KbService {
   private documents: KbDocument[] = [];
@@ -61,7 +61,7 @@ export class KbService {
       } else if (entry.name.endsWith('.md') || entry.name.endsWith('.mdx')) {
         try {
           const raw = fs.readFileSync(fullPath, 'utf-8');
-          const { data: frontmatter, content } = matter(raw);
+          const { data: frontmatter, content } = parseMarkdown(raw);
           const stat = fs.statSync(fullPath);
           const category = relativeTo.split('/')[0] || 'root';
           const folder = relativeTo || 'root';
@@ -77,8 +77,8 @@ export class KbService {
             frontmatter,
             lastModified: stat.mtimeMs,
           });
-        } catch {
-          // Skip unreadable files
+        } catch (err) {
+          warnLeftOut('kb', fullPath, err);
         }
       }
     }

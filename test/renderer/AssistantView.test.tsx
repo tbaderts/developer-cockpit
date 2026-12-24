@@ -21,7 +21,7 @@ function installCockpit(overrides: { available?: () => Promise<unknown> } = {}) 
   };
 }
 
-/** Emits an `ai:*` event through the real event bus, as the WebSocket would. */
+/** Emits an `ai:*` event through the real event bus, as the main process would. */
 function emitAi(event: AiEvent) {
   act(() => {
     eventBus.emitForTest({ type: event.type, timestamp: Date.now(), payload: event } as CockpitEvent<AiEvent>);

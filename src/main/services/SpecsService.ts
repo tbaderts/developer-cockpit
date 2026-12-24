@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as yaml from 'js-yaml';
 import type { SpecsConfig } from '../../shared/types/config';
 import type { SpecFile, SpecValidationResult, DomainEntity, DomainField } from '../../shared/types/specs';
+import { isWithin } from './containedPath';
 
 export class SpecsService {
   constructor(
@@ -313,8 +314,3 @@ export class SpecsService {
 }
 
 const CONTRACT_EXTENSIONS = ['.yml', '.yaml', '.avsc'];
-
-/** True if `file` is `dir` or below it; a sibling that merely shares the prefix (`dir-old/`) is not. */
-function isWithin(file: string, dir: string): boolean {
-  return file === dir || file.startsWith(dir.endsWith(path.sep) ? dir : dir + path.sep);
-}

@@ -7,7 +7,8 @@ import { useApiExplorerStore } from '../../src/renderer/stores/apiExplorer';
 import { eventBus } from '../../src/renderer/lib/event-bus';
 import type { HistoryEntry, TemplateSource } from '../../src/shared/apiExplorer';
 import { parseHttpFile } from '../../src/shared/httpFile';
-import { FakeWebSocket, mockApiExplorer, response } from './api-explorer-fixtures';
+import { fakeEvents } from './event-fixtures';
+import { mockApiExplorer, response } from './api-explorer-fixtures';
 
 vi.mock('@monaco-editor/react', () => ({
   loader: { config: () => {} },
@@ -21,10 +22,11 @@ const typeBody = (text: string) => fireEvent.change(screen.getByLabelText('Reque
 const url = () => (screen.getByLabelText('URL') as HTMLInputElement).value;
 const sendButton = () => screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement;
 
+const events = fakeEvents();
+
 describe('API Explorer', () => {
   beforeEach(() => {
-    vi.stubGlobal('WebSocket', FakeWebSocket);
-    eventBus.connect('ws://test');
+    eventBus.connect(events.subscribe);
   });
   afterEach(() => {
     cleanup();

@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { ApiCatalogService } from '../services/ApiCatalogService';
 import { ApiHistoryService } from '../services/ApiHistoryService';
@@ -29,7 +29,7 @@ function pathOf(url: string): string {
  * IPC for the API Explorer (SPEC-0076). The APIs and template files come from the project's
  * `cockpit.yaml`, read per call so an edit applies at once; requests are sent from the main process.
  */
-export function registerApiExplorerIpc(ipcMain: IpcMain, configService: ConfigService, httpOptions: HttpRequestOptions = {}): void {
+export function registerApiExplorerIpc(ipcMain: TrustedIpc, configService: ConfigService, httpOptions: HttpRequestOptions = {}): void {
   const http = new HttpRequestService(httpOptions);
   const history = new ApiHistoryService(configService.getConfigDir());
   // The request already happened; a history that cannot be written must not lose its response.

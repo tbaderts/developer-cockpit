@@ -46,7 +46,7 @@ export function AssistantView() {
     loadStatus();
   }, [loadStatus]);
 
-  // The transcript reacts to the run's `ai:*` events over the WebSocket, filtered by runId in the store.
+  // The transcript reacts to the run's `ai:*` events, filtered by runId in the store.
   useEffect(() => {
     const off = eventBus.on('ai:message', (e) => handleEvent(e.payload as never));
     const offTool = eventBus.on('ai:tool-call', (e) => handleEvent(e.payload as never));

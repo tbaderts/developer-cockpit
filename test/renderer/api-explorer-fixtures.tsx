@@ -70,14 +70,3 @@ export function mockApiExplorer(opts: { catalog?: ApiCatalog; history?: HistoryE
   return api;
 }
 
-export class FakeWebSocket {
-  static last: FakeWebSocket | null = null;
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  constructor() {
-    FakeWebSocket.last = this;
-  }
-  close() {}
-}

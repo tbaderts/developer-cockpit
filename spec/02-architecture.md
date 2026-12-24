@@ -9,15 +9,25 @@ tsconfig.
 
 | Layer | Folder | Runs as | Responsibility |
 |---|---|---|---|
-| Main process | `src/main/` | Node (CommonJS, `tsconfig.node.json`) | Services, IPC handlers, the file watcher, the event WebSocket, the window and the menu. Everything that touches files, processes or the network. |
-| Preload | `src/main/preload.ts` | Isolated bridge | Exposes `window.cockpit.<area>.<method>`, each a thin `ipcRenderer.invoke` of one channel. |
+| Main process | `src/main/` | Node (CommonJS, `tsconfig.node.json`) | Services, IPC handlers, the file watcher, the events, the window and the menu. Everything that touches files, processes or the network. |
+| Preload | `src/main/preload.ts` | Isolated bridge | Exposes `window.cockpit.<area>.<method>`, each a thin `ipcRenderer.invoke` of one channel; `events.subscribe` listens to `cockpit:event`. |
 | Renderer | `src/renderer/` | Chromium, sandboxed (`tsconfig.json`, Vite) | React 19 views in `views/<area>/`, zustand stores in `stores/`, helpers in `lib/`, UI parts in `components/`. |
 | Shared | `src/shared/` | Both | Types of every IPC call and event (`types/`), the `cockpit.yaml` schema (`projectConfig.ts`), parsers used on both sides. |
 
 The window is created with `contextIsolation`, `sandbox` and no `nodeIntegration`. The renderer's
-Content Security Policy allows scripts only from the app itself, WebSocket connections only to
-`ws://127.0.0.1:*`, and images from the app, `data:` and the `storyboard-asset:` scheme. Monaco is
+Content Security Policy allows scripts and connections only from and to the app itself, and
+images from the app, `data:` and the `storyboard-asset:` scheme. Monaco is
 bundled (`src/renderer/lib/monaco.ts`), never loaded from a CDN. Mermaid is loaded on first use.
+
+Only the cockpit's own page gets the API (`src/main/security/`):
+
+- **The window never leaves that page.** `guardWindow` blocks every other navigation and every new
+  window. A link to an `http` or `https` address opens in the user's browser; other schemes are
+  refused with a `[shell]` warning (`openExternalSafely`, also used by `shell:openExternal` and the
+  Help menu).
+- **Every channel checks its caller.** `registerAllIpc` passes the handlers a wrapped `ipcMain`
+  (`trustedIpc`): a call that does not come from the top frame of the main window, showing the
+  cockpit's page, is refused with an `[ipc]` warning. It rejects, the one exception to *no throws*.
 
 Electron was chosen over a web app because the cockpit runs local CLIs (`git`, `docker`, `kubectl`,
 the spec CLI), watches the workspace and keeps secrets with the OS account; a browser would need
@@ -62,8 +72,8 @@ handlers (the Kubernetes area's channels are `k8s:*`, the key store's `ai:keys:*
 | `docker` | `docker.ipc.ts` | `DockerService`, `DockerFreshness` |
 | `k8s` | `kubernetes.ipc.ts` | `KubernetesService` |
 | `monitor` | `monitor.ipc.ts` | `MonitorService` |
-| `shell` | `shell.ipc.ts` | opens URLs and files with the OS |
-| `events` | `events.ipc.ts` | tells the renderer the event WebSocket URL |
+| `shell` | `shell.ipc.ts` | opens http(s) addresses in the browser, shows files in their folder |
+| `events` | – (`windowBroadcast.ts`) | the only area that listens: `subscribe` receives the events below |
 
 Rules every handler follows (architecture policies P-03 … P-05):
 
@@ -71,9 +81,10 @@ Rules every handler follows (architecture policies P-03 … P-05):
   logs failures with an `[area]` prefix, and the view shows the reason.
 - **No shell.** CLIs run through `execFile`/`spawn` with an argument list, with timeouts, behind
   an injectable runner so tests use fakes. Values from the renderer, labels or files are validated
-  before they become arguments.
+  before they become arguments; Git gets file names after `--`.
 - **Paths stay inside.** File services resolve paths against the workspace (or the configured
-  roots) and refuse anything that escapes them.
+  roots) and refuse anything that escapes them. `services/containedPath.ts` also follows symbolic
+  links, for the File Explorer.
 
 ## Services
 
@@ -89,7 +100,7 @@ Rules every handler follows (architecture policies P-03 … P-05):
 | `RequirementsService` | `services/RequirementsService.ts` | Reads capabilities, use cases, actors and requirements from the folders in `kbLayout.ts`. |
 | `SpecsService`, `CodeGenService` | `services/` | Contract files under `specs.openApiPaths` / `specs.avroPaths`: list, validate, save, parse the domain model; run the project's `codegen` commands. |
 | `ApiCatalogService`, `ApiTemplateService`, `ApiHistoryService`, `HttpRequestService` | `services/` | API Explorer: operations and schemas from `apiExplorer.apis`, `.http` templates, request history, sending requests. |
-| `FsService` | `services/FsService.ts` | Workspace file tree and file contents for the File Explorer. |
+| `FsService` | `services/FsService.ts` | Workspace file tree and file contents for the File Explorer, as `FsResult`; refuses paths and links that lead outside. |
 | `GitService` | `services/GitService.ts` | Status, log, diffs, branches; create, check out and delete branches. |
 | `CiService`, `GitHubActionsProvider`, `CiTokenStore` | `services/ci/` | GitHub Actions runs, jobs, workflow graphs and logs for the `origin` repository; the encrypted CI token. `CiProvider` is the seam for other providers. |
 | `DockerService`, `DockerFreshness` | `services/` | Containers, stats and logs from the `docker` CLI; image age and staleness against compose build contexts. |
@@ -102,22 +113,23 @@ Rules every handler follows (architecture policies P-03 … P-05):
 
 ## Events
 
-The main process pushes events to the renderer over a WebSocket bound to `127.0.0.1`
-(`src/main/websocket/server.ts`, port 9321 or `COCKPIT_WS_PORT`). It is a broadcast: every
-connected client gets every event, and there are no client-to-server messages. The renderer's
-event bus (`src/renderer/lib/event-bus.ts`) connects, reconnects after a drop, and dispatches to
-subscribers (`useEventBus`).
+The main process sends events to its own window as Electron messages on `cockpit:event`
+(`src/main/windowBroadcast.ts`). No port is opened, so nothing outside the cockpit can listen, and
+several cockpits run side by side, each with its own events. An event sent while the page loads is
+lost; the views read their data when they open. The renderer's event bus
+(`src/renderer/lib/event-bus.ts`) subscribes through `window.cockpit.events.subscribe` and
+dispatches to subscribers (`useEventBus`).
 
 | Event | Sent by | When |
 |---|---|---|
 | `file:changed`, `file:created`, `file:deleted` | `WatcherService` | A watched file changed (debounced 300 ms per path). |
 | `specs:tickets-changed` | `WatcherService` | Anything under `specs/changes` or `specs/archive` changed, except the logs of a verify run (`evidence/*.log`); one event per burst. |
 | `storyboards:changed` | storyboards | A storyboard root changed, or its configuration did. |
-| `connection:status` | server, event bus | A client connected or the connection dropped. |
+| `connection:status` | event bus | The page started or stopped receiving events. |
 | `ai:message`, `ai:tool-call`, `ai:tool-result`, `ai:done`, `ai:error` | AI | Streaming events of an assistant or KB-chat run, scoped by `runId`. |
 
-The types are in `src/shared/types/events.ts`; each one has a sender in the table above. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; other views re-read when they open or on Refresh. Actions never travel over the WebSocket: they go
-through IPC, so nothing that connects to the port can change anything.
+The types are in `src/shared/types/events.ts`; each one has a sender in the table above. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; other views re-read when they open or on Refresh. Events travel only from the main process to the
+page; actions are IPC calls.
 
 ## Configuration
 

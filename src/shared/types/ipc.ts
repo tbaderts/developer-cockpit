@@ -1,8 +1,9 @@
+import type { CockpitEvent } from './events';
 import type { CockpitConfig } from './config';
 import type { ApiCatalog, ApiRequest, ApiResponse, HistoryEntry, SaveTemplateRequest, SaveTemplateResult, TemplateSource } from '../apiExplorer';
 import type { KbBase, KbDocument, KbCategory, KbSearchResult, KbHealthReport, KbIndexFixResult, KbTypeGroup, KbScope, KbScopeStatsResult } from './kb';
 import type { AiKeySetResult, AiKeyStatus, AiProviderId, AiRunOptions, AiRunStartResult, AiStatus, AiUsageSummary, KbChatMessage, KbChatStartResult } from './ai';
-import type { FsEntry, FsStat } from './fs';
+import type { FsEntry, FsResult, FsStat } from './fs';
 import type { DockerStats, DockerLogs } from './docker';
 import type { K8sContexts, K8sItems, K8sKind, K8sResult, K8sStatus } from './kubernetes';
 import type { CiResult, CiRun, CiRunDetail, CiStatus, CiTokenSetResult, CiTokenStatus } from './ci';
@@ -65,9 +66,9 @@ export interface CockpitAPI {
 
   // File System
   fs: {
-    readDir(path: string): Promise<FsEntry[]>;
-    readFile(path: string): Promise<string>;
-    stat(path: string): Promise<FsStat>;
+    readDir(path: string): Promise<FsResult<FsEntry[]>>;
+    readFile(path: string): Promise<FsResult<string>>;
+    stat(path: string): Promise<FsResult<FsStat>>;
   };
 
   // Requirements
@@ -92,7 +93,7 @@ export interface CockpitAPI {
     getStatus(): Promise<GitStatus>;
     getLog(limit?: number): Promise<GitLogEntry[]>;
     getDiff(ref?: string): Promise<GitDiff>;
-    getFileDiff(path: string): Promise<string>;
+    getFileDiff(path: string): Promise<GitDiff>;
     getBranches(): Promise<GitBranch[]>;
     createBranch(name: string): Promise<GitBranchResult>;
     checkoutBranch(name: string): Promise<GitBranchResult>;
@@ -162,7 +163,7 @@ export interface CockpitAPI {
   };
 
   // AI Assistant (SPEC-0042). The renderer never sees an API key: it gets an availability boolean,
-  // starts/stops runs by id, and reads the streamed results over the WebSocket `ai:*` events.
+  // starts/stops runs by id, and reads the streamed results from the `ai:*` events.
   ai: {
     /** Whether the configured provider is usable, and why not (AC-3). */
     available(): Promise<AiStatus>;
@@ -241,6 +242,7 @@ export interface CockpitAPI {
 
   // Events
   events: {
-    getWebSocketUrl(): Promise<string>;
+    /** Calls the listener for each event of the main process; returns a function that stops it. */
+    subscribe(listener: (event: CockpitEvent) => void): () => void;
   };
 }

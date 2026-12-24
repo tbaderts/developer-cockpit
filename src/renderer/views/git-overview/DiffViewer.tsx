@@ -5,6 +5,8 @@ import type { GitLogEntry } from '@shared/types/git';
 
 interface DiffViewerProps {
   diff: string | null;
+  /** Why the diff of the selected commit or file is empty. */
+  message?: string;
   context?: {
     commit?: GitLogEntry;
     filePath?: string;
@@ -20,11 +22,11 @@ function classifyLine(line: string): string {
   return '';
 }
 
-export function DiffViewer({ diff, context }: DiffViewerProps) {
+export function DiffViewer({ diff, message, context }: DiffViewerProps) {
   if (!diff) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        Select a commit or file to view its diff
+        {message ?? 'Select a commit or file to view its diff'}
       </div>
     );
   }

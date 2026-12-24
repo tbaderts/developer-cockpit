@@ -177,7 +177,9 @@ text the editor loaded, so a file changed on disk meanwhile is never overwritten
 
 ## Knowledge-base documents
 
-Markdown files with optional YAML front matter, read by `KbService` (gray-matter). The cockpit uses:
+Markdown files with optional YAML front matter, read by `KbService` and `RequirementsService`
+through `services/markdown.ts`. Only YAML front matter is read. A file that names another language
+(`---js`, `---json`) or holds invalid YAML is left out, and a warning in the log names it. The cockpit uses:
 
 | Field | Used for |
 |---|---|

@@ -1,7 +1,6 @@
 import { watch, type FSWatcher } from 'chokidar';
 import * as path from 'path';
-import type { WebSocketServer } from '../websocket/server';
-import type { FileChangePayload, SpecTicketsChangedPayload } from '../../shared/types/events';
+import type { EventSink, FileChangePayload, SpecTicketsChangedPayload } from '../../shared/types/events';
 import { TicketFoldersWatcher, isTicketPath, type WatchDeps } from './TicketFoldersWatcher';
 
 /**
@@ -26,7 +25,7 @@ export class WatcherService {
    */
   constructor(
     private workspaceRoot: string,
-    private wsServer: WebSocketServer,
+    private events: EventSink,
     private projectPaths: string[] = [],
     private ticketWatchDeps?: WatchDeps,
   ) {}
@@ -130,7 +129,7 @@ export class WatcherService {
       setTimeout(() => {
         this.debounceTimers.delete(key);
         const eventType = kind === 'change' ? 'file:changed' : kind === 'add' || kind === 'addDir' ? 'file:created' : 'file:deleted';
-        this.wsServer.broadcast({
+        this.events.broadcast({
           type: eventType,
           timestamp: Date.now(),
           payload: { path: filePath, kind } satisfies FileChangePayload,
@@ -144,7 +143,7 @@ export class WatcherService {
     if (this.specTicketsTimer) clearTimeout(this.specTicketsTimer);
     this.specTicketsTimer = setTimeout(() => {
       this.specTicketsTimer = null;
-      this.wsServer.broadcast({
+      this.events.broadcast({
         type: 'specs:tickets-changed',
         timestamp: Date.now(),
         payload: { path: filePath } satisfies SpecTicketsChangedPayload,

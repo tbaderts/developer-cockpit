@@ -1,12 +1,12 @@
-import { app, BrowserWindow, dialog, ipcMain, protocol, safeStorage } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, protocol, safeStorage, shell } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
+import { pathToFileURL } from 'url';
 import { ConfigService } from './services/ConfigService';
 import { WatcherService } from './services/WatcherService';
-import { WebSocketServer } from './websocket/server';
+import { windowBroadcast } from './windowBroadcast';
 import { registerConfigIpc } from './ipc/config.ipc';
 import { registerShellIpc } from './ipc/shell.ipc';
-import { registerEventsIpc } from './ipc/events.ipc';
 import { registerKbIpc, resetKbIpc } from './ipc/kb.ipc';
 import { registerFsIpc, resetFsIpc } from './ipc/fs.ipc';
 import { registerRequirementsIpc, resetRequirementsIpc } from './ipc/requirements.ipc';
@@ -34,6 +34,8 @@ import { expandRoots } from './storyboards/roots';
 import { parseAssetUrl, resolveAsset } from './storyboards/assets';
 import { ASSET_SCHEME } from './storyboards/StoryboardService';
 import { createApplicationMenu } from './menu';
+import { guardWindow } from './security/navigation';
+import { isOwnPageCall, trustedIpc } from './security/trustedIpc';
 import { nextAssistantKb, runSwitchSteps, switchSteps } from './workspaceSwitch';
 import type { CockpitConfig } from '../shared/types/config';
 
@@ -62,16 +64,17 @@ protocol.registerSchemesAsPrivileged([{ scheme: ASSET_SCHEME, privileges: { stan
 let mainWindow: BrowserWindow | null = null;
 let configService: ConfigService;
 let watcherService: WatcherService;
-let wsServer: WebSocketServer;
 let storyboards: StoryboardsIpc;
 let aiIpc: AiIpc;
 let aiKb: KbService | null = null;
 let keyStore: KeyStore;
 let ciTokens: CiTokenStore;
 
-// COCKPIT_WS_PORT lets an end-to-end run start next to a running cockpit; the page CSP allows any port on 127.0.0.1.
-const WS_PORT = Number(process.env.COCKPIT_WS_PORT) || 9321;
+/** Where every service sends its events: the main window only. */
+const events = windowBroadcast(() => mainWindow);
 const isDev = process.env.DEV_SERVER === 'true';
+/** The only page the main window shows, and the only one that may call the API (DC-0014). */
+const PAGE_URL = isDev ? 'http://localhost:5180/' : pathToFileURL(path.join(__dirname, '../renderer/index.html')).href;
 
 async function createWindow(): Promise<void> {
   mainWindow = new BrowserWindow({
@@ -90,13 +93,11 @@ async function createWindow(): Promise<void> {
     },
   });
 
-  if (isDev) {
-    await mainWindow.loadURL('http://localhost:5180');
-    // DevTools on request only (COCKPIT_DEVTOOLS=1); Ctrl+Shift+I or View → Toggle Developer Tools opens them any time.
-    if (process.env.COCKPIT_DEVTOOLS === '1') mainWindow.webContents.openDevTools({ mode: 'bottom' });
-  } else {
-    await mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
-  }
+  guardWindow(mainWindow.webContents, PAGE_URL, (url) => shell.openExternal(url));
+
+  await mainWindow.loadURL(PAGE_URL);
+  // DevTools on request only (COCKPIT_DEVTOOLS=1); Ctrl+Shift+I or View → Toggle Developer Tools opens them any time.
+  if (isDev && process.env.COCKPIT_DEVTOOLS === '1') mainWindow.webContents.openDevTools({ mode: 'bottom' });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -113,13 +114,10 @@ async function initServices(): Promise<void> {
   ciTokens = new CiTokenStore(configService.getConfigDir(), electronKeyCrypto(safeStorage));
   await configService.load({ migrateKeys: (config) => migrateAiKeys(config, keyStore) });
 
-  wsServer = new WebSocketServer(WS_PORT);
-  wsServer.start();
-
   const config = configService.getConfig();
   const project = configService.getProject().config;
   setKbBundlePrefix(config.knowledgeBase.rootPath, config.knowledgeBase.additionalRoots);
-  watcherService = new WatcherService(config.general.workspaceRoot, wsServer, projectWatchPaths(config, project.watch));
+  watcherService = new WatcherService(config.general.workspaceRoot, events, projectWatchPaths(config, project.watch));
   watcherService.setExtraPaths(extraWatchPaths(config));
 }
 
@@ -162,53 +160,53 @@ async function switchWorkspace(): Promise<void> {
 }
 
 function registerAllIpc(): void {
-  registerConfigIpc(ipcMain, configService, (config) => {
+  const ipc = trustedIpc(ipcMain, (event) => isOwnPageCall(event, mainWindow?.webContents, PAGE_URL));
+  registerConfigIpc(ipc, configService, (config) => {
     watcherService.setExtraPaths(extraWatchPaths(config));
     storyboards.reconfigure(configService.getConfig());
     setKbBundlePrefix(configService.getConfig().knowledgeBase.rootPath, configService.getConfig().knowledgeBase.additionalRoots);
     // A KB root change rebuilds the assistant's KB on its next run (cheap, idempotent scan).
     retargetAssistantKb();
   });
-  registerShellIpc(ipcMain);
-  registerEventsIpc(ipcMain, WS_PORT);
-  registerKbIpc(ipcMain, configService);
-  registerFsIpc(ipcMain, configService);
-  registerRequirementsIpc(ipcMain, configService);
-  registerGitIpc(ipcMain, configService);
-  registerSpecsIpc(ipcMain, configService);
-  registerSpecTicketsIpc(ipcMain, configService);
-  registerApiExplorerIpc(ipcMain, configService);
+  registerShellIpc(ipc);
+  registerKbIpc(ipc, configService);
+  registerFsIpc(ipc, configService);
+  registerRequirementsIpc(ipc, configService);
+  registerGitIpc(ipc, configService);
+  registerSpecsIpc(ipc, configService);
+  registerSpecTicketsIpc(ipc, configService);
+  registerApiExplorerIpc(ipc, configService);
   // The AI assistant's KB follows the configured KB path (rebuilt on a settings change above);
   // scanning is idempotent, and a search before the scan lands simply returns nothing.
   const assistantKb = () => (aiKb ??= newAssistantKb());
   void assistantKb().scan().catch((err) => console.warn(`[ai] KB scan failed: ${(err as Error).message}`));
-  aiIpc = registerAiIpc(ipcMain, {
+  aiIpc = registerAiIpc(ipc, {
     configService,
     kb: assistantKb,
     usage: new AiUsageTracker(configService.getConfigDir()),
-    broadcast: (event) => wsServer.broadcast(event),
+    broadcast: events.broadcast,
     keys: keyStore,
   });
-  registerAiKeysIpc(ipcMain, { keyStore, configService });
-  registerDockerIpc(ipcMain, {
+  registerAiKeysIpc(ipc, { keyStore, configService });
+  registerDockerIpc(ipc, {
     configService,
     dockerPath: configService.getConfig().infrastructure.dockerPath,
   });
-  registerWorkspacesIpc(ipcMain, {
+  registerWorkspacesIpc(ipc, {
     configService,
     // A switch rebinds the running app and reloads the page, no restart (DC-0002).
     switched: switchWorkspace,
   });
-  registerKubernetesIpc(ipcMain, {
+  registerKubernetesIpc(ipc, {
     configService,
     kubectlPath: configService.getConfig().infrastructure.kubectlPath,
   });
-  registerCiIpc(ipcMain, { configService, tokens: ciTokens });
-  registerMonitorIpc(ipcMain, configService);
-  storyboards = registerStoryboardsIpc(ipcMain, {
+  registerCiIpc(ipc, { configService, tokens: ciTokens });
+  registerMonitorIpc(ipc, configService);
+  storyboards = registerStoryboardsIpc(ipc, {
     configService,
     keys: keyStore,
-    broadcast: (event) => wsServer.broadcast(event),
+    broadcast: events.broadcast,
     chooseSaveFile: async (defaultName, extension) => {
       const filters = { mmd: { name: 'Mermaid', extensions: ['mmd'] }, html: { name: 'HTML', extensions: ['html'] }, pdf: { name: 'PDF', extensions: ['pdf'] } };
       const options = { defaultPath: defaultName, filters: [filters[extension]] };
@@ -267,7 +265,6 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   watcherService?.stop();
-  wsServer?.stop();
   if (process.platform !== 'darwin') {
     app.quit();
   }

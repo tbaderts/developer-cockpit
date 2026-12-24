@@ -80,7 +80,7 @@ export function mockStoryboards(details: StoryboardDetail[], scanOverrides: Part
   (window as unknown as { cockpit: Record<string, unknown> }).cockpit = {
     ...((window as unknown as { cockpit?: Record<string, unknown> }).cockpit ?? {}),
     storyboards: api,
-    events: { getWebSocketUrl: async () => 'ws://localhost:1' },
+    events: { subscribe: () => () => undefined },
   };
   return api;
 }

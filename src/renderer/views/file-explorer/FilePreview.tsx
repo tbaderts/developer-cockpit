@@ -4,10 +4,11 @@ import '@/lib/monaco';
 import { useEditorFontSize } from '@/hooks/useEditorFontSize';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { useConfigStore } from '@/stores/config';
+import type { FsResult } from '@shared/types/fs';
 
 interface FilePreviewProps {
   path: string;
-  content: string;
+  content: FsResult<string>;
   loading: boolean;
 }
 
@@ -59,24 +60,28 @@ export function FilePreview({ path, content, loading }: FilePreviewProps) {
         <span className="text-sm font-medium truncate" title={path}>{fileName}</span>
         <span className="ml-2 text-xs text-muted-foreground">{language}</span>
       </div>
-      <div className="flex-1">
-        <Editor
-          height="100%"
-          language={language}
-          value={content}
-          theme={isDark ? 'vs-dark' : 'light'}
-          options={{
-            readOnly: true,
-            minimap: { enabled: false },
-            fontSize,
-            lineNumbers: 'on',
-            scrollBeyondLastLine: false,
-            wordWrap: 'on',
-            domReadOnly: true,
-          }}
-          loading={<LoadingSpinner />}
-        />
-      </div>
+      {!content.ok ? (
+        <p role="alert" className="p-4 text-sm text-muted-foreground">{content.message}</p>
+      ) : (
+        <div className="flex-1">
+          <Editor
+            height="100%"
+            language={language}
+            value={content.value}
+            theme={isDark ? 'vs-dark' : 'light'}
+            options={{
+              readOnly: true,
+              minimap: { enabled: false },
+              fontSize,
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              wordWrap: 'on',
+              domReadOnly: true,
+            }}
+            loading={<LoadingSpinner />}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -19,6 +19,11 @@ export interface CockpitEvent<T = unknown> {
   payload: T;
 }
 
+/** Takes the events of the main process's services. */
+export interface EventSink {
+  broadcast(event: CockpitEvent): void;
+}
+
 export interface FileChangePayload {
   path: string;
   kind: 'change' | 'add' | 'unlink' | 'addDir' | 'unlinkDir';

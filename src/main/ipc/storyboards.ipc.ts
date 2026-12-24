@@ -1,5 +1,5 @@
 import { identityOf } from '../ai/prompts';
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import * as path from 'path';
 import type { ConfigService } from '../services/ConfigService';
 import { resolveStoryboardsConfig } from '../services/ConfigService';
@@ -52,7 +52,7 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
  * IPC for the Storyboards view. Every channel takes ids and values, never a filesystem path; the
  * service validates everything again, so a compromised renderer cannot reach outside the roots.
  */
-export function registerStoryboardsIpc(ipcMain: IpcMain, deps: StoryboardsIpcDeps): StoryboardsIpc {
+export function registerStoryboardsIpc(ipcMain: TrustedIpc, deps: StoryboardsIpcDeps): StoryboardsIpc {
   const env = deps.env ?? process.env;
   let runtime: Runtime | null = null;
 

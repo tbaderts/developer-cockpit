@@ -48,6 +48,8 @@ export interface GitDiffFile {
 export interface GitDiff {
   raw: string;
   files: GitDiffFile[];
+  /** Why the diff is empty. */
+  message?: string;
 }
 
 export interface GitBranchResult {

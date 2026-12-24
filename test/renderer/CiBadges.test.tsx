@@ -109,7 +109,7 @@ describe('Git Overview loads CI badges (DC-0003 AC-5, review finding 10)', () =>
         getLog: vi.fn(async () => [entry(SHA_A, 'good commit')]),
         getBranches: vi.fn(async () => []),
         getDiff: vi.fn(async () => ({ raw: '', files: [] })),
-        getFileDiff: vi.fn(async () => ''),
+        getFileDiff: vi.fn(async () => ({ raw: '', files: [] })),
       },
     };
     const { GitOverviewView } = await import('../../src/renderer/views/git-overview/GitOverviewView');

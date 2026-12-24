@@ -23,7 +23,7 @@ export interface AiServiceDeps {
   project?: () => ProjectIdentity;
   /** The run's tool set (AC-4). Empty/absent = one-shot only. */
   tools?: Record<string, unknown>;
-  /** Where the run's `ai:*` events go (the WebSocket broadcast). */
+  /** Where the run's `ai:*` events go (the cockpit's own window). */
   broadcast: Broadcast;
   /** Appends one usage entry per completed run (AC-7). */
   usage?: { record: (entry: { timestamp: string; provider: string; model: string; feature: string; inputTokens: number; outputTokens: number }) => void };

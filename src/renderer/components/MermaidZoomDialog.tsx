@@ -18,6 +18,8 @@ interface View {
 export const MIN_SCALE = 0.2;
 export const MAX_SCALE = 10;
 const STEP = 1.25;
+/** Pointer movement (px) that makes a press a pan; below it, it stays a click that a linked node receives. */
+const PAN_THRESHOLD = 4;
 const FIT: View = { scale: 1, x: 0, y: 0 };
 
 const clamp = (scale: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
@@ -33,7 +35,7 @@ function zoomAt(view: View, scale: number, px: number, py: number): View {
 export function MermaidZoomDialog({ svg, open, onOpenChange }: MermaidZoomDialogProps) {
   const [view, setView] = useState<View>(FIT);
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  const drag = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const drag = useRef<{ pointerId: number; x: number; y: number; panning: boolean } | null>(null);
 
   useEffect(() => { if (open) setView(FIT); }, [open]);
 
@@ -65,19 +67,28 @@ export function MermaidZoomDialog({ svg, open, onOpenChange }: MermaidZoomDialog
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
+    drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, panning: false };
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
-    drag.current = { ...d, x: e.clientX, y: e.clientY };
+    if (!d.panning) {
+      if (Math.hypot(dx, dy) < PAN_THRESHOLD) return;
+      // Capturing sends the click to the viewport, so it must not happen before the press is a pan.
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    drag.current = { ...d, x: e.clientX, y: e.clientY, panning: true };
     setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
   };
   const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (drag.current?.pointerId === e.pointerId) drag.current = null;
+  };
+
+  const onPointerLeave = () => {
+    // Without capture the release outside is never seen.
+    if (!drag.current?.panning) drag.current = null;
   };
 
   const toolButton = 'rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40';
@@ -118,6 +129,8 @@ export function MermaidZoomDialog({ svg, open, onOpenChange }: MermaidZoomDialog
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onPointerLeave={onPointerLeave}
+          onDragStart={(e) => e.preventDefault()}
           onDoubleClick={() => setView(FIT)}
         >
           <div

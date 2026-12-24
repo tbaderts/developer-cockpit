@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { SpecTicketsService } from '../services/SpecTicketsService';
 import { SpecCli } from '../services/SpecCli';
@@ -15,8 +15,8 @@ function getSpecTicketsService(configService: ConfigService): SpecTicketsService
 }
 
 // Workflow actions are reachable only through these renderer IPC channels, never over the
-// WebSocket event server (which is outbound-only).
-export function registerSpecTicketsIpc(ipcMain: IpcMain, configService: ConfigService): void {
+// events (which travel only from the main process to the page).
+export function registerSpecTicketsIpc(ipcMain: TrustedIpc, configService: ConfigService): void {
   ipcMain.handle('specTickets:list', async (_event, includeArchived: boolean) => {
     return getSpecTicketsService(configService).listTickets(Boolean(includeArchived));
   });

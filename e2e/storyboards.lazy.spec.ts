@@ -9,8 +9,7 @@ test('editor chunk loads only on open and never from remote', async ({ workspace
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
   const csp: string[] = [];
-  // The e2e instance runs its WebSocket on another port than the CSP allows (see fixtures.ts); that refusal is expected.
-  page.on('console', (m) => { if (/Content Security Policy/.test(m.text()) && !/Refused to connect to 'ws:\/\/localhost/.test(m.text())) csp.push(m.text()); });
+  page.on('console', (m) => { if (/Content Security Policy/.test(m.text())) csp.push(m.text()); });
 
   // browse and read
   await page.getByRole('button', { name: 'Storyboards', exact: true }).click();

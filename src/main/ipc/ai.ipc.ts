@@ -1,5 +1,5 @@
 import { identityOf } from '../ai/prompts';
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import type { KbService } from '../services/KbService';
 import { AiUsageTracker } from '../ai/AiUsageTracker';
@@ -18,7 +18,7 @@ export interface AiIpcDeps {
   /** Lazily resolves the KB service, so a config change can swap in a new path between runs. */
   kb: () => Pick<KbService, 'search' | 'getDocument'>;
   usage: AiUsageTracker;
-  /** Delivers the run's `ai:*` events to the connected renderer (the WebSocket broadcast). */
+  /** Delivers the run's `ai:*` events to the renderer. */
   broadcast: (event: CockpitEvent<AiEvent>) => void;
   env?: NodeJS.ProcessEnv;
   /** Test seam: a scripted model used once the provider is confirmed configured. Production leaves it unset. */
@@ -79,7 +79,7 @@ function configKey(config: AiConfig): string {
  * API key lives only in the main process (P-16): the renderer gets an availability boolean and the
  * streamed results.
  */
-export function registerAiIpc(ipcMain: IpcMain, deps: AiIpcDeps): AiIpc {
+export function registerAiIpc(ipcMain: TrustedIpc, deps: AiIpcDeps): AiIpc {
   const env = deps.env ?? process.env;
   const runtime: Runtime = { tools: null, services: new Map(), toolsConfigKey: null, starting: new Set(), stoppedWhileStarting: new Set() };
 
@@ -140,7 +140,7 @@ export function registerAiIpc(ipcMain: IpcMain, deps: AiIpcDeps): AiIpc {
         return { ok: false, code: 'invalid', message: `A run with id "${runId}" is already in progress.` };
       }
       runtime.services.set(runId, service);
-      // The run is fire-and-forget: events flow over the WebSocket, the IPC answers immediately.
+      // The run is fire-and-forget: events are sent as they arrive, the call answers immediately.
       void service
         .runAgent({ prompt, runId, options: opts })
         .catch((err) => {

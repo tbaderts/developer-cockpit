@@ -1,5 +1,5 @@
 import * as cp from 'child_process';
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { CiService, type CiExecFile } from '../services/ci/CiService';
 import { GitHubActionsProvider, type FetchLike } from '../services/ci/GitHubActionsProvider';
@@ -41,7 +41,7 @@ let current: CiService | null = null;
  * the write-only provider token. Every channel resolves (never rejects); the token never leaves the
  * main process.
  */
-export function registerCiIpc(ipcMain: IpcMain, deps: CiIpcDeps): void {
+export function registerCiIpc(ipcMain: TrustedIpc, deps: CiIpcDeps): void {
   const service =
     deps.service ??
     new CiService({

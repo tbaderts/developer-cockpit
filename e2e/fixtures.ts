@@ -8,7 +8,8 @@ const COCKPIT_ROOT = path.resolve(__dirname, '..');
 export interface CockpitFixtures {
   /** A throw-away workspace root; tests populate it before `launch`. */
   workspace: string;
-  launch: () => Promise<{ app: ElectronApplication; page: Page }>;
+  /** Starts a cockpit; a test may start several. `env` adds to or replaces the environment. */
+  launch: (env?: Record<string, string>) => Promise<{ app: ElectronApplication; page: Page }>;
 }
 
 /**
@@ -25,7 +26,7 @@ export const test = base.extend<CockpitFixtures>({
   launch: async ({ workspace }, use) => {
     const apps: ElectronApplication[] = [];
     const configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-e2e-config-'));
-    await use(async () => {
+    await use(async (extra = {}) => {
       // VS Code and similar hosts export ELECTRON_RUN_AS_NODE, which would start Electron as plain Node.
       const env = { ...process.env } as Record<string, string>;
       delete env.ELECTRON_RUN_AS_NODE;
@@ -34,9 +35,9 @@ export const test = base.extend<CockpitFixtures>({
         cwd: COCKPIT_ROOT,
         env: {
           ...env,
-          COCKPIT_WS_PORT: String(19321 + Math.floor(Math.random() * 1000)),
           COCKPIT_WORKSPACE_ROOT: workspace,
           COCKPIT_CONFIG_DIR: configDir,
+          ...extra,
         },
       });
       apps.push(app);

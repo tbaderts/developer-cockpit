@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { WatcherService } from '../../src/main/services/WatcherService';
-import type { WebSocketServer } from '../../src/main/websocket/server';
 import type { CockpitEvent } from '../../src/shared/types/events';
 import { createWorkspace, ticketMeta, type Workspace } from '../fixtures/workspace';
 
@@ -32,7 +31,7 @@ describe('WatcherService', () => {
   it('broadcasts specs:tickets-changed within 2s of a ticket change', async () => {
     ws = createWorkspace();
     const events: CockpitEvent[] = [];
-    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer;
+    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) };
     watcher = new WatcherService(ws.root, broadcaster);
     watcher.start();
     await sleep(1000); // let chokidar finish its initial scan
@@ -61,7 +60,7 @@ describe('WatcherService', () => {
       fs.writeFileSync(f, 'x: 1\n');
     }
     const events: CockpitEvent[] = [];
-    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer;
+    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) };
     watcher = new WatcherService(ws.root, broadcaster, ['cockpit.yaml', 'api']);
     watcher.start();
     await sleep(1000);
@@ -89,7 +88,7 @@ describe('WatcherService', () => {
       fs.writeFileSync(f, '###\n');
     }
     const events: CockpitEvent[] = [];
-    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer;
+    const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) };
     watcher = new WatcherService(ws.root, broadcaster, ['requests']);
     watcher.setExtraPaths([extraA]); // before start: applied on start
     watcher.start();
@@ -124,7 +123,7 @@ describe('WatcherService', () => {
         fs.writeFileSync(f, '# x\n');
       }
       const events: CockpitEvent[] = [];
-      const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer;
+      const broadcaster = { broadcast: (e: CockpitEvent) => events.push(e) };
       const seen: string[] = [];
       watcher = new WatcherService(ws.root, broadcaster, ['kb']);
       watcher.onPath((p) => seen.push(p));
@@ -160,7 +159,7 @@ describe('WatcherService', () => {
     const log = path.join(evidence, 'shop-api-1.log');
     fs.writeFileSync(log, '');
     const events: CockpitEvent[] = [];
-    watcher = new WatcherService(ws.root, { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer);
+    watcher = new WatcherService(ws.root, { broadcast: (e: CockpitEvent) => events.push(e) });
     watcher.start();
     await sleep(1000);
     const writer = setInterval(() => fs.appendFileSync(log, 'x\n'), 100);

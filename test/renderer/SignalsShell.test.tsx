@@ -10,22 +10,15 @@ import { eventBus } from '../../src/renderer/lib/event-bus';
 import { useSignalsStore } from '../../src/renderer/stores/signals';
 import { useSpecTicketsStore } from '../../src/renderer/stores/specTickets';
 import { useNavigationStore } from '../../src/renderer/stores/navigation';
+import { fakeEvents } from './event-fixtures';
 import { detail, mockCockpit, run, summary } from './ticket-fixtures';
 
-class FakeWebSocket {
-  static last: FakeWebSocket | null = null;
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  constructor() { FakeWebSocket.last = this; }
-  close() {}
-}
+const events = fakeEvents();
 
 const BASE = ['2026-10-30 08:00 — design → plan', '2026-10-30 08:01 — verify run: fail'];
 const ticket = (log: string[]) => summary('SPEC-0007', { title: 'Seven', status: 'implement', recentLog: log });
 const changed = () =>
-  FakeWebSocket.last!.onmessage!({ data: JSON.stringify({ type: 'specs:tickets-changed', timestamp: Date.now(), payload: { path: 'x' } }) });
+  events.send('specs:tickets-changed', { path: 'x' });
 
 /** The shell parts that live outside the views, with the user on another view. */
 async function renderShell() {
@@ -39,8 +32,7 @@ async function renderShell() {
 
 describe('signals in the shell', () => {
   beforeEach(() => {
-    vi.stubGlobal('WebSocket', FakeWebSocket);
-    eventBus.connect('ws://test');
+    eventBus.connect(events.subscribe);
   });
   afterEach(() => {
     cleanup();

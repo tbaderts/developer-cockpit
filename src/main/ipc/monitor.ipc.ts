@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { MonitorService } from '../services/MonitorService';
 import type { MonitorConfigResult, MonitorPoll } from '../../shared/types/monitor';
@@ -11,7 +11,7 @@ import type { MonitorConfigResult, MonitorPoll } from '../../shared/types/monito
  * - `monitor:config` → the monitoring section, the project's links and the file's validation errors
  * - `monitor:poll`   → one check per service and one result per panel
  */
-export function registerMonitorIpc(ipcMain: IpcMain, configService: ConfigService, service = new MonitorService()): void {
+export function registerMonitorIpc(ipcMain: TrustedIpc, configService: ConfigService, service = new MonitorService()): void {
   ipcMain.handle('monitor:config', async (): Promise<MonitorConfigResult> => {
     const project = configService.getProject();
     return {

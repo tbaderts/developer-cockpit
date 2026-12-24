@@ -7,22 +7,14 @@ import { useSpecTicketsLiveRefresh } from '../../src/renderer/hooks/useSpecTicke
 import { useNavigationStore } from '../../src/renderer/stores/navigation';
 import { useDocEditorStore } from '../../src/renderer/stores/docEditor';
 import { openTicket } from '../../src/renderer/lib/open-ticket';
+import { fakeEvents } from './event-fixtures';
 import { detail, mockCockpit, summary } from './ticket-fixtures';
 
-class FakeWebSocket {
-  static last: FakeWebSocket | null = null;
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  constructor() { FakeWebSocket.last = this; }
-  close() {}
-}
+const events = fakeEvents();
 
 describe('useSpecTicketsStore', () => {
   beforeEach(() => {
-    vi.stubGlobal('WebSocket', FakeWebSocket);
-    eventBus.connect('ws://test');
+    eventBus.connect(events.subscribe);
   });
   afterEach(() => {
     eventBus.disconnect();
@@ -40,9 +32,7 @@ describe('useSpecTicketsStore', () => {
     api.list.mockResolvedValue({ user: 'Alice', tickets: [summary('SPEC-0001', { status: 'design' })], errors: [] });
     api.get.mockResolvedValue(detail('SPEC-0001', { status: 'design' }));
     renderHook(() => useSpecTicketsLiveRefresh());
-    FakeWebSocket.last!.onmessage!({
-      data: JSON.stringify({ type: 'specs:tickets-changed', timestamp: Date.now(), payload: { path: 'x' } }),
-    });
+    events.send('specs:tickets-changed', { path: 'x' });
 
     await waitFor(() => expect(useSpecTicketsStore.getState().detail?.status).toBe('design'));
     expect(api.list).toHaveBeenCalledTimes(2);

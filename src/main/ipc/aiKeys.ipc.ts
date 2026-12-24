@@ -1,4 +1,4 @@
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import type { KeyStore } from '../ai/KeyStore';
 import { isValidEnvVarName, resolveApiKey } from '../ai/keys';
@@ -17,7 +17,7 @@ const invalid = (message: string): AiKeySetResult => ({ ok: false, code: 'invali
  * Provider keys over IPC (SPEC-0063): the renderer can set, clear and ask for status. No channel
  * ever returns a key (AC-3); every channel answers with a value, never a rejected promise.
  */
-export function registerAiKeysIpc(ipcMain: IpcMain, deps: AiKeysIpcDeps): void {
+export function registerAiKeysIpc(ipcMain: TrustedIpc, deps: AiKeysIpcDeps): void {
   const env = deps.env ?? process.env;
 
   ipcMain.handle('ai:keys:status', (): AiKeyStatus => {

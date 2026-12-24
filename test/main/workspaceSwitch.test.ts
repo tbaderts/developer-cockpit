@@ -124,7 +124,7 @@ describe('workspace-bound IPC caches (DC-0002)', () => {
 
     const names = (entries: { name: string }[]) => entries.map((e) => e.name);
     const answers = async () => ({
-      files: names((await invoke('fs:readDir', '.')) as { name: string }[]),
+      files: names(((await invoke('fs:readDir', '.')) as { value: { name: string }[] }).value),
       branch: ((await invoke('git:getStatus')) as { branch: string }).branch,
       capabilities: ((await invoke('requirements:getCapabilities')) as { title: string }[]).map((c) => c.title),
       kbDocs: ((await invoke('kb:search', 'capability')) as { document: { title: string } }[]).map((r) => r.document.title),

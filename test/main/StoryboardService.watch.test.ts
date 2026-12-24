@@ -3,7 +3,6 @@ import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { StoryboardService } from '../../src/main/storyboards/StoryboardService';
 import { WatcherService } from '../../src/main/services/WatcherService';
-import type { WebSocketServer } from '../../src/main/websocket/server';
 import type { CockpitEvent } from '../../src/shared/types/events';
 import { DEFAULT_STORYBOARDS_CONFIG } from '../../src/shared/types/storyboards';
 import { createStoryboardWorkspace, type StoryboardWorkspace } from '../fixtures/storyboards';
@@ -116,7 +115,7 @@ describe('WatcherService path listeners', () => {
     ws = createStoryboardWorkspace();
     const dir = ws.writeExample();
     const seen: string[] = [];
-    watcher = new WatcherService(ws.root, { broadcast: () => undefined } as unknown as WebSocketServer, ['knowledge-base']);
+    watcher = new WatcherService(ws.root, { broadcast: () => undefined }, ['knowledge-base']);
     const off = watcher.onPath((p) => seen.push(p));
     watcher.start();
     await sleep(1000);

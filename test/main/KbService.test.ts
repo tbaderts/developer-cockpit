@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as path from 'path';
 import { KbService } from '../../src/main/services/KbService';
 import * as fs from 'fs';
@@ -283,6 +283,49 @@ describe('KbService', () => {
       // a folder of another base, or one that does not exist, is unknown
       expect(kb.getScopeStats({ base: 'kb', folder: 'openwiki/shop-api' })).toBeNull();
       expect(kb.getScopeStats({ base: 'kb', folder: 'nope' })).toBeNull();
+    });
+  });
+
+  describe('front matter (DC-0015)', () => {
+    const ran = globalThis as unknown as { __ran?: boolean };
+    const script = (language: string) => `---${language}\n{ title: (globalThis.__ran = true) }\n---\n# Bad\n`;
+    async function scanned(files: Record<string, string>) {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      try {
+        ws = createStoryboardWorkspace();
+        ws.write({ 'knowledge-base/a.md': md({ title: 'First' }), 'knowledge-base/z.md': md({ title: 'Last' }), ...files });
+        const kb = new KbService(path.join(ws.root, 'knowledge-base'));
+        const runs = [];
+        for (let i = 0; i < 2; i++) {
+          await kb.scan();
+          runs.push(['a.md', 'bad.md', 'sub/bad.md', 'z.md'].flatMap((p) => kb.getDocument(p)?.title ?? []));
+        }
+        return { runs, warnings: warn.mock.calls.map(([m]) => String(m)) };
+      } finally {
+        warn.mockRestore();
+      }
+    }
+
+    it.each(['js', 'javascript', 'JS', ' js'])('never runs code from front matter: "%s"', async (language) => {
+      delete ran.__ran;
+      const { runs } = await scanned({ 'knowledge-base/bad.md': script(language) });
+      expect(ran.__ran).toBeUndefined();
+      expect(runs).toEqual([['First', 'Last'], ['First', 'Last']]);
+    });
+
+    it('leaves the file out, returns the others and names it', async () => {
+      const { runs, warnings } = await scanned({ 'knowledge-base/sub/bad.md': '---json\n{ "title": "Bad" }\n---\n' });
+      expect(runs[0]).toEqual(['First', 'Last']);
+      const file = path.join(ws.root, 'knowledge-base', 'sub', 'bad.md');
+      expect(warnings[0]).toBe(`[kb] left out ${file}: front matter language "json" is not supported, only YAML`);
+      expect(warnings).toHaveLength(2); // one per scan
+    });
+
+    it('leaves invalid YAML out on every scan', async () => {
+      const { runs, warnings } = await scanned({ 'knowledge-base/bad.md': '---\ntitle: [unclosed\n---\n# Bad\n' });
+      expect(runs).toEqual([['First', 'Last'], ['First', 'Last']]);
+      expect(warnings[0]).toMatch(/^\[kb\] left out .*bad\.md: /);
+      expect(warnings[0]).not.toContain('\n');
     });
   });
 });

@@ -1,5 +1,5 @@
 import * as cp from 'child_process';
-import type { IpcMain } from 'electron';
+import type { TrustedIpc } from '../security/trustedIpc';
 import type { ConfigService } from '../services/ConfigService';
 import { DockerService } from '../services/DockerService';
 import type { DockerLogs, DockerStats } from '../../shared/types/docker';
@@ -26,7 +26,7 @@ export interface DockerIpcDeps {
  * Both channels always resolve (never reject): a missing CLI or unreachable daemon returns
  * `{ ok: false, code, message }`, mirroring the `ai.ipc.ts` pattern.
  */
-export function registerDockerIpc(ipcMain: IpcMain, deps: DockerIpcDeps): void {
+export function registerDockerIpc(ipcMain: TrustedIpc, deps: DockerIpcDeps): void {
   const dockerPath = deps.dockerPath ?? 'docker';
   const service = new DockerService((deps.execFile ?? cp.execFile) as never, dockerPath);
 
