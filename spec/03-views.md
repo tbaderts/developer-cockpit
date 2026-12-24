@@ -60,8 +60,8 @@ Top to bottom:
 |------|-------|
 | KPI tiles | One row of six tiles over the active (non-archived) tickets: *Active tickets*, *In progress* (not done; blocked counts), *Awaiting approval*, *Blocked*, *Done*, and *Task completion* (ticked / all tasks as %, with a progress ring and "x of y tasks"; – when there are no tasks). Each tile has its own colour band and icon; values and labels stay in text colours. Every tile except *Task completion* filters the ticket table: *Active tickets* clears the stage filter, *In progress* and *Awaiting approval* apply the same cross-stage views as the table's stage select, and *Blocked* and *Done* filter to that stage; a tile click also switches the table to *All tickets*, and clicking the tile again removes the filter |
 | Ticket progress | One full-width card: the donut and its legend on the left, **Your turn** on the right (stacked below `lg`), and the collapsible **Activity** bar along the bottom. **Donut**: a donut of the active tickets per stage in pipeline order proposal → design → plan → implement → verify → done, then blocked, with the total in the hole and a legend with stage, count and %. Hovering or focusing a segment shows "stage, n of total · p%" in the hole. Clicking a segment or legend entry (or Enter / Space on a focused segment) filters the ticket table to that stage and switches it to *All tickets*; clicking again, or *Clear* on the "Showing: stage" chip, removes the filter. The donut and the tiles count only active tickets; with *Show archived* on, the filtered table also lists archived tickets in that stage. The chart's text alternative lists the same numbers; "No active tickets yet." when empty, and "Tickets could not be loaded." after a failed load (the tiles then show –) |
-| Signals | Part of the *Ticket progress* card. **Your turn**: tickets awaiting approval ("approve <stage>") and blocked tickets (with the reason), your own first; "Nothing needs you." when empty. **Activity**: a one-line bar, collapsed by default, showing "*n* new" and the latest entry (level, time, ticket id, text). Clicking it (or Enter / Space) expands the feed below it: the 20 most recent `## Log` entries of all active tickets, newest first, each with time, level, ticket id, title and event text, in a scroll box of fixed height. The expanded state lasts for the session, and the status-bar indicator opens the Dashboard with the feed expanded. "No activity yet." (nothing to expand) when there are no entries. Levels: *critical* (verify run failed, blocked, reopened, autopilot switched off), *attention* (gate passed, awaiting approval), *good* (verify run passed, reached done), *info* (everything else, including unknown lines); each has a status icon and a visible label. Entries that arrived after the cockpit's first ticket load in this session carry a *new* pill. Every entry opens its ticket. After a failed load: "Signals are unavailable." and no Activity bar. |
-| Tickets | The ticket table (below), with **New ticket** |
+| Signals | Part of the *Ticket progress* card. **Your turn**: tickets awaiting approval ("approve <stage>") and blocked tickets (with the reason), your own first; "Nothing needs you." when empty. **Activity**: a one-line bar, collapsed by default, showing "*n* new" and the latest entry (level, time, ticket id, text). Clicking it (or Enter / Space) expands the feed below it: the 20 most recent `## Log` entries of all active tickets, newest first, each with time, level, ticket id, title and event text, in a scroll box of fixed height. The expanded state lasts for the session, and the status-bar indicator opens the Dashboard with the feed expanded. "No activity yet." (nothing to expand) when there are no entries. Levels: *critical* (verify run failed, blocked, reopened, autopilot switched off), *attention* (gate passed, awaiting approval; changes requested), *good* (verify run passed, reached done), *info* (everything else, including unknown lines); each has a status icon and a visible label. Entries that arrived after the cockpit's first ticket load in this session carry a *new* pill. Every entry opens its ticket. After a failed load: "Signals are unavailable." and no Activity bar. |
+| Tickets | The ticket table (below), with **New ticket**. While a ticket's verification is in progress, a line under its stage badge says where it is: "verify 2 of 6 · 3m12s / ~7m40s" (with "(+1)" when more commands run side by side), "verify step 4 of 5 · independent review · 6m05s" or "verify interrupted" |
 
 **Stage colours** (`--stage-*` tokens in `globals.css`, separate light and dark steps): a categorical
 palette, one hue per stage — proposal yellow, design aqua, plan orange, implement blue, verify
@@ -101,9 +101,22 @@ the workspace shows the switcher and a pointer to the Dashboard. The last select
 when you come back and is re-read on open.
 
 **Main column**: header (id, stage, type, owner, modules, approvals), stage progress across
-the six stages (blocked shown in red), the Goal, the stage documents as tabs (rendered Markdown,
+the six stages (blocked shown in red), the feedback and its author while changes are requested, the Goal, the stage documents as tabs (rendered Markdown,
 editable for the current stage, see below) and the ticket log. ` ```mermaid ` blocks in the
 documents render as diagrams (see *Mermaid diagrams* under [Knowledge Base](#knowledge-base)).
+
+**Stage badge** (here, in the ticket switcher and in the Dashboard table): the stage, or
+*<stage> · awaiting approval* (amber) while a review is due, *<stage> · changes requested* (amber
+outline, feedback as tooltip) until the stage is submitted again, and *blocked* (red) only for a
+blocked ticket.
+
+**Verify progress** (first card of the status rail, only while a verification is in progress or was
+interrupted): the step ("Step 1 of 5 · commands", "Step 4 of 5 · independent review · 6m05s") with the
+agent's note; every running command with its position ("2 of 6"), module, elapsed and expected time, and the
+last 20 lines of its log; the run's commands still *queued* and those *finished* with exit code and
+time. Elapsed times count up on screen, and the log is read every 2 s while the card is open; neither
+runs the spec CLI. An interrupted run (its process is gone) names the command, or the policy
+check, it stopped at.
 
 **Status rail** (right; below the main column on narrow windows): the current **gate result**
 (PASS/FAIL, errors, warnings, policy exceptions, or the draft result while editing) with the next
@@ -133,9 +146,9 @@ unsaved edits.
 - **Conflicts**: every save and tick sends the text the editor loaded. If the file on disk differs
   (CLI, Claude Code, another editor), nothing is written and a banner offers **Reload from disk**
   (drop the edits) or **Overwrite**. An editor without unsaved edits follows changes on disk.
-- **Unsaved edits**: switching ticket, document tab or view asks for confirmation first; **Advance**
-  and **Approve** are disabled until the edits are saved or discarded, because they act on the saved
-  files. (Closing the window is not guarded yet.)
+- **Unsaved edits**: switching ticket, document tab or view asks for confirmation first; **Advance**,
+  **Approve** and **Request changes** are disabled until the edits are saved or discarded, because
+  they act on the saved files. (Closing the window is not guarded yet.)
 
 The main process enforces the same rules: it accepts only the four document names (never paths),
 only the current stage's document, at most 1 MB, and ticks only at the implement stage.
@@ -151,13 +164,14 @@ read-only.
 | New ticket (title, type, modules, goal) | `new "<title>" --type --modules --goal` |
 | Advance | `advance <id>` |
 | Approve… (only when awaiting; explicit confirmation) | `approve <id> <awaiting> --by <git user.name>` |
+| Request changes… (only when awaiting; feedback required, line breaks are joined) | `request-changes <id> "<feedback>" --by <git user.name>` |
 | Reopen… (earlier stage + reason) | `reopen <id> <stage> "<reason>"` |
 | Block… (reason) / Unblock | `block <id> "<reason>"` / `unblock <id>` |
 | Withdraw… (reason required; not for done tickets) | `withdraw <id> "<reason>"`: the ticket is archived as withdrawn |
 | Note… | `note <id> "<text>"` |
 | Autopilot on/off | `autopilot <id> on` / `off` |
 
-Approving is a human action. The cockpit refuses it when the ticket is not awaiting approval or
+Approving and requesting changes are human actions. The cockpit refuses them when the ticket is not awaiting approval or
 no git user is configured. Actions, document saves and ticks are reachable only from the cockpit
 UI (renderer IPC), never over the WebSocket event server or from AI features.
 
@@ -169,7 +183,10 @@ detail panel.
 The file watcher on `specs/changes/**` and `specs/archive/**` emits one coalesced
 `specs:tickets-changed` event per burst of changes. The list, the open detail and the Dashboard
 re-read, so changes made by the CLI or Claude Code appear within about a second. The subscription is
-app-wide (`SignalsWatcher` in `App`), so tickets stay current in every view.
+app-wide (`SignalsWatcher` in `App`), so tickets stay current in every view. The watcher holds no
+handle inside the ticket folders, so `spec archive` and `spec withdraw` can move them on Windows while
+the cockpit is open. Verify logs do not trigger a re-read. While a verification runs, the tickets
+are also re-read every 30 s, because a killed run changes no file.
 
 **Signals in every view.** The list carries each ticket's last 20 `## Log` entries (`recentLog`,
 read from `ticket.md` by the main process). Each reload is compared with what the session has

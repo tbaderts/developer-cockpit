@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { TicketTable } from '../../src/renderer/views/dashboard/TicketTable';
 import { useSpecTicketsStore } from '../../src/renderer/stores/specTickets';
 import { useNavigationStore } from '../../src/renderer/stores/navigation';
-import { detail, mockCockpit, summary } from './ticket-fixtures';
+import { detail, mockCockpit, run, summary } from './ticket-fixtures';
 
 const TICKETS = [
   summary('SPEC-0001', { title: 'Alice ticket', owner: 'Alice' }),
@@ -144,5 +144,45 @@ describe('TicketTable (Dashboard)', () => {
     await waitFor(() => expect(useNavigationStore.getState().activeView).toBe('spec-tickets'));
     expect(useSpecTicketsStore.getState().selectedId).toBe('SPEC-0003');
     expect(api.run).toHaveBeenCalledWith(expect.objectContaining({ kind: 'new', title: 'Reject zero qty' }));
+  });
+
+  // DC-0011 AC-5
+  it('names the stage awaiting approval in the row', async () => {
+    const api = mockCockpit();
+    api.list.mockResolvedValue({
+      user: 'Alice',
+      tickets: [summary('SPEC-0001', { status: 'design', awaiting: 'design' }), summary('SPEC-0002', { status: 'blocked', blockedFrom: 'design' })],
+      errors: [],
+    });
+    await renderLoaded();
+    const row = (id: string) => within(screen.getByText(id).closest('tr') as HTMLElement);
+    expect(row('SPEC-0001').getByText('design · awaiting approval').className).not.toContain('bg-destructive');
+    expect(row('SPEC-0002').getByText('blocked').className).toContain('bg-destructive');
+  });
+
+  // DC-0012 AC-4, AC-5, AC-8
+  it('verify line: position and times, agent step, interrupted; none without a run', async () => {
+    const api = mockCockpit();
+    const minutesAgo = new Date(Date.now() - 192_000).toISOString();
+    const running = run([2]);
+    running.running[0].startedAt = minutesAgo;
+    const verify = (id: string, v: ReturnType<typeof run> | null) => summary(id, { status: 'verify', verify: v });
+    api.list.mockResolvedValue({
+      user: 'Alice',
+      tickets: [
+        verify('SPEC-0001', running),
+        verify('SPEC-0002', run([], {}, { state: 'passed', step: 'review', stepIndex: 4, stepStartedAt: minutesAgo })),
+        verify('SPEC-0003', run([2], {}, { state: 'interrupted' })),
+        verify('SPEC-0004', null),
+      ],
+      errors: [],
+    });
+    await renderLoaded();
+    const row = (id: string) => screen.getByText(id).closest('tr')?.textContent ?? '';
+    expect(row('SPEC-0001')).toMatch(/verify 2 of 6 · 3m1[2-9]s \/ ~7m40s/);
+    expect(row('SPEC-0002')).toMatch(/verify step 4 of 5 · independent review · 3m1[2-9]s/);
+    expect(row('SPEC-0003')).toContain('verify interrupted');
+    // Without a run the stage cell holds the badge only.
+    expect(screen.getByText('SPEC-0004').closest('tr')?.children[2].textContent).toBe('verify');
   });
 });

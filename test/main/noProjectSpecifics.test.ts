@@ -86,7 +86,7 @@ const ALLOWED: Allowance[] = [
   { file: 'scripts/docs-check/docs-check.mjs', line: /A port of the oms/, reason: 'history pointer: where docs-check came from' },
   { file: 'test/main/packaging.test.ts', line: /PREVIOUS_APP_ID = 'com\.oms\.developer-cockpit'/, reason: "DC-0006 pins the installer GUID to the previous app id" },
   { file: 'test/main/ConfigService.test.ts', line: /omsCoreUrl/, reason: 'the real legacy setting old config.json files carry and load() drops' },
-  { file: 'test/fixtures/spec-toolkit/tools/spec.mjs', line: /oms-ui: frontend/, reason: 'engine code, copied verbatim from the toolkit' },
+  { file: 'test/fixtures/spec-toolkit/tools/spec.mjs', line: /oms-ui(: frontend| → oms-ui)/, reason: 'engine code, copied verbatim from the toolkit' },
   { file: 'test/main/AiService.test.ts', line: /not\.toMatch\(\/\\bOMS\\b\|order management/, reason: 'guard: the AI prompts name no project' },
   { file: 'test/main/RequirementsService.test.ts', line: /const LEGACY = /, reason: 'guard: the legacy knowledge-base folder names must not return to src/' },
   { file: 'test/shared/projectConfig.test.ts', line: /not\.toMatch\(\/\(\?<!\[a-z0-9\]\)oms/, reason: 'guard: the generated cockpit.yaml names no project' },

@@ -168,4 +168,46 @@ describe('SpecTicketsService actions', () => {
     expect(r).toMatchObject({ exitCode: 1, stderr: 'set git user.name before approving' });
     expect(fs.readFileSync(path.join(ws.root, 'specs/changes/SPEC-0001-a/ticket.md'), 'utf8')).toBe(before);
   });
+
+  // DC-0011 AC-3
+  it('request-changes sends the stage back with the feedback', async () => {
+    ws = createWorkspace();
+    ws.writeTicket('changes/SPEC-0001-a', ticketMeta('SPEC-0001', { status: 'design', awaiting: 'design', approvals: ['proposal'] }));
+    const svc = new SpecTicketsService(ws.root);
+    const feedback = '--split AC-2; $(x) "quoted"';
+
+    expect((await svc.runAction({ kind: 'request-changes', id: 'SPEC-0001', feedback })).exitCode).toBe(0);
+    const expected = { status: 'design', awaiting: '', approvals: ['proposal'], changesRequested: { stage: 'design', feedback, by: 'Alice' } };
+    expect(await svc.getTicket('SPEC-0001')).toMatchObject(expected);
+    expect((await svc.listTickets(false)).tickets[0]).toMatchObject(expected);
+  });
+
+  // DC-0011 AC-4
+  it('request-changes refuses without writing', async () => {
+    ws = createWorkspace();
+    ws.writeTicket('changes/SPEC-0001-a', ticketMeta('SPEC-0001', { status: 'design', approvals: ['proposal'] }));
+    ws.writeTicket('changes/SPEC-0002-b', ticketMeta('SPEC-0002', { awaiting: 'proposal' }));
+    const svc = new SpecTicketsService(ws.root);
+    const read = () => ['SPEC-0001-a', 'SPEC-0002-b'].map((d) => ws.readTicket(`changes/${d}`));
+    const before = read();
+
+    expect(await svc.runAction({ kind: 'request-changes', id: 'SPEC-0001', feedback: 'x' }))
+      .toMatchObject({ exitCode: 1, stderr: 'SPEC-0001 is not awaiting approval' });
+    for (const feedback of ['', '  \n ', undefined as never]) {
+      expect(await svc.runAction({ kind: 'request-changes', id: 'SPEC-0002', feedback }))
+        .toMatchObject({ exitCode: 1, stderr: 'feedback is required' });
+    }
+    ws.writeTicket('changes/SPEC-0003-c', ticketMeta('SPEC-0003', { status: 'design', awaiting: 'design' }));
+    expect(ws.cli('block', 'SPEC-0003', 'waiting').status).toBe(0);
+    const blocked = ws.readTicket('changes/SPEC-0003-c');
+    for (const action of [{ kind: 'request-changes', id: 'SPEC-0003', feedback: 'x' }, { kind: 'approve', id: 'SPEC-0003' }] as const) {
+      expect(await svc.runAction(action)).toMatchObject({ exitCode: 1, stderr: 'SPEC-0003 is blocked; unblock it first' });
+    }
+    expect(ws.readTicket('changes/SPEC-0003-c')).toBe(blocked);
+
+    ws.git('config', 'user.name', '');
+    expect(await svc.runAction({ kind: 'request-changes', id: 'SPEC-0002', feedback: 'x' }))
+      .toMatchObject({ exitCode: 1, stderr: 'set git user.name before requesting changes' });
+    expect(read()).toEqual(before);
+  });
 });

@@ -18,6 +18,7 @@ import { useDocEditorStore } from '@/stores/docEditor';
 import { StageBadge, StageProgress, TaskProgress } from './StageProgress';
 import { GateResult } from './GateResult';
 import { TicketActions } from './TicketActions';
+import { VerifyProgress } from './VerifyProgress';
 import { DocumentEditor } from './DocumentEditor';
 
 export function TicketDetail() {
@@ -64,7 +65,6 @@ function TicketDetailBody({ detail }: { detail: SpecTicketDetail }) {
             <span className="font-mono text-sm text-muted-foreground">{detail.id}</span>
             <StageBadge ticket={detail} />
             <Badge variant="outline">{detail.type}</Badge>
-            {detail.awaiting && <Badge className="bg-amber-500 text-white">awaiting approval of {detail.awaiting}</Badge>}
             {detail.autopilot && <Badge variant="outline">autopilot</Badge>}
           </div>
           <h2 className="text-xl font-semibold">{detail.title}</h2>
@@ -75,6 +75,11 @@ function TicketDetailBody({ detail }: { detail: SpecTicketDetail }) {
           <StageProgress ticket={detail} />
           {detail.status === 'withdrawn' && (
             <p className="text-sm text-muted-foreground">Withdrawn at {detail.withdrawnFrom}: {detail.withdrawnReason}</p>
+          )}
+          {detail.changesRequested && (
+            <p className="break-words text-sm">
+              {`Changes requested on ${detail.changesRequested.stage} by ${detail.changesRequested.by || 'unknown'}: ${detail.changesRequested.feedback}`}
+            </p>
           )}
           {detail.status === 'blocked' && (
             <p className="text-sm text-destructive">Blocked at {detail.blockedFrom}: {detail.blockedReason}</p>
@@ -128,6 +133,7 @@ function TicketDetailBody({ detail }: { detail: SpecTicketDetail }) {
       </section>
 
       <aside aria-label="Ticket status" className="space-y-4 lg:sticky lg:top-0 lg:self-start">
+        <VerifyProgress ticket={detail} />
         <section className="space-y-2 rounded-md border p-4">
           <GateResult gate={draftGate ?? detail.gate} draft={draftGate !== null} />
           <p className="text-xs text-muted-foreground">Next: {detail.next}</p>

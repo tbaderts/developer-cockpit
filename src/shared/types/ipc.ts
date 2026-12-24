@@ -20,6 +20,7 @@ import type {
   SpecSaveResult,
   SpecTicketDetail,
   SpecTicketList,
+  SpecLogTail,
 } from './specTickets';
 import type {
   AiAssistKind,
@@ -119,6 +120,8 @@ export interface CockpitAPI {
     /** The current stage's gate as if `doc` had `content`; writes nothing. */
     draftGate(id: string, doc: SpecDocument, content: string): Promise<SpecGateResult>;
     toggleTask(id: string, taskId: string, done: boolean, baseContent: string, force: boolean): Promise<SpecSaveResult>;
+    /** The last 20 lines of a verify log of an active ticket; `log` is `evidence/<name>.log`. */
+    logTail(id: string, log: string): Promise<SpecLogTail>;
   };
 
   // API Explorer (SPEC-0076): the project's OpenAPI operations, requests sent from the main process

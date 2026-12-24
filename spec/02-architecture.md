@@ -82,7 +82,8 @@ Rules every handler follows (architecture policies P-03 … P-05):
 | `ConfigService` | `services/ConfigService.ts` | Loads and saves the personal `config.json`, fills defaults, lays the project's `cockpit.yaml` settings over it, resolves the workspace root. |
 | `ProjectConfigService` | `services/ProjectConfigService.ts` | Reads and validates `cockpit.yaml` (zod schema in `src/shared/projectConfig.ts`); re-reads it when it changes; never throws. |
 | `WorkspacesService` | `services/WorkspacesService.ts` | The repositories the workspace selector offers. A switch rebinds every service, the watcher and the menu, then reloads the window (`workspaceSwitch.ts`). |
-| `WatcherService` | `services/WatcherService.ts` | chokidar on `specs/changes`, `specs/archive`, the knowledge bases, `cockpit.yaml`, the project's `watch` list and storyboard roots; debounces and broadcasts events. |
+| `WatcherService` | `services/WatcherService.ts` | chokidar on the knowledge bases, `cockpit.yaml`, the project's `watch` list and storyboard roots; debounces and broadcasts events. |
+| `TicketFoldersWatcher` | `services/TicketFoldersWatcher.ts` | Watches `specs/changes` and `specs/archive` for `WatcherService` without locking them: one recursive handle on `specs` on Windows and macOS, chokidar elsewhere. Waits for `specs` when it does not exist, and reopens after a failure. |
 | `SpecTicketsService`, `SpecCli` | `services/` | Lists and reads tickets through `spec list/status/gate --json`, runs workflow actions, saves stage documents and ticks tasks with conflict checks. |
 | `KbService`, `OkfCli` | `services/` | Scans the knowledge base and additional roots, builds the folder and type trees, searches with Fuse.js; runs the project's knowledge-base checker. |
 | `RequirementsService` | `services/RequirementsService.ts` | Reads capabilities, use cases, actors and requirements from the folders in `kbLayout.ts`. |
@@ -110,7 +111,7 @@ subscribers (`useEventBus`).
 | Event | Sent by | When |
 |---|---|---|
 | `file:changed`, `file:created`, `file:deleted` | `WatcherService` | A watched file changed (debounced 300 ms per path). |
-| `specs:tickets-changed` | `WatcherService` | Anything under `specs/changes` or `specs/archive` changed; one event per burst. |
+| `specs:tickets-changed` | `WatcherService` | Anything under `specs/changes` or `specs/archive` changed, except the logs of a verify run (`evidence/*.log`); one event per burst. |
 | `storyboards:changed` | storyboards | A storyboard root changed, or its configuration did. |
 | `connection:status` | server, event bus | A client connected or the connection dropped. |
 | `ai:message`, `ai:tool-call`, `ai:tool-result`, `ai:done`, `ai:error` | AI | Streaming events of an assistant or KB-chat run, scoped by `runId`. |

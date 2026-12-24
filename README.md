@@ -60,7 +60,7 @@ Sixteen views in five sidebar groups. Each is described in [spec/03-views.md](sp
 | Group | View | What it does |
 |---|---|---|
 | Development | Dashboard | KPI tiles, tickets per stage, what needs you, the activity feed and the ticket table |
-| | Spec Tickets | One ticket through proposal → design → plan → implement → verify: documents, live gate, actions, tasks, evidence |
+| | Spec Tickets | One ticket through proposal → design → plan → implement → verify: documents, live gate, actions, tasks, verify progress, evidence |
 | | Contracts | Edit OpenAPI and Avro files, browse the domain model, run the project's code generators |
 | | API Explorer | The operations of the project's OpenAPI specs, requests built from the schemas, `.http` templates, history |
 | Source Control | Git Overview | Branch, ahead/behind, changed files with diffs, the commit log |

@@ -2,11 +2,17 @@ import { watch, type FSWatcher } from 'chokidar';
 import * as path from 'path';
 import type { WebSocketServer } from '../websocket/server';
 import type { FileChangePayload, SpecTicketsChangedPayload } from '../../shared/types/events';
+import { TicketFoldersWatcher, isTicketPath, type WatchDeps } from './TicketFoldersWatcher';
 
-const SPEC_TICKET_DIRS = /^specs\/(changes|archive)\//;
+/**
+ * Logs of a verify run hold no ticket state, and one that is written all the time would postpone the
+ * debounced ticket event for as long as the command runs (DC-0012). The Spec Tickets view reads them.
+ */
+const VERIFY_LOG = /[\\/]evidence[\\/][^\\/]+\.log$/;
 
 export class WatcherService {
   private watcher: FSWatcher | null = null;
+  private ticketFolders: TicketFoldersWatcher | null = null;
   private debounceTimers = new Map<string, NodeJS.Timeout>();
   private specTicketsTimer: NodeJS.Timeout | null = null;
   private readonly debounceMs = 300;
@@ -16,19 +22,20 @@ export class WatcherService {
   /**
    * `projectPaths` are workspace-relative folders or files the project wants watched (its
    * knowledge base, its `watch` list from cockpit.yaml, cockpit.yaml itself). The spec ticket
-   * folders are always watched.
+   * folders are always watched, by TicketFoldersWatcher, which does not lock them.
    */
   constructor(
     private workspaceRoot: string,
     private wsServer: WebSocketServer,
     private projectPaths: string[] = [],
+    private ticketWatchDeps?: WatchDeps,
   ) {}
 
   start(): void {
     // Watch only the directories we care about rather than the entire workspace.
     // The full workspace contains ~100K files; scanning all of them at startup
     // blocks the Electron main process and makes the app feel sluggish.
-    const watchPaths = [...new Set(['specs/changes', 'specs/archive', ...this.projectPaths])]
+    const watchPaths = [...new Set(this.projectPaths)]
       .map((p) => path.resolve(this.workspaceRoot, p))
       .concat(this.extraPaths);
 
@@ -41,6 +48,8 @@ export class WatcherService {
         '**/.gradle/**',
         '**/*.class',
         '**/*.jar',
+        // Reported by ticketFolders; a handle on them here would lock them on Windows (DC-0013).
+        (file) => isTicketPath(this.workspaceRoot, file),
       ],
       persistent: true,
       ignoreInitial: true,
@@ -57,6 +66,9 @@ export class WatcherService {
     this.watcher.on('error', (error) => {
       console.error('Watcher error:', error);
     });
+
+    this.ticketFolders = new TicketFoldersWatcher(this.workspaceRoot, (file, kind) => this.debouncedEmit(file, kind), this.ticketWatchDeps);
+    this.ticketFolders.start();
   }
 
   /** Every raw change under the watched folders, before debouncing; returns an unsubscribe function. */
@@ -89,6 +101,8 @@ export class WatcherService {
   }
 
   stop(): void {
+    this.ticketFolders?.stop();
+    this.ticketFolders = null;
     if (this.watcher) {
       this.watcher.close();
       this.watcher = null;
@@ -103,7 +117,7 @@ export class WatcherService {
 
   private debouncedEmit(filePath: string, kind: FileChangePayload['kind']): void {
     for (const listener of this.pathListeners) listener(filePath, kind);
-    if (SPEC_TICKET_DIRS.test(path.relative(this.workspaceRoot, filePath).replace(/\\/g, '/'))) {
+    if (isTicketPath(this.workspaceRoot, filePath) && !VERIFY_LOG.test(filePath)) {
       this.emitSpecTicketsChanged(filePath);
     }
 
@@ -125,7 +139,7 @@ export class WatcherService {
     );
   }
 
-  /** One trailing event per burst (e.g. `spec verify` writing logs), whatever the file. */
+  /** One trailing event per burst (e.g. `spec archive` moving a ticket), whatever the file. */
   private emitSpecTicketsChanged(filePath: string): void {
     if (this.specTicketsTimer) clearTimeout(this.specTicketsTimer);
     this.specTicketsTimer = setTimeout(() => {

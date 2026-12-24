@@ -46,6 +46,10 @@ export function registerSpecTicketsIpc(ipcMain: IpcMain, configService: ConfigSe
       return getSpecTicketsService(configService).toggleTask(id, taskId, Boolean(done), baseContent, Boolean(force));
     },
   );
+
+  ipcMain.handle('specTickets:logTail', async (_event, id: string, log: string) => {
+    return getSpecTicketsService(configService).logTail(id, log);
+  });
 }
 
 /** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */

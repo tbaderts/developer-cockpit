@@ -37,6 +37,54 @@ export function editableDocument(t: EditableInput): SpecDocument | null {
   return stage ? STAGE_DOCUMENT[stage] ?? null : null;
 }
 
+/** Feedback a stage was sent back with instead of being approved (SPEC-0153). */
+export interface SpecChangesRequested {
+  stage: string;
+  feedback: string;
+  by: string;
+}
+
+export const SPEC_VERIFY_STATES = ['running', 'interrupted', 'passed', 'failed', 'none'] as const;
+
+/** One command of a verify run; `exitCode` is null until it has ended. */
+export interface SpecVerifyCommand {
+  index: number;
+  module: string;
+  command: string;
+  /** Relative to the ticket folder, `evidence/<name>.log`. */
+  log: string;
+  expectedSeconds: number | null;
+  exitCode: number | null;
+  seconds: number | null;
+}
+
+/** A command that runs now, or at which an interrupted run stopped. */
+export interface SpecVerifyRunning {
+  index: number;
+  total: number;
+  module: string;
+  command: string;
+  log: string;
+  startedAt: string | null;
+  expectedSeconds: number | null;
+}
+
+/** Where a verification is, as the spec CLI records it (SPEC-0154, SPEC-0155). */
+export interface SpecVerifyProgress {
+  state: (typeof SPEC_VERIFY_STATES)[number];
+  /** The run's phase or the step the agent announced; null when nothing is in progress. */
+  step: string | null;
+  stepIndex: number | null;
+  stepTotal: number | null;
+  stepStartedAt: string | null;
+  note: string;
+  running: SpecVerifyRunning[];
+  commands: SpecVerifyCommand[];
+}
+
+/** The last lines of a verify log, or why they cannot be shown. */
+export type SpecLogTail = { ok: true; lines: string[] } | { ok: false; message: string };
+
 export interface SpecTicketSummary {
   id: string;
   title: string;
@@ -60,6 +108,10 @@ export interface SpecTicketSummary {
   acs: string[];
   /** The last 20 `## Log` entries of ticket.md, oldest first, without the leading "- " (list only; [] elsewhere). */
   recentLog: string[];
+  /** Set until the stage is submitted again; null or absent otherwise (also with an older spec CLI). */
+  changesRequested?: SpecChangesRequested | null;
+  /** Null or absent without a verification (also with an older spec CLI). */
+  verify?: SpecVerifyProgress | null;
 }
 
 export interface SpecTicketLoadError {
@@ -112,6 +164,7 @@ export type SpecAction =
   | { kind: 'new'; title: string; type: string; modules: string[]; goal: string }
   | { kind: 'advance'; id: string }
   | { kind: 'approve'; id: string }
+  | { kind: 'request-changes'; id: string; feedback: string }
   | { kind: 'reopen'; id: string; stage: SpecStage; reason: string }
   | { kind: 'block'; id: string; reason: string }
   | { kind: 'unblock'; id: string }

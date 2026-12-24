@@ -202,4 +202,44 @@ describe('useSpecTicketsStore', () => {
     confirm.mockRestore();
     useDocEditorStore.getState().close();
   });
+
+  // DC-0012: list and detail are separate CLI runs, and refreshes may overlap.
+  it('a detail answer that arrives after a newer one is dropped', async () => {
+    const api = mockCockpit();
+    useSpecTicketsStore.setState({ selectedId: 'SPEC-0001' });
+    let late: (d: ReturnType<typeof detail>) => void = () => {};
+    api.get.mockImplementationOnce(() => new Promise((r) => { late = r; }));
+    const older = useSpecTicketsStore.getState().refresh();
+    api.get.mockResolvedValue(detail('SPEC-0001', { goal: 'newer' }));
+    await useSpecTicketsStore.getState().refresh();
+    late(detail('SPEC-0001', { goal: 'older' }));
+    await older;
+    expect(useSpecTicketsStore.getState().detail?.goal).toBe('newer');
+  });
+
+  it('a late answer to a selection does not replace a newer refresh', async () => {
+    const api = mockCockpit();
+    let late: (d: ReturnType<typeof detail>) => void = () => {};
+    api.get.mockImplementationOnce(() => new Promise((r) => { late = r; }));
+    const selecting = useSpecTicketsStore.getState().select('SPEC-0001');
+    api.get.mockResolvedValue(detail('SPEC-0001', { goal: 'newer' }));
+    await useSpecTicketsStore.getState().refresh();
+    late(detail('SPEC-0001', { goal: 'older' }));
+    await selecting;
+    expect(useSpecTicketsStore.getState().detail?.goal).toBe('newer');
+  });
+
+  it('an answer is shown although a newer read has begun', async () => {
+    const api = mockCockpit();
+    const answers: ((d: ReturnType<typeof detail>) => void)[] = [];
+    api.get.mockImplementation(() => new Promise((r) => { answers.push(r); }));
+    const selecting = useSpecTicketsStore.getState().select('SPEC-0001');
+    const refreshing = useSpecTicketsStore.getState().refresh();
+    answers[0](detail('SPEC-0001', { goal: 'first' }));
+    await selecting;
+    expect(useSpecTicketsStore.getState().detail?.goal).toBe('first');
+    answers[1](detail('SPEC-0001', { goal: 'second' }));
+    await refreshing;
+    expect(useSpecTicketsStore.getState().detail?.goal).toBe('second');
+  });
 });

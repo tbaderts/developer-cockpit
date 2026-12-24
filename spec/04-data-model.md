@@ -135,6 +135,8 @@ specs/
     ticket.md                   front matter + ## Goal + ## Log (CLI-owned)
     proposal.md  design.md  tasks.md  verification.md
     evidence/last-run.json      written by `spec verify`
+    evidence/progress.json      where a verification is (local, not in git); read through the CLI
+    evidence/<module>-<n>.log   output of each verify command; the cockpit shows the end of a running one
   archive/<PREFIX>-NNNN-<slug>/  finished tickets, same layout
 ```
 
@@ -154,6 +156,10 @@ owner: A. Rivera
 created: 2026-12-11
 blocked_from:
 blocked_reason:
+# only while changes are requested on a stage, until it is submitted again:
+# changes_requested: Use one table instead of two
+# changes_requested_stage: design
+# changes_requested_by: A. Rivera
 ---
 ```
 

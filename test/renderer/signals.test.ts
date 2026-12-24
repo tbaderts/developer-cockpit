@@ -21,6 +21,7 @@ describe('classify (AC-2)', () => {
     ['autopilot switched off: no progress after 2 continuation prompts at stage plan', 'critical'],
     ['proposal gate passed; awaiting human approval', 'attention'],
     ['design gate passed; awaiting human approval (policy exceptions: P-17)', 'attention'],
+    ['changes requested on design by Alice: use one table', 'attention'],
     ['verify run: pass', 'good'],
     ['verify → done', 'good'],
     ['design → plan', 'info'],

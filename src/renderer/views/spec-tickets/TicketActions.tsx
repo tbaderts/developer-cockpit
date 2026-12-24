@@ -9,9 +9,10 @@ import { stageIndex } from '@/lib/spec-tickets';
 import { useSpecTicketsStore } from '@/stores/specTickets';
 import { useDocEditorStore } from '@/stores/docEditor';
 import { ApproveDialog } from './ApproveDialog';
+import { RequestChangesDialog } from './RequestChangesDialog';
 import { ActionOutput } from './ActionOutput';
 
-type Prompt = 'note' | 'block' | 'reopen' | 'withdraw' | 'approve' | null;
+type Prompt = 'note' | 'block' | 'reopen' | 'withdraw' | 'approve' | 'request-changes' | null;
 
 /** Every button runs one `spec.mjs` command; the CLI decides what is allowed. */
 export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
@@ -19,11 +20,13 @@ export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
   const running = useSpecTicketsStore((s) => s.running);
   const user = useSpecTicketsStore((s) => s.user);
   const lastResult = useSpecTicketsStore((s) => (s.lastResultFor === ticket.id ? s.lastResult : null));
-  // Advance and Approve act on the saved files, so they wait for unsaved edits.
+  // Advance, Approve and Request changes act on the saved files, so they wait for unsaved edits.
   const unsaved = useDocEditorStore((s) => s.ticketId === ticket.id && s.dirty);
   const unsavedTitle = unsaved ? 'Save or discard your edits first' : undefined;
   const [prompt, setPrompt] = useState<Prompt>(null);
   const [text, setText] = useState('');
+  // Kept until a request succeeds, so that a refused one can be sent again.
+  const [feedback, setFeedback] = useState('');
   const earlier = SPEC_STAGES.slice(0, stageIndex(ticket));
   const [reopenTo, setReopenTo] = useState<SpecStage>(earlier[0] ?? 'proposal');
 
@@ -56,16 +59,21 @@ export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
         >
           Advance
         </Button>
-        {ticket.awaiting && (
-          <Button
-            size="sm"
-            className="bg-amber-500 text-white hover:bg-amber-500/90"
-            onClick={() => open('approve')}
-            disabled={running || unsaved}
-            title={unsavedTitle}
-          >
-            Approve…
-          </Button>
+        {ticket.awaiting && !blocked && (
+          <>
+            <Button
+              size="sm"
+              className="bg-amber-500 text-white hover:bg-amber-500/90"
+              onClick={() => open('approve')}
+              disabled={running || unsaved}
+              title={unsavedTitle}
+            >
+              Approve…
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => open('request-changes')} disabled={running || unsaved} title={unsavedTitle}>
+              Request changes…
+            </Button>
+          </>
         )}
         {earlier.length > 0 && (
           <Button size="sm" variant="outline" onClick={() => open('reopen')} disabled={running}>Reopen…</Button>
@@ -98,6 +106,19 @@ export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
         open={prompt === 'approve'}
         onOpenChange={(o) => !o && close()}
         onConfirm={() => submit(() => run({ kind: 'approve', id }))}
+      />
+
+      <RequestChangesDialog
+        ticket={ticket}
+        user={user}
+        open={prompt === 'request-changes'}
+        onOpenChange={(o) => !o && close()}
+        feedback={feedback}
+        onFeedbackChange={setFeedback}
+        onConfirm={() => submit(async () => {
+          await run({ kind: 'request-changes', id, feedback });
+          if (useSpecTicketsStore.getState().lastResult?.exitCode === 0) setFeedback('');
+        })}
       />
 
       <Dialog open={prompt === 'note' || prompt === 'block' || prompt === 'reopen' || prompt === 'withdraw'} onOpenChange={(o) => !o && close()}>

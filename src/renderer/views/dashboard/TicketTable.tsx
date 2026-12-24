@@ -12,6 +12,7 @@ import { filterTickets, stageFilterLabel, TILE_CROSS_VIEWS, type StageFilter } f
 import { openTicket } from '@/lib/open-ticket';
 import { useSpecTicketsStore } from '@/stores/specTickets';
 import { useNavigationStore } from '@/stores/navigation';
+import { VerifySummary } from '@/views/spec-tickets/VerifyProgress';
 import { StageBadge, TaskProgress } from '@/views/spec-tickets/StageProgress';
 import { NewTicketDialog } from '@/views/spec-tickets/NewTicketDialog';
 import { ActionOutput } from '@/views/spec-tickets/ActionOutput';
@@ -110,6 +111,7 @@ export function TicketTable() {
                     {!t.archived && <span aria-hidden data-testid="stage-dot" className="h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--stage-${t.status})` }} />}
                     <StageBadge ticket={t} />
                   </div>
+                  <VerifySummary ticket={t} />
                 </TableCell>
                 <TableCell className="text-xs">{t.owner}</TableCell>
                 <TableCell><TaskProgress done={t.tasks.done} total={t.tasks.total} /></TableCell>

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { TicketDetail } from '../../src/renderer/views/spec-tickets/TicketDetail';
 import { useSpecTicketsStore } from '../../src/renderer/stores/specTickets';
-import { detail, mockCockpit } from './ticket-fixtures';
+import { detail, mockCockpit, run } from './ticket-fixtures';
 
 describe('TicketDetail', () => {
   afterEach(() => {
@@ -119,5 +119,45 @@ describe('TicketDetail', () => {
     expect(screen.getAllByText('withdrawn').length).toBeGreaterThan(0);
     expect(screen.queryByText('archived')).toBeNull();
     expect(screen.getByText(/Withdrawn at proposal: Superseded by SPEC-0039/)).toBeTruthy();
+  });
+
+  // DC-0011 AC-5, AC-6
+  it('the header names the awaiting stage once, and shows requested changes with their author', () => {
+    mockCockpit();
+    const show = (overrides: Parameters<typeof detail>[1]) =>
+      useSpecTicketsStore.setState({ selectedId: 'SPEC-0001', detail: detail('SPEC-0001', { status: 'design', ...overrides }) });
+    show({ awaiting: 'design' });
+    const { unmount } = render(<TicketDetail />);
+    expect(screen.getAllByText(/awaiting approval/)).toHaveLength(1);
+    expect(screen.getByText('design · awaiting approval')).toBeTruthy();
+    expect(screen.queryByText(/Changes requested/)).toBeNull();
+    unmount();
+
+    show({ changesRequested: { stage: 'design', feedback: 'Use one table', by: 'Bob' } });
+    render(<TicketDetail />);
+    expect(screen.getByText('design · changes requested')).toBeTruthy();
+    expect(screen.getByText('Changes requested on design by Bob: Use one table')).toBeTruthy();
+  });
+
+  // DC-0012 AC-1, AC-6, AC-10
+  it('shows the verify progress with its log first in the rail, and stops reading when closed', async () => {
+    vi.useFakeTimers();
+    try {
+      const api = mockCockpit();
+      useSpecTicketsStore.setState({ selectedId: 'SPEC-0001', detail: detail('SPEC-0001', { status: 'verify', verify: run([2]) }) });
+      const { unmount } = render(<TicketDetail />);
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      const rail = screen.getByRole('complementary', { name: 'Ticket status' });
+      const card = within(rail).getByRole('region', { name: 'Verify progress' });
+      expect(rail.firstElementChild).toBe(card);
+      expect(within(card).getByText('2 of 6 · shop-api')).toBeTruthy();
+      expect(within(card).getByText('a log line')).toBeTruthy();
+      unmount();
+      const calls = api.logTail.mock.calls.length;
+      await act(() => vi.advanceTimersByTimeAsync(5000));
+      expect(api.logTail).toHaveBeenCalledTimes(calls);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

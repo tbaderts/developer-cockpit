@@ -2,11 +2,11 @@
 id: DC-0012
 title: Show live verify progress
 type: feature
-status: proposal
+status: done
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal, design]
 owner: Toni Badertscher
 created: 2026-12-17
 blocked_from:
@@ -25,3 +25,16 @@ Verification often takes long and I do not see any status or feedback on where i
 ## Log
 
 - 2026-12-17 created
+- 2026-12-24 12:06 — proposal gate passed; awaiting human approval
+- 2026-12-24 12:08 — proposal approved by Toni Badertscher
+- 2026-12-24 12:08 — proposal → design
+- 2026-12-24 12:10 — design gate passed; awaiting human approval
+- 2026-12-24 12:13 — design approved by Toni Badertscher
+- 2026-12-24 12:13 — design → plan
+- 2026-12-24 12:21 — plan → implement
+- 2026-12-24 12:55 — verify run: pass
+- 2026-12-24 12:55 — implement → verify
+- 2026-12-24 12:58 — reopened at implement: Review: the detail guard drops good answers while newer reads are pending
+- 2026-12-24 13:03 — verify run: pass
+- 2026-12-24 13:09 — implement → verify
+- 2026-12-24 13:09 — verify → done

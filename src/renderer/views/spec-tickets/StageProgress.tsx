@@ -4,12 +4,20 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { stageIndex } from '@/lib/spec-tickets';
 
+/** Where the ticket stands. Red is for blocked only; amber means a review is due or was answered with changes. */
 export function StageBadge({ ticket }: { ticket: SpecTicketSummary }) {
   if (ticket.status === 'withdrawn') {
     return <Badge variant="outline" title={ticket.withdrawnReason}>withdrawn</Badge>;
   }
   if (ticket.archived) return <Badge variant="outline">archived</Badge>;
   if (ticket.status === 'blocked') return <Badge variant="destructive">blocked</Badge>;
+  if (ticket.awaiting) {
+    return <Badge className="whitespace-nowrap bg-amber-500 text-white">{ticket.awaiting} · awaiting approval</Badge>;
+  }
+  if (ticket.changesRequested) {
+    const { stage, feedback } = ticket.changesRequested;
+    return <Badge variant="outline" className="whitespace-nowrap border-amber-500" title={feedback}>{stage} · changes requested</Badge>;
+  }
   return <Badge variant={ticket.status === 'done' ? 'secondary' : 'default'}>{ticket.status}</Badge>;
 }
 

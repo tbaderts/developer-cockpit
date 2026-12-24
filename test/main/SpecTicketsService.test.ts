@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { SpecTicketsService } from '../../src/main/services/SpecTicketsService';
+import type { SpecCli } from '../../src/main/services/SpecCli';
 import { createWorkspace, proposalDoc, tasksDoc, ticketMeta, type Workspace } from '../fixtures/workspace';
 
 describe('SpecTicketsService', () => {
@@ -29,7 +30,7 @@ describe('SpecTicketsService', () => {
       modules: ['shop-api', 'shop-contracts'], approvals: ['proposal'], owner: 'Alice',
       created: '2026-10-24', blockedFrom: '', blockedReason: '', withdrawnFrom: '', withdrawnReason: '', archived: false,
       dir: 'specs/changes/SPEC-0001-alpha', tasks: { done: 1, total: 3 }, acs: ['AC-1', 'AC-2'],
-      recentLog: ['2026-10-24 created'],
+      recentLog: ['2026-10-24 created'], changesRequested: null, verify: null,
     });
     expect(active.tickets[1]).toMatchObject({
       status: 'blocked', blockedFrom: 'plan', blockedReason: 'needs a decision', owner: 'Bob',
@@ -39,6 +40,20 @@ describe('SpecTicketsService', () => {
     const all = await svc.listTickets(true);
     expect(all.tickets.map((t) => t.id)).toEqual(['SPEC-0001', 'SPEC-0002', 'SPEC-0003']);
     expect(all.tickets[2]).toMatchObject({ id: 'SPEC-0003', status: 'done', archived: true, dir: 'specs/archive/SPEC-0003-gamma' });
+  });
+
+  // DC-0011 AC-6
+  it('tickets without the newer fields load', async () => {
+    ws = createWorkspace();
+    ws.writeTicket('changes/SPEC-0001-alpha', ticketMeta('SPEC-0001'));
+    const json = JSON.parse(ws.cli('list', '--json').stdout);
+    const load = async (changesRequested: unknown) => {
+      const cli = { json: async () => ({ ...json, tickets: [{ ...json.tickets[0], changesRequested }] }) } as unknown as SpecCli;
+      return (await new SpecTicketsService(ws.root, cli).listTickets(false)).tickets[0].changesRequested;
+    };
+    expect(await load(undefined)).toBeNull();
+    expect(await load('garbled')).toBeNull();
+    expect(await load({ stage: 'design', feedback: 'Shorter', by: 'Alice' })).toEqual({ stage: 'design', feedback: 'Shorter', by: 'Alice' });
   });
 
   it('listTickets returns the last 20 log entries per ticket', async () => {

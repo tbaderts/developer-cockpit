@@ -25,8 +25,21 @@
 
 ## Tasks
 
-<!-- FILL: the task list -->
+- [x] **T-1** Write the ticket-folder watcher tests: rename and CLI archive while watched, no handle below the ticket folders, native event mapping, missing folders, stop and retarget (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6)
+  - files: test/main/WatcherService.tickets.test.ts
+  - verify: `npx vitest run test/main/WatcherService.tickets.test.ts` fails on the handle, mapping and missing-specs tests (red; the rename itself only fails on Windows)
+- [x] **T-2** Add TicketFoldersWatcher and use it in WatcherService, whose own chokidar ignores the ticket folders (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6)
+  - files: src/main/services/TicketFoldersWatcher.ts, src/main/services/WatcherService.ts
+  - verify: `npx vitest run test/main/WatcherService.tickets.test.ts` passes
+- [x] **T-3** Confirm that the other watched paths behave as before (AC-4, AC-7)
+  - files: test/main/WatcherService.test.ts
+  - verify: `npx vitest run test/main/WatcherService.test.ts test/main/StoryboardService.watch.test.ts` passes without changes to these files
+- [x] **T-4** Update the documentation of the watcher (AC-3)
+  - files: spec/02-architecture.md, spec/03-views.md
+  - verify: `node scripts/docs-check/docs-check.mjs` exits 0
+- [x] **T-5** Run spec verify (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
+  - verify: `node specs/tools/spec.mjs verify DC-0013` exits 0
 
 ## Notes
 
-<!-- Optional: sequencing constraints, tasks added during implementation and why. -->
+- AC-1 can only fail on Windows. Until the Windows CI job has run, this machine proves AC-3, the cause.

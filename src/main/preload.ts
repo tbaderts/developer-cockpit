@@ -65,6 +65,7 @@ const api: CockpitAPI = {
     draftGate: (id, doc, content) => ipcRenderer.invoke('specTickets:draftGate', id, doc, content),
     toggleTask: (id, taskId, done, baseContent, force) =>
       ipcRenderer.invoke('specTickets:toggleTask', id, taskId, done, baseContent, force),
+    logTail: (id, log) => ipcRenderer.invoke('specTickets:logTail', id, log),
   },
   apiExplorer: {
     catalog: () => ipcRenderer.invoke('apiExplorer:catalog'),

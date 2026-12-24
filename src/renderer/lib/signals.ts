@@ -31,6 +31,7 @@ const RULES: [RegExp, SignalLevel][] = [
   [/^reopened at /, 'critical'],
   [/^autopilot switched off/, 'critical'],
   [/gate passed; awaiting human approval/, 'attention'],
+  [/^changes requested on /, 'attention'],
   [/^verify run: pass/, 'good'],
   [/→ done$/, 'good'],
 ];

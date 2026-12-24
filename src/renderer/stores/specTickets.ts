@@ -50,17 +50,28 @@ interface SpecTicketsState {
 let loadSeq = 0;
 
 // The latest detail read; a mount refresh may join it rather than start another `spec status`.
-let detailFetch: { id: string; promise: Promise<SpecTicketDetail> } | null = null;
+interface DetailRead { id: string; seq: number; promise: Promise<SpecTicketDetail> }
+let detailFetch: DetailRead | null = null;
 
-function fetchDetail(id: string, reuseInFlight = false): Promise<SpecTicketDetail> {
-  if (reuseInFlight && detailFetch?.id === id) return detailFetch.promise;
-  const entry = { id, promise: window.cockpit.specTickets.get(id) };
+// Reads may overlap, and `spec status` takes seconds: an answer never replaces that of a newer read.
+let detailSeq = 0;
+let appliedDetailSeq = 0;
+
+function isNewestAnswer(read: DetailRead): boolean {
+  if (read.seq < appliedDetailSeq) return false;
+  appliedDetailSeq = read.seq;
+  return true;
+}
+
+function fetchDetail(id: string, reuseInFlight = false): DetailRead {
+  if (reuseInFlight && detailFetch?.id === id) return detailFetch;
+  const entry: DetailRead = { id, seq: ++detailSeq, promise: window.cockpit.specTickets.get(id) };
   detailFetch = entry;
   const done = () => {
     if (detailFetch === entry) detailFetch = null;
   };
   entry.promise.then(done, done);
-  return entry.promise;
+  return entry;
 }
 
 function message(e: unknown): string {
@@ -109,9 +120,10 @@ export const useSpecTicketsStore = create<SpecTicketsState>((set, get) => ({
     });
     if (!id) return;
     try {
-      const detail = await fetchDetail(id);
+      const read = fetchDetail(id);
+      const detail = await read.promise;
       // Only apply if the selection did not change meanwhile
-      if (get().selectedId === id) set({ detail });
+      if (get().selectedId === id && isNewestAnswer(read)) set({ detail });
     } catch (e: unknown) {
       set({ error: message(e) });
     }
@@ -121,7 +133,7 @@ export const useSpecTicketsStore = create<SpecTicketsState>((set, get) => ({
     const { selectedId } = get();
     // Both are separate CLI processes: start the detail read alongside the list, not after it.
     const detailRead = selectedId ? fetchDetail(selectedId, opts?.reuseInFlight) : null;
-    detailRead?.catch(() => {}); // judged below, once the list says whether the ticket still exists
+    detailRead?.promise.catch(() => {}); // judged below, once the list says whether the ticket still exists
     await get().load();
     if (!selectedId || !detailRead) return;
     if (!get().error && !get().tickets.some((t) => t.id === selectedId)) {
@@ -130,8 +142,8 @@ export const useSpecTicketsStore = create<SpecTicketsState>((set, get) => ({
       return;
     }
     try {
-      const detail = await detailRead;
-      if (get().selectedId === selectedId) set({ detail });
+      const detail = await detailRead.promise;
+      if (get().selectedId === selectedId && isNewestAnswer(detailRead)) set({ detail });
     } catch (e: unknown) {
       set({ error: message(e) });
     }

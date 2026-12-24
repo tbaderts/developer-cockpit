@@ -145,4 +145,15 @@ describe('TicketSwitcher', () => {
     expect(useDocEditorStore.getState()).toMatchObject({ ticketId: 'SPEC-0001', text: 'mine' });
     confirm.mockRestore();
   });
+
+  // DC-0011 AC-5
+  it('options name the stage awaiting approval', () => {
+    setup();
+    act(() => useSpecTicketsStore.setState({
+      tickets: [summary('SPEC-0001', { status: 'design', awaiting: 'design' }), summary('SPEC-0002', { status: 'blocked', blockedFrom: 'design' })],
+    }));
+    fireEvent.click(screen.getByRole('button', { name: /switch ticket/i }));
+    expect(within(options()[0]).getByText('design · awaiting approval').className).not.toContain('bg-destructive');
+    expect(within(options()[1]).getByText('blocked').className).toContain('bg-destructive');
+  });
 });

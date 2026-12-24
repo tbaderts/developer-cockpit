@@ -1,0 +1,42 @@
+{
+  "ranAt": "2026-12-24T13:03:49.299Z",
+  "result": "pass",
+  "modules": [
+    "developer-cockpit"
+  ],
+  "policy": {
+    "errors": [],
+    "warnings": [],
+    "scope": "changes since main (merge-base c28cb4d9)"
+  },
+  "commands": [
+    {
+      "module": "developer-cockpit",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "seconds": 43,
+      "log": "evidence/developer-cockpit-1.log",
+      "ranAt": "2026-12-24T12:58:55.242Z"
+    },
+    {
+      "module": "developer-cockpit",
+      "command": "npm test",
+      "exitCode": 0,
+      "seconds": 251,
+      "log": "evidence/developer-cockpit-2.log",
+      "ranAt": "2026-12-24T12:58:55.242Z"
+    }
+  ],
+  "moduleRuns": {
+    "developer-cockpit": {
+      "fingerprint": "50f30fa39efb0328",
+      "commands": [
+        "npm run typecheck",
+        "npm test"
+      ],
+      "result": "pass",
+      "ranAt": "2026-12-24T12:58:55.242Z",
+      "reused": false
+    }
+  }
+}

@@ -5,20 +5,24 @@ import {
   DOCUMENT_FILES,
   SPEC_DOCUMENTS,
   SPEC_STAGES,
+  SPEC_VERIFY_STATES,
   editableDocument,
   editableStage,
   type SpecAction,
+  type SpecChangesRequested,
   type SpecActionResult,
   type SpecDocument,
   type SpecSaveResult,
   type SpecStage,
   type SpecEvidence,
   type SpecGateResult,
+  type SpecLogTail,
   type SpecTask,
   type SpecTicketDetail,
   type SpecTicketList,
   type SpecTicketSummary,
   type SpecTicketStatus,
+  type SpecVerifyProgress,
 } from '../../shared/types/specTickets';
 
 /** Shape of one ticket in `spec.mjs list --json` / `status --json`. */
@@ -29,6 +33,10 @@ interface CliTicket {
   meta: Record<string, unknown>;
   tasks: { done: number; total: number };
   acs: string[];
+  /** Since SPEC-0153. */
+  changesRequested?: unknown;
+  /** Since SPEC-0154. */
+  verify?: unknown;
 }
 
 interface CliList {
@@ -53,9 +61,15 @@ const TASK_PATTERN = /^T-\d+$/;
 const MAX_DOCUMENT_BYTES = 1024 * 1024;
 // Log entries per ticket in the list; the Dashboard's activity feed shows at most this many in total.
 const RECENT_LOG = 20;
+// The only files `logTail` reads, relative to the ticket folder.
+const LOG_PATTERN = /^evidence\/[\w-][\w.-]*\.log$/;
+const LOG_TAIL_BYTES = 64 * 1024;
+const LOG_TAIL_LINES = 20;
+// Terminal colour and cursor codes.
+const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
 // Module names as in specs/config.json; the CLI checks that they exist.
 const MODULE_PATTERN = /^\w[\w.-]*$/;
-const ACTION_KINDS = ['new', 'advance', 'approve', 'reopen', 'block', 'unblock', 'withdraw', 'note', 'autopilot'];
+const ACTION_KINDS = ['new', 'advance', 'approve', 'request-changes', 'reopen', 'block', 'unblock', 'withdraw', 'note', 'autopilot'];
 
 export class SpecTicketsService {
   private cli: SpecCli;
@@ -165,6 +179,29 @@ export class SpecTicketsService {
     return { status: 'saved', content };
   }
 
+  /**
+   * The last lines of a verify log (DC-0012). Called every 2 s while a command runs, so it finds the
+   * ticket on disk instead of asking the CLI, and reads only the end of the file.
+   */
+  async logTail(id: string, log: string): Promise<SpecLogTail> {
+    const no = (message: string): SpecLogTail => {
+      console.warn('[spec-tickets] log not read:', message);
+      return { ok: false, message };
+    };
+    if (typeof id !== 'string' || !ID_PATTERN.test(id)) return no(`invalid ticket id "${id}"`);
+    if (typeof log !== 'string' || !LOG_PATTERN.test(log)) return no(`invalid log "${log}"`);
+    try {
+      const changes = await fs.promises.realpath(path.join(this.workspaceRoot, 'specs', 'changes'));
+      const folder = (await fs.promises.readdir(changes)).find((name) => name === id || name.startsWith(`${id}-`));
+      if (!folder) return no(`${id} is not an active ticket`);
+      const file = await fs.promises.realpath(path.join(changes, folder, log));
+      if (path.dirname(file) !== path.join(changes, folder, 'evidence')) return no(`${log} is outside the ticket's evidence`);
+      return { ok: true, lines: await lastLines(file) };
+    } catch (e: unknown) {
+      return no(`${log} cannot be read (${(e as NodeJS.ErrnoException).code ?? e})`);
+    }
+  }
+
   async runAction(action: SpecAction): Promise<SpecActionResult> {
     const args = await this.toArgs(action);
     if ('refused' in args) {
@@ -212,12 +249,25 @@ export class SpecTicketsService {
       case 'autopilot':
         return { argv: ['autopilot', a.id, a.on ? 'on' : 'off'] };
       case 'approve': {
-        const [list, ticket] = await Promise.all([this.listTickets(false), this.getTicket(a.id)]);
-        if (!ticket.awaiting) return { refused: `${a.id} is not awaiting approval` };
-        if (!list.user) return { refused: 'set git user.name before approving' };
-        return { argv: ['approve', a.id, ticket.awaiting, '--by', list.user] };
+        const r = await this.awaitingReview(a.id, 'approving');
+        return 'refused' in r ? r : { argv: ['approve', a.id, r.stage, '--by', r.user] };
+      }
+      case 'request-changes': {
+        if (typeof a.feedback !== 'string' || !a.feedback.trim()) return { refused: 'feedback is required' };
+        const r = await this.awaitingReview(a.id, 'requesting changes');
+        // Feedback may start with `--`: the CLI reads it as text here (SPEC-0166).
+        return 'refused' in r ? r : { argv: ['request-changes', a.id, a.feedback, '--by', r.user] };
       }
     }
+  }
+
+  /** The stage that awaits the requester's answer and the git user who gives it, or why there is no answering. */
+  private async awaitingReview(id: string, doing: string): Promise<{ stage: string; user: string } | { refused: string }> {
+    const [list, ticket] = await Promise.all([this.listTickets(false), this.getTicket(id)]);
+    if (ticket.status === 'blocked') return { refused: `${id} is blocked; unblock it first` };
+    if (!ticket.awaiting) return { refused: `${id} is not awaiting approval` };
+    if (!list.user) return { refused: `set git user.name before ${doing}` };
+    return { stage: ticket.awaiting, user: list.user };
   }
 }
 
@@ -236,6 +286,22 @@ function readExisting(id: string, file: string): string {
 function assertDocumentText(content: unknown): void {
   if (typeof content !== 'string') refuse('document content must be text');
   if (Buffer.byteLength(content as string, 'utf-8') > MAX_DOCUMENT_BYTES) refuse('document is too large (max 1 MB)');
+}
+
+async function lastLines(file: string): Promise<string[]> {
+  const handle = await fs.promises.open(file, 'r');
+  try {
+    const { size } = await handle.stat();
+    const start = Math.max(0, size - LOG_TAIL_BYTES);
+    const buffer = Buffer.alloc(size - start);
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, start);
+    const lines = buffer.toString('utf-8', 0, bytesRead).replace(ANSI, '').split(/\r?\n/);
+    if (lines[lines.length - 1] === '') lines.pop();
+    if (start > 0 && lines.length > 1) lines.shift(); // most likely cut in the middle
+    return lines.slice(-LOG_TAIL_LINES);
+  } finally {
+    await handle.close();
+  }
 }
 
 /** Flips the marker of the first `- [ ] **T-n**` line outside HTML comments (spec.mjs ignores those). */
@@ -271,6 +337,36 @@ function list(v: unknown): string[] {
   return typeof v === 'string' && v ? [v] : [];
 }
 
+function toChangesRequested(v: unknown): SpecChangesRequested | null {
+  if (!v || typeof v !== 'object') return null;
+  const c = v as Record<string, unknown>;
+  return str(c.stage) ? { stage: str(c.stage), feedback: str(c.feedback), by: str(c.by) } : null;
+}
+
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const text = (v: unknown): string | null => str(v) || null;
+
+function toVerify(v: unknown): SpecVerifyProgress | null {
+  if (!v || typeof v !== 'object') return null;
+  const p = v as Record<string, unknown>;
+  const state = SPEC_VERIFY_STATES.find((s) => s === p.state);
+  if (!state) return null;
+  const records = (x: unknown) => (Array.isArray(x) ? x : []).filter((c): c is Record<string, unknown> => !!c && typeof c === 'object');
+  const command = (c: Record<string, unknown>) => ({
+    index: num(c.index) ?? 0, module: str(c.module), command: str(c.command), log: str(c.log), expectedSeconds: num(c.expectedSeconds),
+  });
+  return {
+    state,
+    step: text(p.step),
+    stepIndex: num(p.stepIndex),
+    stepTotal: num(p.stepTotal),
+    stepStartedAt: text(p.stepStartedAt),
+    note: str(p.note),
+    running: records(p.running).map((c) => ({ ...command(c), total: num(c.total) ?? 0, startedAt: text(c.startedAt) })),
+    commands: records(p.commands).map((c) => ({ ...command(c), exitCode: num(c.exitCode), seconds: num(c.seconds) })),
+  };
+}
+
 function toSummary(t: CliTicket): SpecTicketSummary {
   const m = t.meta ?? {};
   return {
@@ -293,5 +389,7 @@ function toSummary(t: CliTicket): SpecTicketSummary {
     tasks: t.tasks ?? { done: 0, total: 0 },
     acs: t.acs ?? [],
     recentLog: [],
+    changesRequested: toChangesRequested(t.changesRequested),
+    verify: toVerify(t.verify),
   };
 }

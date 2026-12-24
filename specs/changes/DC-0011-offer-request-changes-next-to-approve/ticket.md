@@ -2,11 +2,11 @@
 id: DC-0011
 title: Offer request changes next to Approve
 type: feature
-status: proposal
+status: done
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal, design]
 owner: Toni Badertscher
 created: 2026-12-17
 blocked_from:
@@ -25,3 +25,14 @@ Design review shows as blocked, which is a bit misleading; it would be better to
 ## Log
 
 - 2026-12-17 created
+- 2026-12-24 12:06 — proposal gate passed; awaiting human approval
+- 2026-12-24 12:07 — proposal approved by Toni Badertscher
+- 2026-12-24 12:07 — proposal → design
+- 2026-12-24 12:10 — design gate passed; awaiting human approval
+- 2026-12-24 12:12 — design approved by Toni Badertscher
+- 2026-12-24 12:12 — design → plan
+- 2026-12-24 12:13 — plan → implement
+- 2026-12-24 12:27 — verify run: fail
+- 2026-12-24 12:46 — verify run: pass
+- 2026-12-24 12:55 — implement → verify
+- 2026-12-24 12:56 — verify → done

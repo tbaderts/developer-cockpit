@@ -116,4 +116,18 @@ describe('unsaved-edit guards', () => {
     });
     expect(approve().disabled).toBe(false);
   });
+
+  // DC-0011 AC-7
+  it('Request changes waits for unsaved edits', () => {
+    mockCockpit();
+    render(<TicketActions ticket={detail('SPEC-0001', { awaiting: 'proposal', documents: DOCS })} />);
+    const button = () => screen.getByRole('button', { name: 'Request changes…' }) as HTMLButtonElement;
+    expect(button().disabled).toBe(false);
+    act(() => {
+      useDocEditorStore.getState().open('SPEC-0001', 'proposal', '# P\n');
+      useDocEditorStore.getState().edit('# P mine\n');
+    });
+    expect(button().disabled).toBe(true);
+    expect(button().title).toMatch(/Save or discard/);
+  });
 });

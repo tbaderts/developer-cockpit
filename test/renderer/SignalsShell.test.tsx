@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SignalsWatcher } from '../../src/renderer/components/SignalsWatcher';
 import { Toaster } from '../../src/renderer/components/Toaster';
 import { StatusBar } from '../../src/renderer/components/layout/StatusBar';
@@ -10,7 +10,7 @@ import { eventBus } from '../../src/renderer/lib/event-bus';
 import { useSignalsStore } from '../../src/renderer/stores/signals';
 import { useSpecTicketsStore } from '../../src/renderer/stores/specTickets';
 import { useNavigationStore } from '../../src/renderer/stores/navigation';
-import { mockCockpit, summary } from './ticket-fixtures';
+import { detail, mockCockpit, run, summary } from './ticket-fixtures';
 
 class FakeWebSocket {
   static last: FakeWebSocket | null = null;
@@ -109,5 +109,30 @@ describe('signals in the shell', () => {
     await waitFor(() => expect(useSpecTicketsStore.getState().selectedId).toBe('SPEC-0007'));
     expect(useNavigationStore.getState().activeView).toBe('spec-tickets');
     expect(screen.queryAllByRole('status')).toHaveLength(0);
+  });
+
+  // DC-0012: a killed run changes no file, so the tickets are read again while one runs.
+  it('re-reads the tickets every 30 s only while a verification runs', async () => {
+    vi.useFakeTimers();
+    try {
+      const api = mockCockpit();
+      const list = (state: 'running' | 'interrupted') => ({ user: 'Alice', tickets: [summary('SPEC-0007', { status: 'verify', verify: run([1], {}, { state }) })], errors: [] });
+      api.list.mockResolvedValue(list('running'));
+      render(<SignalsWatcher />);
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(api.list).toHaveBeenCalledTimes(1);
+      api.list.mockResolvedValue(list('interrupted'));
+      await act(() => vi.advanceTimersByTimeAsync(26_000));
+      expect(api.list).toHaveBeenCalledTimes(2);
+      await act(() => vi.advanceTimersByTimeAsync(90_000));
+      expect(api.list).toHaveBeenCalledTimes(2);
+      // The open detail still says running (its own read failed or was older): keep reading.
+      api.get.mockResolvedValue(detail('SPEC-0007', { status: 'verify', verify: run([1], {}, { state: 'interrupted' }) }));
+      act(() => useSpecTicketsStore.setState({ selectedId: 'SPEC-0007', detail: detail('SPEC-0007', { status: 'verify', verify: run([1]) }) }));
+      await act(() => vi.advanceTimersByTimeAsync(31_000));
+      expect(useSpecTicketsStore.getState().detail?.verify?.state).toBe('interrupted');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

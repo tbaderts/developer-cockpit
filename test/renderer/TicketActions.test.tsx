@@ -104,4 +104,55 @@ describe('TicketActions', () => {
     await waitFor(() => expect(api.run).toHaveBeenCalledTimes(1));
     expect(api.run).toHaveBeenCalledWith({ kind: 'approve', id: 'SPEC-0001' });
   });
+
+  // DC-0011 AC-1
+  it('request changes is offered only while awaiting', () => {
+    mockCockpit();
+    const offered = (overrides: Parameters<typeof detail>[1]) => {
+      const { unmount } = render(<TicketActions ticket={detail('SPEC-0001', overrides)} />);
+      const found = screen.queryByRole('button', { name: 'Request changes…' }) !== null;
+      expect(screen.queryByRole('button', { name: 'Approve…' }) !== null).toBe(found);
+      unmount();
+      return found;
+    };
+    expect(offered({ status: 'design', awaiting: 'design' })).toBe(true);
+    expect(offered({ status: 'design' })).toBe(false);
+    // Blocking keeps `awaiting` in the ticket.
+    expect(offered({ status: 'blocked', blockedFrom: 'design', awaiting: 'design' })).toBe(false);
+    expect(offered({ status: 'design', awaiting: 'design', archived: true })).toBe(false);
+  });
+
+  // DC-0011 AC-2
+  it('request changes needs feedback and sends one action', async () => {
+    const api = mockCockpit();
+    render(<TicketActions ticket={detail('SPEC-0001', { status: 'design', awaiting: 'design' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Request changes…' }));
+    const confirm = screen.getByRole('button', { name: 'Send back' }) as HTMLButtonElement;
+    const type = (value: string) => fireEvent.change(screen.getByLabelText('Feedback'), { target: { value } });
+    expect(confirm.disabled).toBe(true);
+    type('  \n ');
+    expect(confirm.disabled).toBe(true);
+    type('Use one table\ninstead of two');
+    fireEvent.click(confirm);
+    await waitFor(() => expect(api.run).toHaveBeenCalledTimes(1));
+    expect(api.run).toHaveBeenCalledWith({ kind: 'request-changes', id: 'SPEC-0001', feedback: 'Use one table\ninstead of two' });
+
+    // The next request starts empty.
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Request changes…' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Request changes…' }));
+    expect((screen.getByLabelText('Feedback') as HTMLTextAreaElement).value).toBe('');
+  });
+
+  it('keeps the feedback when the request is refused', async () => {
+    const api = mockCockpit();
+    api.run.mockResolvedValue({ exitCode: 1, stdout: '', stderr: 'set git user.name before requesting changes', awaitingApproval: false });
+    render(<TicketActions ticket={detail('SPEC-0001', { status: 'design', awaiting: 'design' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Request changes…' }));
+    fireEvent.change(screen.getByLabelText('Feedback'), { target: { value: 'Use one table' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send back' }));
+    await screen.findByText('exit 1');
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Request changes…' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Request changes…' }));
+    expect((screen.getByLabelText('Feedback') as HTMLTextAreaElement).value).toBe('Use one table');
+  });
 });

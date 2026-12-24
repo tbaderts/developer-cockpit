@@ -151,4 +151,26 @@ describe('WatcherService', () => {
       other.cleanup();
     }
   });
+
+  // DC-0012: a log that is written all the time must not hold back, or cause, ticket re-reads.
+  it('evidence logs send no specs:tickets-changed, progress.json does', async () => {
+    ws = createWorkspace();
+    const evidence = path.join(ws.writeTicket('changes/SPEC-0001-a', ticketMeta('SPEC-0001')), 'evidence');
+    fs.mkdirSync(evidence);
+    const log = path.join(evidence, 'shop-api-1.log');
+    fs.writeFileSync(log, '');
+    const events: CockpitEvent[] = [];
+    watcher = new WatcherService(ws.root, { broadcast: (e: CockpitEvent) => events.push(e) } as unknown as WebSocketServer);
+    watcher.start();
+    await sleep(1000);
+    const writer = setInterval(() => fs.appendFileSync(log, 'x\n'), 100);
+    try {
+      await sleep(1000);
+      expect(ticketEvents(events)).toEqual([]);
+      fs.writeFileSync(path.join(evidence, 'progress.json'), '{}');
+      await waitFor(events, 1, 2000);
+    } finally {
+      clearInterval(writer);
+    }
+  });
 });

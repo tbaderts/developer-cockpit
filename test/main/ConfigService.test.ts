@@ -142,7 +142,8 @@ describe('ConfigService removed settings (DC-0009)', () => {
     await new ConfigService(dir).load();
 
     expect(fs.readFileSync(file(), 'utf8')).toBe(before);
-    expect(fs.statSync(file()).mtimeMs).toBe(old.getTime());
+    // Rounded: on Linux the time can come back a fraction of a millisecond lower.
+    expect(Math.round(fs.statSync(file()).mtimeMs)).toBe(old.getTime());
   });
 });
 

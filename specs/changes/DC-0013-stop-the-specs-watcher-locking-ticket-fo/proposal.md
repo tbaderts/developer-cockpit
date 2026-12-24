@@ -5,57 +5,77 @@
 
 ## Why
 
-<!-- FILL: The problem or opportunity in 3–8 sentences. Who is affected (traders, ops, downstream
-     systems)? What evidence is there (incident, spec gap, data, user request)? What happens if we
-     do nothing? Link the ticket Goal and any knowledge-base page it relates to. -->
+On Windows, `spec archive` and `spec withdraw` fail with `EPERM` while the cockpit is running, so it
+has to be closed first. On 2026-12-01 all 63 archives failed that way. Both commands rename the
+ticket folder from `specs/changes` to `specs/archive`. The cockpit's `WatcherService` uses chokidar,
+which opens a watch handle on **every** folder below the paths it watches, including each
+`<ticket>` and `<ticket>/evidence`. Windows refuses to rename a folder while a handle is open on
+a folder inside it.
+
+The engine side (oms SPEC-0162) only made the failure harmless: the command changes nothing and
+says which folder is held. The cause is in the cockpit. It also affects the cockpit itself: its own
+**Withdraw…** button runs the same rename. If we do nothing, everyone on Windows keeps closing the
+tool that is meant to stay open.
 
 ## What Changes
 
-<!-- FILL: Bullet list of observable changes in behaviour, API, messages, data or UI.
-     Prefix breaking changes with **BREAKING** and name who they break. -->
+- The cockpit no longer holds a handle on any folder below `specs/changes` or `specs/archive`, so
+  tickets can be archived, withdrawn, renamed or deleted while it is open.
+- The ticket views refresh live as before, also for tickets that are created, archived or withdrawn.
+- This also holds when another watched path covers the ticket folders, such as a `watch: [specs]`
+  entry in `cockpit.yaml`.
 
 ## Scope
 
 ### In scope
 
-<!-- FILL: What this ticket delivers. -->
+- How `WatcherService` watches the ticket folders, a regression test that does the real rename on
+  Windows, and the architecture documentation.
 
 ### Out of scope
 
-<!-- FILL: Explicit non-goals and things deferred to later tickets. Being clear here keeps the
-     agent from gold-plating. -->
+- Other watched folders (knowledge bases, contracts, storyboards). They have the same trait, but
+  nothing in the workflow renames folders there.
+- Retrying the rename in the engine.
+- Locks held by other programs: editors, terminals inside the folder, virus scanners.
+- Archiving from the cockpit; `spec archive` stays in the terminal.
 
 ## Acceptance Criteria
 
-<!-- One criterion per bullet, numbered AC-1, AC-2, …, in the form
-       - **AC-n** — Given <context>, when <action>, then <observable outcome>.
-     Rules:
-       * Objectively testable by an automated test, with no judgement needed.
-       * Observable from outside the unit (API response, persisted state, event in order_events,
-         message on a topic, metric, log line), not "the code uses X".
-       * Cover the unhappy paths: invalid input, illegal state transition, duplicate delivery,
-         concurrency conflict, where relevant.
-       * Include non-functional criteria (latency, throughput, observability) when the change
-         affects them, with a number and how it is measured. -->
-
-- **AC-1** — <!-- FILL: Given …, when …, then … -->
+- **AC-1** — Given a running watcher on a workspace with a ticket that has an `evidence` folder, when
+  the ticket folder is renamed from `specs/changes` to `specs/archive`, then the rename succeeds at
+  the first attempt. This runs on Windows in CI, where it fails with today's watcher.
+- **AC-2** — Given a running watcher, when `spec archive` and `spec withdraw` are run for two
+  tickets, then both exit 0 and the folders are in `specs/archive`.
+- **AC-3** — Given a running watcher on Windows or macOS, when its watch handles are inspected, then
+  none is on a folder below `specs/changes` or `specs/archive`, also when `cockpit.yaml` lists
+  `specs` under `watch`.
+- **AC-4** — Given a running watcher, when a file in a ticket folder is created, changed or deleted,
+  or a ticket folder is moved to the archive, then one `specs:tickets-changed` event per burst is
+  broadcast within 2 seconds.
+- **AC-5** — Given a workspace where `specs/archive`, or `specs` itself, does not exist when the
+  watcher starts, when it is created later and a ticket is written into it, then
+  `specs:tickets-changed` is broadcast within 2 seconds, and starting does not fail.
+- **AC-6** — Given the workspace is switched or the watcher is stopped, when a ticket in the old
+  workspace changes, then no event is broadcast for it.
+- **AC-7** — Given a watched path outside the ticket folders, such as a knowledge-base file or
+  `cockpit.yaml`, when it changes, then `file:changed` is broadcast as before.
 
 ## Impact
 
 | Area | Impact |
 |---|---|
-| Modules | <!-- FILL: e.g. oms-contracts, oms-core (also run `spec set DC-0013 modules …`) --> |
-| Contracts (OpenAPI / Avro) | <!-- FILL: none, or which spec/schema and whether additive --> |
-| Data (tables, migrations) | <!-- FILL --> |
-| Events / Kafka topics | <!-- FILL --> |
-| Consumers (oms-ui, downstream) | <!-- FILL --> |
-| Knowledge base | <!-- FILL: pages that will need updating --> |
+| Modules | developer-cockpit |
+| Contracts (OpenAPI / Avro) | None |
+| Data (tables, migrations) | None |
+| Events / Kafka topics | None. `specs:tickets-changed` and `file:*` keep their shapes and debounce. |
+| Consumers (oms-ui, downstream) | None. Users on Windows no longer close the cockpit to archive. |
+| Knowledge base | `spec/02-architecture.md` (`WatcherService`), `spec/03-views.md` (Live updates) if the described behaviour changes |
 
 ## Open Questions
 
-<!-- List each question as one of:
-       - [open] question                      ← the gate fails while any of these remain
-       - [resolved] question → answer
-       - [deferred] question → why it is safe to defer
-     On autopilot, do not block on a question you can answer with a reasonable, reversible
-     assumption: record it as [resolved] with "assumption: …". Write "None." if there are none. -->
+- [resolved] Can this be proven on the development machine? It runs Linux, which never refuses such a
+  rename. → AC-1 and AC-2 run on every platform but only prove the fix on Windows, which is what CI
+  uses. AC-3 is the check that shows the cause is gone without a Windows machine. Until CI has run
+  on Windows, the verification will say so.
+- [resolved] Is a new dependency needed? → Assumption: no; the design will confirm it (P-08).

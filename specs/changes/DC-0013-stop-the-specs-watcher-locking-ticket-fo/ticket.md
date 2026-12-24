@@ -2,11 +2,11 @@
 id: DC-0013
 title: Stop the specs watcher locking ticket folders
 type: fix
-status: proposal
+status: verify
 awaiting:
 autopilot: false
 modules: [developer-cockpit]
-approvals: []
+approvals: [proposal, design]
 owner: Toni Badertscher
 created: 2026-12-17
 blocked_from:
@@ -25,3 +25,13 @@ spec archive and spec withdraw fail with EPERM on Windows while the cockpit is r
 ## Log
 
 - 2026-12-17 created
+- 2026-12-24 12:06 — proposal gate passed; awaiting human approval
+- 2026-12-24 12:08 — proposal approved by Toni Badertscher
+- 2026-12-24 12:08 — proposal → design
+- 2026-12-24 12:10 — design gate passed; awaiting human approval
+- 2026-12-24 12:13 — design approved by Toni Badertscher
+- 2026-12-24 12:13 — design → plan
+- 2026-12-24 12:21 — plan → implement
+- 2026-12-24 12:50 — verify run: pass
+- 2026-12-24 12:55 — implement → verify
+- 2026-12-24 13:08 — verify run: pass
