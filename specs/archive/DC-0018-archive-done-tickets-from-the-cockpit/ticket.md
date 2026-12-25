@@ -39,3 +39,4 @@ for developer-cockpit I would like to add an archive button for the tickets that
 - 2026-12-24 18:40 — verify run: pass
 - 2026-12-24 18:40 — implement → verify
 - 2026-12-24 18:40 — verify → done
+- 2026-12-25 08:57 — archived
