@@ -118,6 +118,46 @@ describe('useSpecTicketsStore', () => {
     expect(state.lastResult?.stdout).toContain('withdrawn');
   });
 
+  // DC-0018 AC-5
+  it('keeps an archived ticket open by showing archived tickets', async () => {
+    const api = mockCockpit();
+    api.list.mockResolvedValue({ user: 'Alice', errors: [], tickets: [summary('SPEC-0001', { status: 'done' })] });
+    api.get.mockResolvedValue(detail('SPEC-0001', { status: 'done' }));
+    await useSpecTicketsStore.getState().load();
+    await useSpecTicketsStore.getState().select('SPEC-0001');
+    expect(useSpecTicketsStore.getState().showArchived).toBe(false);
+    api.run.mockResolvedValue({ exitCode: 0, stdout: 'SPEC-0001 archived', stderr: '', awaitingApproval: false });
+    api.list.mockImplementation(async (includeArchived: boolean) => ({
+      user: 'Alice', errors: [], tickets: includeArchived ? [summary('SPEC-0001', { status: 'done', archived: true })] : [],
+    }));
+    api.get.mockResolvedValue(detail('SPEC-0001', { status: 'done', archived: true }));
+
+    await useSpecTicketsStore.getState().run({ kind: 'archive', id: 'SPEC-0001' });
+
+    const state = useSpecTicketsStore.getState();
+    expect(state.showArchived).toBe(true);
+    expect(state.selectedId).toBe('SPEC-0001');
+    expect(state.detail?.archived).toBe(true);
+  });
+
+  // DC-0018 AC-6
+  it('a refused archive leaves the ticket as it was', async () => {
+    const api = mockCockpit();
+    api.list.mockResolvedValue({ user: 'Alice', errors: [], tickets: [summary('SPEC-0001', { status: 'done' })] });
+    api.get.mockResolvedValue(detail('SPEC-0001', { status: 'done' }));
+    await useSpecTicketsStore.getState().load();
+    await useSpecTicketsStore.getState().select('SPEC-0001');
+    api.run.mockResolvedValue({ exitCode: 1, stdout: '', stderr: 'could not move; nothing was changed', awaitingApproval: false });
+
+    await useSpecTicketsStore.getState().run({ kind: 'archive', id: 'SPEC-0001' });
+
+    const state = useSpecTicketsStore.getState();
+    expect(state.showArchived).toBe(false);
+    expect(state.selectedId).toBe('SPEC-0001');
+    expect(state.detail).toMatchObject({ status: 'done', archived: false });
+    expect(state.lastResult).toMatchObject({ exitCode: 1, stderr: 'could not move; nothing was changed' });
+  });
+
   it('keeps an action error visible across the refresh that follows', async () => {
     const api = mockCockpit();
     api.run.mockRejectedValueOnce(new Error('spec CLI failed: spawn EPERM'));

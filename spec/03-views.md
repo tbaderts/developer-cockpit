@@ -168,6 +168,7 @@ read-only.
 | Reopen… (earlier stage + reason) | `reopen <id> <stage> "<reason>"` |
 | Block… (reason) / Unblock | `block <id> "<reason>"` / `unblock <id>` |
 | Withdraw… (reason required; not for done tickets) | `withdraw <id> "<reason>"`: the ticket is archived as withdrawn |
+| Archive… (only when done; explicit confirmation) | `archive <id>`: the folder moves to `specs/archive` and its verify logs are deleted |
 | Note… | `note <id> "<text>"` |
 | Autopilot on/off | `autopilot <id> on` / `off` |
 
@@ -175,8 +176,9 @@ Approving and requesting changes are human actions. The cockpit refuses them whe
 no git user is configured. Actions, document saves and ticks are reachable only from the cockpit
 UI (renderer IPC), never through events or from AI features.
 
-`spec verify` and `spec archive` stay in the terminal for now; their results show up in the
-detail panel.
+After **Archive…** or **Withdraw…** the ticket stays open, read-only, and *Show archived* is switched on.
+
+`spec verify` stays in the terminal for now; its results show up in the detail panel.
 
 ### Live updates and signals
 

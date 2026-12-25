@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { TicketActions } from '../../src/renderer/views/spec-tickets/TicketActions';
 import { useSpecTicketsStore } from '../../src/renderer/stores/specTickets';
-import { detail, mockCockpit } from './ticket-fixtures';
+import { TicketDetail } from '../../src/renderer/views/spec-tickets/TicketDetail';
+import { detail, mockCockpit, summary } from './ticket-fixtures';
 
 describe('TicketActions', () => {
   afterEach(() => {
@@ -85,6 +86,84 @@ describe('TicketActions', () => {
 
     render(<TicketActions ticket={detail('SPEC-0003', { status: 'withdrawn', archived: true })} />);
     expect(screen.queryByRole('button', { name: 'Withdraw…' })).toBeNull();
+  });
+
+  // DC-0018 AC-1
+  it('archive is offered only for a done ticket', () => {
+    mockCockpit();
+    const offered = (overrides: Parameters<typeof detail>[1]) => {
+      const { unmount } = render(<TicketActions ticket={detail('SPEC-0001', overrides)} />);
+      const found = screen.queryByRole('button', { name: 'Archive…' }) !== null;
+      unmount();
+      return found;
+    };
+    expect(offered({ status: 'done' })).toBe(true);
+    for (const status of ['proposal', 'design', 'plan', 'implement', 'verify'] as const) {
+      expect(offered({ status }), status).toBe(false);
+    }
+    expect(offered({ status: 'blocked', blockedFrom: 'verify' })).toBe(false);
+    expect(offered({ status: 'withdrawn', archived: true })).toBe(false);
+    expect(offered({ status: 'done', archived: true })).toBe(false);
+  });
+
+  // DC-0018 AC-2
+  it('archive needs confirmation and sends one action', async () => {
+    const api = mockCockpit();
+    render(<TicketActions ticket={detail('SPEC-0001', { title: 'Cockpit tickets', status: 'done' })} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archive…' }));
+    expect(screen.getByText('Archive SPEC-0001 — Cockpit tickets?')).toBeTruthy();
+    expect(screen.getByText(/specs\/archive and becomes read-only/)).toBeTruthy();
+    expect(api.run).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Archive ticket' })).toBeNull();
+    expect(api.run).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archive…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive ticket' }));
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Archive…' }) as HTMLButtonElement).disabled).toBe(false));
+    expect(api.run).toHaveBeenCalledTimes(1);
+    expect(api.run).toHaveBeenCalledWith({ kind: 'archive', id: 'SPEC-0001' });
+  });
+
+  /** The open ticket SPEC-0001 at `done`, rendered from the store as in the Spec Tickets view. */
+  async function openDoneTicket(api: ReturnType<typeof mockCockpit>) {
+    api.list.mockResolvedValue({ user: 'Alice', errors: [], tickets: [summary('SPEC-0001', { status: 'done' })] });
+    api.get.mockResolvedValue(detail('SPEC-0001', { status: 'done' }));
+    await useSpecTicketsStore.getState().load();
+    await useSpecTicketsStore.getState().select('SPEC-0001');
+    render(<TicketDetail />);
+  }
+
+  // DC-0018 AC-5
+  it('an archived ticket turns read-only after archiving', async () => {
+    const api = mockCockpit();
+    await openDoneTicket(api);
+    api.list.mockImplementation(async (includeArchived: boolean) => ({
+      user: 'Alice', errors: [], tickets: includeArchived ? [summary('SPEC-0001', { status: 'done', archived: true })] : [],
+    }));
+    api.get.mockResolvedValue(detail('SPEC-0001', { status: 'done', archived: true }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archive…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive ticket' }));
+
+    await screen.findByText('Archived tickets are read-only.');
+    expect(screen.getByText('archived')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Archive…' })).toBeNull();
+  });
+
+  // DC-0018 AC-6
+  it('shows why an archive was refused', async () => {
+    const api = mockCockpit();
+    await openDoneTicket(api);
+    api.run.mockResolvedValue({ exitCode: 1, stdout: '', stderr: 'could not move the folder; nothing was changed', awaitingApproval: false });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archive…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive ticket' }));
+
+    await screen.findByText('exit 1');
+    expect(screen.getByText(/nothing was changed/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Archive…' })).toBeTruthy();
   });
 
   it('approve needs confirmation and is hidden unless awaiting', async () => {

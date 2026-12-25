@@ -169,6 +169,7 @@ export type SpecAction =
   | { kind: 'block'; id: string; reason: string }
   | { kind: 'unblock'; id: string }
   | { kind: 'withdraw'; id: string; reason: string }
+  | { kind: 'archive'; id: string }
   | { kind: 'note'; id: string; text: string }
   | { kind: 'autopilot'; id: string; on: boolean };
 

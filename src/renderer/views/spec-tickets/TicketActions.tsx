@@ -9,10 +9,11 @@ import { stageIndex } from '@/lib/spec-tickets';
 import { useSpecTicketsStore } from '@/stores/specTickets';
 import { useDocEditorStore } from '@/stores/docEditor';
 import { ApproveDialog } from './ApproveDialog';
+import { ArchiveDialog } from './ArchiveDialog';
 import { RequestChangesDialog } from './RequestChangesDialog';
 import { ActionOutput } from './ActionOutput';
 
-type Prompt = 'note' | 'block' | 'reopen' | 'withdraw' | 'approve' | 'request-changes' | null;
+type Prompt = 'note' | 'block' | 'reopen' | 'withdraw' | 'archive' | 'approve' | 'request-changes' | null;
 
 /** Every button runs one `spec.mjs` command; the CLI decides what is allowed. */
 export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
@@ -86,6 +87,9 @@ export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
         {!done && (
           <Button size="sm" variant="outline" onClick={() => open('withdraw')} disabled={running}>Withdraw…</Button>
         )}
+        {done && (
+          <Button size="sm" variant="outline" onClick={() => open('archive')} disabled={running}>Archive…</Button>
+        )}
         <Button size="sm" variant="ghost" onClick={() => open('note')} disabled={running}>Note…</Button>
         <div className="ml-auto flex items-center gap-2">
           <Switch
@@ -106,6 +110,13 @@ export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
         open={prompt === 'approve'}
         onOpenChange={(o) => !o && close()}
         onConfirm={() => submit(() => run({ kind: 'approve', id }))}
+      />
+
+      <ArchiveDialog
+        ticket={ticket}
+        open={prompt === 'archive'}
+        onOpenChange={(o) => !o && close()}
+        onConfirm={() => submit(() => run({ kind: 'archive', id }))}
       />
 
       <RequestChangesDialog

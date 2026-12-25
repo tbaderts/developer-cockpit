@@ -118,6 +118,52 @@ describe('SpecTicketsService actions', () => {
     expect(run).toHaveBeenCalledWith(['withdraw', 'SPEC-0001', 'Superseded by SPEC-0039']);
   });
 
+  // DC-0018 AC-3
+  it('archive moves a done ticket to the archive', async () => {
+    ws = createWorkspace();
+    ws.writeTicket('changes/SPEC-0001-a', ticketMeta('SPEC-0001', { status: 'done' }), { proposal: proposalDoc(1) });
+    const svc = new SpecTicketsService(ws.root);
+
+    const r = await svc.runAction({ kind: 'archive', id: 'SPEC-0001' });
+    expect(r).toMatchObject({ exitCode: 0, awaitingApproval: false });
+    expect(fs.existsSync(path.join(ws.root, 'specs/changes/SPEC-0001-a'))).toBe(false);
+    expect(fs.readdirSync(path.join(ws.root, 'specs/archive/SPEC-0001-a')).sort()).toEqual(['proposal.md', 'ticket.md']);
+    expect((await svc.listTickets(false)).tickets).toEqual([]);
+    expect((await svc.listTickets(true)).tickets).toMatchObject([{ id: 'SPEC-0001', status: 'done', archived: true }]);
+  });
+
+  // DC-0018 AC-4
+  it('archive is refused without changing the ticket', async () => {
+    ws = createWorkspace();
+    ws.writeTicket('changes/SPEC-0001-a', ticketMeta('SPEC-0001', { status: 'verify' }), { proposal: proposalDoc(1) });
+    ws.writeTicket('changes/SPEC-0002-b', ticketMeta('SPEC-0002', { status: 'done' }), { proposal: proposalDoc(1) });
+    const taken = path.join(ws.root, 'specs/archive/SPEC-0002-b');
+    fs.mkdirSync(taken);
+    fs.writeFileSync(path.join(taken, 'kept.md'), 'kept');
+    const svc = new SpecTicketsService(ws.root);
+    const files = (folder: string) => {
+      const dir = path.join(ws.root, 'specs/changes', folder);
+      return Object.fromEntries(fs.readdirSync(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf-8')]));
+    };
+    const before = [files('SPEC-0001-a'), files('SPEC-0002-b')];
+
+    const notDone = await svc.runAction({ kind: 'archive', id: 'SPEC-0001' });
+    expect(notDone.exitCode).not.toBe(0);
+    expect(notDone.stderr).toContain('only done tickets can be archived');
+
+    const nameTaken = await svc.runAction({ kind: 'archive', id: 'SPEC-0002' });
+    expect(nameTaken.exitCode).not.toBe(0);
+    expect(nameTaken.stderr).toContain('nothing was changed');
+
+    expect([files('SPEC-0001-a'), files('SPEC-0002-b')]).toEqual(before);
+    expect(fs.readdirSync(taken)).toEqual(['kept.md']);
+
+    const cli = (svc as unknown as { cli: { run: (argv: string[]) => Promise<unknown> } }).cli;
+    const run = vi.spyOn(cli, 'run');
+    await expect(svc.runAction({ kind: 'archive', id: '../SPEC-0002' })).rejects.toThrow('invalid ticket id');
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it('text starting with -- is rejected before the CLI', async () => {
     ws = createWorkspace();
     ws.writeTicket('changes/SPEC-0001-a', ticketMeta('SPEC-0001'));

@@ -69,7 +69,7 @@ const LOG_TAIL_LINES = 20;
 const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
 // Module names as in specs/config.json; the CLI checks that they exist.
 const MODULE_PATTERN = /^\w[\w.-]*$/;
-const ACTION_KINDS = ['new', 'advance', 'approve', 'request-changes', 'reopen', 'block', 'unblock', 'withdraw', 'note', 'autopilot'];
+const ACTION_KINDS = ['new', 'advance', 'approve', 'request-changes', 'reopen', 'block', 'unblock', 'withdraw', 'archive', 'note', 'autopilot'];
 
 export class SpecTicketsService {
   private cli: SpecCli;
@@ -245,6 +245,8 @@ export class SpecTicketsService {
         assertText(a.reason, 'reason');
         assertNoFlag(a.reason, 'reason');
         return { argv: ['withdraw', a.id, a.reason] };
+      case 'archive':
+        return { argv: ['archive', a.id] };
       case 'note':
         assertNoFlag(a.text, 'note');
         return { argv: ['note', a.id, a.text ?? ''] };
