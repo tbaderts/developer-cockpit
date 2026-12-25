@@ -1,6 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
+import { THEMES } from '../../src/shared/types/config';
+import { themeBlock } from './themeCss';
 
 /**
  * SPEC-0015 AC-2: the stage colours are a categorical palette that stays distinguishable for
@@ -70,4 +72,12 @@ describe.each([':root', '.dark'] as const)('stage colours (%s)', (theme) => {
     }
     for (const s of ORDER) expect(chroma(tokens[s]), `${theme} ${s} chroma`).toBeGreaterThanOrEqual(0.1);
   });
+});
+
+// DC-0019 AC-5: each theme shows the stage colours of its base, which the limits above cover.
+it('no theme overrides a stage colour', () => {
+  for (const t of THEMES) {
+    expect(themeBlock(t.id), t.id).not.toBe('');
+    expect(themeBlock(t.id), t.id).not.toContain('--stage-');
+  }
 });

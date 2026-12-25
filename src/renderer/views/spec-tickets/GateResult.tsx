@@ -21,7 +21,7 @@ export function GateResult({ gate, draft = false }: { gate: SpecGateResult | nul
         </ul>
       )}
       {gate.warnings.length > 0 && (
-        <ul className="space-y-0.5 text-xs text-amber-600 dark:text-amber-400">
+        <ul className="space-y-0.5 text-xs text-warning">
           {gate.warnings.map((w) => <li key={w}>{w}</li>)}
         </ul>
       )}

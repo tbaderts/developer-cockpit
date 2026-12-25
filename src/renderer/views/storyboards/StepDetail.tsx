@@ -64,12 +64,12 @@ function DataList({ title, inputs, outputs, d }: { title: string; inputs: DataIn
       <ul className="space-y-0.5">
         {inputs.map((i) => (
           <li key={`in-${i.name}`}>
-            <span className="text-sky-600 dark:text-sky-400">in</span> <strong>{i.name}</strong> {i.shape && <code className="text-xs">{i.shape}</code>} <span className="text-xs text-muted-foreground">— {originText(i.origin, d)}</span>
+            <span className="text-info">in</span> <strong>{i.name}</strong> {i.shape && <code className="text-xs">{i.shape}</code>} <span className="text-xs text-muted-foreground">— {originText(i.origin, d)}</span>
           </li>
         ))}
         {outputs.map((o) => (
           <li key={`out-${o.name}`}>
-            <span className="text-emerald-600 dark:text-emerald-400">out</span> <strong>{o.name}</strong> {o.shape && <code className="text-xs">{o.shape}</code>} {o.final && <span className="text-xs text-muted-foreground">— leaves the journey</span>}
+            <span className="text-success">out</span> <strong>{o.name}</strong> {o.shape && <code className="text-xs">{o.shape}</code>} {o.final && <span className="text-xs text-muted-foreground">— leaves the journey</span>}
           </li>
         ))}
       </ul>
@@ -125,7 +125,7 @@ export function StepDetail({ d, step }: { d: StoryboardDetail; step: Step }) {
               <section aria-label="Alternate paths">
                 <h3 className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Alternate paths</h3>
                 {step.extensions.map((e) => (
-                  <div key={e.id} className="mb-2 rounded-md border-l-4 border-amber-500/60 bg-muted/40 p-2 text-sm">
+                  <div key={e.id} className="mb-2 rounded-md border-l-4 border-warning/60 bg-muted/40 p-2 text-sm">
                     <p><strong>{e.label}</strong> <span className="text-muted-foreground">When</span> {e.when}</p>
                     <p><span className="text-muted-foreground">Then</span> {e.then}</p>
                     <p className="text-xs text-muted-foreground">→ {continuationText(e.continueAt, d, step.index)}</p>

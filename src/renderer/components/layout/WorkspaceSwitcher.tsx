@@ -68,7 +68,7 @@ export function WorkspaceSwitcher() {
       >
         <FolderGit2 aria-hidden className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">{label}</span>
-        {current?.repo && <span className="truncate text-muted-foreground/70">{current.repo}</span>}
+        {current?.repo && <span className="truncate text-muted-foreground">{current.repo}</span>}
       </button>
 
       {open && (
@@ -116,7 +116,7 @@ export function WorkspaceSwitcher() {
               </div>
             </div>
           )}
-          {error && <p className="px-2 py-1.5 text-xs text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="px-2 py-1.5 text-xs text-destructive">{error}</p>}
         </div>
       )}
     </div>

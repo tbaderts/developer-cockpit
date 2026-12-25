@@ -91,7 +91,7 @@ export function MermaidZoomDialog({ svg, open, onOpenChange }: MermaidZoomDialog
     if (!drag.current?.panning) drag.current = null;
   };
 
-  const toolButton = 'rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40';
+  const toolButton = 'rounded-md p-1.5 text-muted-foreground hover:bg-accent/60 hover:text-foreground disabled:opacity-40';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -56,7 +56,7 @@ export function StoryboardBrowser() {
       </div>
 
       {(error || (scan?.errors.length ?? 0) > 0) && (
-        <div className="max-h-40 overflow-auto border-b border-border bg-amber-500/10 p-2 text-xs" role="status" aria-label="Scan diagnostics">
+        <div className="max-h-40 overflow-auto border-b border-border bg-warning/10 p-2 text-xs" role="status" aria-label="Scan diagnostics">
           {error && <p className="text-destructive">{error}</p>}
           {scan?.errors.map((e) => (
             <p key={`${e.code}:${e.path}`} title={e.path}>

@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MarkdownContent } from '../../src/renderer/components/MarkdownContent';
 import { DocumentViewer } from '../../src/renderer/views/knowledge-base/DocumentViewer';
 import { useConfigStore } from '../../src/renderer/stores/config';
+import { THEMES, type ThemeSetting } from '../../src/shared/types/config';
 
 // jsdom cannot lay out SVG, so mermaid itself is replaced; MermaidDiagram.security.test.tsx uses the real one.
 const mermaid = vi.hoisted(() => ({
@@ -30,7 +31,7 @@ if (typeof window.PointerEvent === 'undefined') {
   window.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
 }
 
-function setTheme(theme: 'light' | 'dark') {
+function setTheme(theme: ThemeSetting) {
   useConfigStore.setState({
     config: { ...useConfigStore.getState().config, general: { ...useConfigStore.getState().config.general, theme } },
   });
@@ -80,6 +81,13 @@ describe('MermaidDiagram in MarkdownContent', () => {
 
     await waitFor(() => expect(mermaid.render).toHaveBeenCalledTimes(2));
     expect(mermaid.initialize).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'default' }));
+  });
+
+  it.each([...THEMES.map((t) => [t.id, t.base] as const), ['system', 'light'] as const])('uses the diagram theme of the base (%s)', async (id, base) => {
+    setTheme(id);
+    render(<MarkdownContent content={`\`\`\`mermaid\n${FLOW}\n\`\`\``} />);
+    await screen.findByTestId('mermaid-diagram');
+    expect(mermaid.initialize).toHaveBeenLastCalledWith(expect.objectContaining({ theme: base === 'dark' ? 'dark' : 'default' }));
   });
 
   it('keeps the diagram on screen when re-rendering for a theme switch', async () => {

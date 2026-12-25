@@ -88,7 +88,7 @@ export function BuildsView() {
           {FILTERS.map((f) => (
             <button
               key={f.id}
-              className={cn('px-3 py-1 text-sm', s.filter === f.id ? 'bg-muted font-medium' : 'text-muted-foreground hover:bg-muted/50')}
+              className={cn('px-3 py-1 text-sm', s.filter === f.id ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/60')}
               aria-pressed={s.filter === f.id}
               onClick={() => void s.setFilter(f.id)}
             >
@@ -110,7 +110,7 @@ export function BuildsView() {
 
       {s.error && !noData && (
         <p
-          className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300"
+          className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning"
           data-testid={s.error.code === 'unavailable' ? 'ci-connection-lost' : 'ci-refresh-error'}
         >
           {s.error.code === 'unavailable' ? `Connection lost — showing the last data. ${s.error.message}` : `${s.error.message} Showing the last data.`}
@@ -142,7 +142,7 @@ export function BuildsView() {
               {s.runs.map((r) => (
                 <tr
                   key={r.id}
-                  className={cn('cursor-pointer border-b border-border last:border-0 hover:bg-muted/50', s.selectedRunId === r.id && 'bg-muted')}
+                  className={cn('cursor-pointer border-b border-border last:border-0 hover:bg-accent/60', s.selectedRunId === r.id && 'bg-accent')}
                   onClick={() => void s.select(r.id)}
                 >
                   <td className={td}>
@@ -171,7 +171,7 @@ export function BuildsView() {
 
 function RunDetail() {
   const { detail, detailError } = useCiStore();
-  if (detailError && !detail) return <p className="text-sm text-red-600 dark:text-red-400">{detailError}</p>;
+  if (detailError && !detail) return <p className="text-sm text-destructive">{detailError}</p>;
   if (!detail) return <p className="text-sm text-muted-foreground">Loading the run…</p>;
   return (
     <div className="space-y-3 rounded-md border border-border p-4" data-testid="ci-run-detail">
@@ -204,7 +204,7 @@ function JobList({ detail }: { detail: CiRunDetail }) {
     <ul className="divide-y divide-border rounded-md border border-border">
       {detail.jobs.map((job) => (
         <li key={job.id}>
-          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50" onClick={() => void toggleJob(job)}>
+          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent/60" onClick={() => void toggleJob(job)}>
             {expandedJobId === job.id ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
             <CiBadge state={job.state} compact />
             <span className="font-medium">{job.name}</span>
@@ -236,7 +236,7 @@ function JobDetail({ job }: { job: CiJob }) {
           <div className="border-b border-border px-3 py-1 text-xs text-muted-foreground">Log · last 200 lines</div>
           <div className="max-h-96 overflow-auto p-3">
             {logError ? (
-              <p className="text-xs text-red-600 dark:text-red-400">{logError}</p>
+              <p className="text-xs text-destructive">{logError}</p>
             ) : log === null ? (
               <p className="text-xs text-muted-foreground">Loading…</p>
             ) : (

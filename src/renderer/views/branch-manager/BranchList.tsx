@@ -40,13 +40,13 @@ export function BranchList({ branches, selectedBranch, onSelect }: BranchListPro
         {localBranches.map((branch) => (
           <button
             key={branch.name}
-            className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted/50 ${
-              selectedBranch === branch.name ? 'bg-muted' : ''
+            className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent/60 ${
+              selectedBranch === branch.name ? 'bg-accent' : ''
             }`}
             onClick={() => onSelect(branch.name)}
           >
             {branch.current ? (
-              <Check className="h-3.5 w-3.5 shrink-0 text-green-400" />
+              <Check className="h-3.5 w-3.5 shrink-0 text-success" />
             ) : (
               <span className="h-3.5 w-3.5 shrink-0" />
             )}
@@ -70,8 +70,8 @@ export function BranchList({ branches, selectedBranch, onSelect }: BranchListPro
             {remoteBranches.map((branch) => (
               <button
                 key={branch.name}
-                className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted/50 ${
-                  selectedBranch === branch.name ? 'bg-muted' : ''
+                className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent/60 ${
+                  selectedBranch === branch.name ? 'bg-accent' : ''
                 }`}
                 onClick={() => onSelect(branch.name)}
               >

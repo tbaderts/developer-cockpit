@@ -35,13 +35,13 @@ function LayerBadges({ step }: { step: Step }) {
     <>
       {layers.data && (step.in.length > 0 || step.out.length > 0) && (
         <div className={wrap} data-testid="data-layer">
-          {step.in.map((i) => <span key={`in-${i.name}`} className="whitespace-nowrap rounded bg-sky-500/15 px-1">⇢ {i.name}</span>)}
-          {step.out.map((o) => <span key={`out-${o.name}`} className="whitespace-nowrap rounded bg-emerald-500/15 px-1">{o.name} ⇢</span>)}
+          {step.in.map((i) => <span key={`in-${i.name}`} className="whitespace-nowrap rounded bg-info/15 px-1">⇢ {i.name}</span>)}
+          {step.out.map((o) => <span key={`out-${o.name}`} className="whitespace-nowrap rounded bg-success/15 px-1">{o.name} ⇢</span>)}
         </div>
       )}
       {layers.extensions && step.extensions.length > 0 && (
         <div className={wrap} data-testid="extension-layer">
-          {step.extensions.map((e) => <span key={e.id} className="whitespace-nowrap rounded bg-amber-500/20 px-1" title={`When ${e.when}`}>{e.label}</span>)}
+          {step.extensions.map((e) => <span key={e.id} className="whitespace-nowrap rounded bg-warning/15 px-1" title={`When ${e.when}`}>{e.label}</span>)}
         </div>
       )}
     </>

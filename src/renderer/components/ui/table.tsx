@@ -22,7 +22,7 @@ TableBody.displayName = 'TableBody';
 
 export const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => (
-    <tr ref={ref} className={cn('border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted', className)} {...props} />
+    <tr ref={ref} className={cn('border-b transition-colors hover:bg-accent/60 data-[state=selected]:bg-accent', className)} {...props} />
   ),
 );
 TableRow.displayName = 'TableRow';

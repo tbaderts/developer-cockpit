@@ -188,7 +188,7 @@ function Traceability({ ticket }: { ticket: SpecTicketDetail }) {
                   onChange={() => toggle(t.id, !t.done)}
                 />
               ) : t.done ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-link" />
               ) : (
                 <Circle className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               )}

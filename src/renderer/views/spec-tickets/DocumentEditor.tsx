@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
 import { useEditorFontSize } from '@/hooks/useEditorFontSize';
+import { useEditorTheme } from '@/hooks/useEditorTheme';
 import { AlertTriangle, Loader2, Save } from 'lucide-react';
 import { DOCUMENT_FILES } from '@shared/types/specTickets';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +12,7 @@ import { useDocEditorStore } from '@/stores/docEditor';
 /** Editor for the open stage document in the doc editor store (follows SpecEditor). */
 export function DocumentEditor() {
   const fontSize = useEditorFontSize();
+  const editorTheme = useEditorTheme();
   const { doc, text, dirty, checking, conflict, saving, error, edit, save, reload, confirmLeave } = useDocEditorStore();
 
   const handleChange = useCallback((value: string | undefined) => {
@@ -30,7 +32,7 @@ export function DocumentEditor() {
     <div className="flex flex-col rounded-md border" onKeyDown={handleKeyDown}>
       <div className="flex items-center gap-2 border-b px-3 py-2">
         <span className="font-mono text-sm">{DOCUMENT_FILES[doc]}</span>
-        {dirty && <Badge variant="outline" className="border-orange-400 text-orange-400">Modified</Badge>}
+        {dirty && <Badge variant="outline" className="border-warning text-warning">Modified</Badge>}
         {checking && (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <Loader2 className="h-3 w-3 animate-spin" /> Checking…
@@ -45,15 +47,15 @@ export function DocumentEditor() {
       </div>
 
       {conflict !== null && (
-        <div className="flex flex-wrap items-center gap-2 border-b bg-amber-500/10 px-3 py-2 text-xs">
-          <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+        <div className="flex flex-wrap items-center gap-2 border-b bg-warning/10 px-3 py-2 text-xs">
+          <AlertTriangle className="h-3.5 w-3.5 text-warning" />
           <span>This file changed on disk since you opened it. Your edits are not saved.</span>
           <div className="flex-1" />
           <Button size="sm" variant="outline" onClick={reload}>Reload from disk</Button>
           <Button size="sm" variant="destructive" onClick={() => save(true)}>Overwrite</Button>
         </div>
       )}
-      {error && <p className="border-b bg-red-500/10 px-3 py-2 text-xs text-destructive">{error}</p>}
+      {error && <p className="border-b bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
 
       <div className="h-[60vh]">
         <Editor
@@ -61,7 +63,7 @@ export function DocumentEditor() {
           language="markdown"
           value={text}
           onChange={handleChange}
-          theme="vs-dark"
+          theme={editorTheme}
           options={{
             minimap: { enabled: false },
             fontSize,

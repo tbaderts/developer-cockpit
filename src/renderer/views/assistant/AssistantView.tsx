@@ -107,10 +107,10 @@ export function AssistantView() {
           )}
           {running && <p className="text-xs text-muted-foreground">Running…</p>}
           {incomplete && !running && (
-            <p className="text-xs text-amber-500 dark:text-amber-400">The run stopped at the maximum number of steps and may be incomplete.</p>
+            <p className="text-xs text-warning">The run stopped at the maximum number of steps and may be incomplete.</p>
           )}
           {error && !running && (
-            <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300" data-testid="assistant-error">
+            <p className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive" data-testid="assistant-error">
               {error}
             </p>
           )}

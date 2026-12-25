@@ -38,12 +38,12 @@ export function TaskCard({ task, result, running, onRun }: TaskCardProps) {
           </Button>
           {result && (
             result.success ? (
-              <Badge variant="outline" className="text-green-500 border-green-500">
+              <Badge variant="outline" className="text-success border-success">
                 <CheckCircle className="mr-1 h-3 w-3" />
                 {(result.durationMs / 1000).toFixed(1)}s
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-red-500 border-red-500">
+              <Badge variant="outline" className="text-destructive border-destructive">
                 <XCircle className="mr-1 h-3 w-3" />
                 Failed
               </Badge>

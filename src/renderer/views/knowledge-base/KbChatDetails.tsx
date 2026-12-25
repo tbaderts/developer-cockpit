@@ -155,7 +155,7 @@ function TextStep({ text }: { text: string }) {
     <span className="whitespace-pre-wrap text-muted-foreground">
       {full || !long ? text : `${text.slice(0, TEXT_PREVIEW)}…`}
       {long && (
-        <button type="button" className="ml-1 text-primary hover:underline" onClick={() => setFull(!full)}>
+        <button type="button" className="ml-1 text-link hover:underline" onClick={() => setFull(!full)}>
           {full ? 'less' : 'more'}
         </button>
       )}
@@ -170,7 +170,7 @@ function ToolStep({ step }: { step: Extract<KbChatStep, { kind: 'tool' }> }) {
       <code className="break-all">{`${step.name}(${JSON.stringify(step.input)})`}</code>
       {step.output !== undefined ? (
         <>
-          <button type="button" aria-expanded={open} className="ml-2 text-primary hover:underline" onClick={() => setOpen(!open)}>
+          <button type="button" aria-expanded={open} className="ml-2 text-link hover:underline" onClick={() => setOpen(!open)}>
             Result
           </button>
           {open && <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-2">{decodeToolText(step.output)}</pre>}

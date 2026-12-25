@@ -12,18 +12,18 @@ export const CI_STATE_LABEL: Record<CiState, string> = {
 };
 
 const DOT: Record<CiState, string> = {
-  success: 'bg-green-500',
-  failure: 'bg-red-500',
-  in_progress: 'bg-amber-500 animate-pulse',
-  queued: 'bg-gray-400',
-  cancelled: 'bg-gray-500',
-  skipped: 'bg-gray-300',
+  success: 'bg-success',
+  failure: 'bg-destructive',
+  in_progress: 'bg-warning animate-pulse',
+  queued: 'bg-muted-foreground/70',
+  cancelled: 'bg-muted-foreground',
+  skipped: 'bg-muted-foreground/40',
 };
 
 const TEXT: Record<CiState, string> = {
-  success: 'text-green-600 dark:text-green-400',
-  failure: 'text-red-600 dark:text-red-400',
-  in_progress: 'text-amber-600 dark:text-amber-400',
+  success: 'text-success',
+  failure: 'text-destructive',
+  in_progress: 'text-warning',
   queued: 'text-muted-foreground',
   cancelled: 'text-muted-foreground',
   skipped: 'text-muted-foreground',

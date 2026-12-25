@@ -101,7 +101,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm ${
                 index === selectedIndex
                   ? 'bg-accent text-accent-foreground'
-                  : 'text-popover-foreground hover:bg-accent/50'
+                  : 'text-popover-foreground hover:bg-accent/60'
               }`}
             >
               <span className="flex-1 text-left">{item.label}</span>

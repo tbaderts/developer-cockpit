@@ -7,7 +7,7 @@ import { useStoryboardsStore } from '@/stores/storyboards';
 import { PlaceholderPanel } from './Sketch';
 import { continuationText, laneName, originText } from './StepDetail';
 
-const toggle = (on: boolean) => cn('rounded border px-2 py-0.5 text-xs', on ? 'border-primary bg-primary/15 text-primary' : 'border-border');
+const toggle = (on: boolean) => cn('rounded border px-2 py-0.5 text-xs', on ? 'border-primary bg-primary/15 text-foreground' : 'border-border');
 
 /**
  * An in-app overlay for workshops (no browser fullscreen): title, a large illustration, only the
@@ -94,14 +94,14 @@ export function PresentationMode() {
               {step.in.length === 0 && step.out.length === 0 && <p className="text-sm text-muted-foreground">No data annotated on this step.</p>}
               {step.in.map((i) => (
                 <p key={`in-${i.name}`}>
-                  <span className="mr-2 rounded bg-sky-500/20 px-1.5 text-sm">in</span>
+                  <span className="mr-2 rounded bg-info/15 px-1.5 text-sm">in</span>
                   <strong>{i.name}</strong> <span className="text-sm text-muted-foreground">— {originText(i.origin, d)}</span>
                   {i.shape && <code className="ml-2 text-sm text-muted-foreground">{i.shape}</code>}
                 </p>
               ))}
               {step.out.map((o) => (
                 <p key={`out-${o.name}`}>
-                  <span className="mr-2 rounded bg-emerald-500/20 px-1.5 text-sm">out</span>
+                  <span className="mr-2 rounded bg-success/15 px-1.5 text-sm">out</span>
                   <strong>{o.name}</strong>
                   {o.final && <span className="text-sm text-muted-foreground"> — leaves the journey</span>}
                   {o.shape && <code className="ml-2 text-sm text-muted-foreground">{o.shape}</code>}
@@ -119,7 +119,7 @@ export function PresentationMode() {
           {step.extensions.map((e) => {
             const sketch = e.illustrations.find((i) => i.url && !i.missing);
             return (
-              <figure key={e.id} className="flex min-w-[22rem] max-w-[36rem] flex-1 flex-col rounded-lg border-l-4 border-amber-500/70 bg-muted/40 p-3">
+              <figure key={e.id} className="flex min-w-[22rem] max-w-[36rem] flex-1 flex-col rounded-lg border-l-4 border-warning/70 bg-muted/40 p-3">
                 {sketch && <img src={sketch.url!} alt={sketch.caption ?? e.when} className="mb-2 max-h-[22vh] w-full rounded bg-white object-contain p-1" />}
                 <figcaption className="text-base">
                   <strong>{e.label}</strong> <span className="text-sm text-muted-foreground">When</span> {e.when}

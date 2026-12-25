@@ -117,7 +117,7 @@ export function TicketTable() {
                 <TableCell><TaskProgress done={t.tasks.done} total={t.tasks.total} /></TableCell>
                 <TableCell>
                   <div className="flex gap-1 text-muted-foreground">
-                    {t.awaiting && <span title={`Awaiting approval of ${t.awaiting}`}><Hourglass className="h-4 w-4 text-amber-500" /></span>}
+                    {t.awaiting && <span title={`Awaiting approval of ${t.awaiting}`}><Hourglass className="h-4 w-4 text-warning" /></span>}
                     {t.status === 'blocked' && <span title={t.blockedReason}><AlertTriangle className="h-4 w-4 text-destructive" /></span>}
                     {t.autopilot && <span title="Autopilot on"><Bot className="h-4 w-4" /></span>}
                   </div>

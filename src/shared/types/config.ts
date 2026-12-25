@@ -14,7 +14,7 @@ export interface GeneralConfig {
   workspaceRoot: string;
   /** Repositories the workspace selector offers, newest first (SPEC-0086). */
   workspaces?: string[];
-  theme: 'light' | 'dark' | 'system';
+  theme: ThemeSetting;
   fontSize: number;
   sidebarCollapsed: boolean;
 }
@@ -79,6 +79,29 @@ export interface InfrastructureConfig {
 export interface SpecsConfig {
   openApiPaths: string[];
   avroPaths: string[];
+}
+
+/**
+ * The cockpit's themes (DC-0019). Their colours are the `[data-theme]` blocks in
+ * `src/renderer/styles/globals.css`; `base` decides which `dark:` styles, stage colours, editor and
+ * diagram themes go with them.
+ */
+export const THEMES = [
+  { id: 'light', label: 'Light', base: 'light' },
+  { id: 'dark', label: 'Dark', base: 'dark' },
+  { id: 'matador', label: 'Matador', base: 'dark' },
+  { id: 'jurassic', label: 'Jurassic', base: 'dark' },
+  { id: 'abyss', label: 'Abyss', base: 'dark' },
+  { id: 'sandstone', label: 'Sandstone', base: 'light' },
+] as const;
+
+export type ThemeId = (typeof THEMES)[number]['id'];
+/** `system` is the light or dark theme, whichever the desktop prefers. */
+export type ThemeSetting = ThemeId | 'system';
+
+/** The theme setting as read from config.json: `dark` for a value the cockpit does not know. */
+export function themeSetting(value: unknown): ThemeSetting {
+  return value === 'system' ? value : (THEMES.find((t) => t.id === value)?.id ?? 'dark');
 }
 
 /** The editors' font size range and fallback (General → Font Size, DC-0009). */

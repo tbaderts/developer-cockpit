@@ -15,9 +15,9 @@ interface DiffViewerProps {
 
 function classifyLine(line: string): string {
   if (line.startsWith('diff --git')) return 'bg-muted font-bold text-foreground';
-  if (line.startsWith('@@')) return 'bg-blue-500/10 text-blue-400';
-  if (line.startsWith('+') && !line.startsWith('+++')) return 'bg-green-500/10 text-green-400';
-  if (line.startsWith('-') && !line.startsWith('---')) return 'bg-red-500/10 text-red-400';
+  if (line.startsWith('@@')) return 'bg-info/10 text-info';
+  if (line.startsWith('+') && !line.startsWith('+++')) return 'bg-success/10 text-success';
+  if (line.startsWith('-') && !line.startsWith('---')) return 'bg-destructive/10 text-destructive';
   if (line.startsWith('index ') || line.startsWith('---') || line.startsWith('+++')) return 'text-muted-foreground';
   return '';
 }

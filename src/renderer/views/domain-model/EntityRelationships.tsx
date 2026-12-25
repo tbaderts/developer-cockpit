@@ -17,7 +17,7 @@ export function EntityRelationships({ entities }: EntityRelationshipsProps) {
           <div key={entity.name} className="flex items-center gap-2 text-xs">
             <span className="font-medium text-foreground">{entity.name}</span>
             <span className="text-muted-foreground">&rarr;</span>
-            <span className="text-blue-400">{entity.references.join(', ')}</span>
+            <span className="text-info">{entity.references.join(', ')}</span>
           </div>
         ))}
       </div>

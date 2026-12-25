@@ -57,7 +57,7 @@ export function ServiceTile({ service, check, history }: { service: MonitoredSer
       {service.links.length > 0 && (
         <div className="flex flex-wrap gap-2 text-[11px]">
           {service.links.map((l) => (
-            <button key={l.url} type="button" className="inline-flex items-center gap-1 text-primary hover:underline" onClick={() => openLink(l.url)}>
+            <button key={l.url} type="button" className="inline-flex items-center gap-1 text-link hover:underline" onClick={() => openLink(l.url)}>
               {l.label} <ExternalLink className="h-3 w-3" />
             </button>
           ))}

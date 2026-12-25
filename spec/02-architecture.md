@@ -39,6 +39,7 @@ a local server for all of that anyway.
   Infrastructure, System), declared once in `src/renderer/stores/navigation.ts` → `NAV_ITEMS`.
   It collapses to icons. One view is shown at a time; stores keep each view's state while you
   switch.
+  The active view's entry is marked by a bar at its left edge and `aria-current="page"`.
 - **Content area**: the active view. Views with a list and a detail use a master-detail layout;
   wider views (Spec Tickets, Storyboards) use the whole area with a side rail.
 - **Status bar**: the event connection, the workspace root, the signals indicator (unseen
@@ -47,7 +48,16 @@ a local server for all of that anyway.
 - **Command palette**: Ctrl/Cmd+K, fuzzy search over the views and the storyboard commands (open, new, present).
 - **Menu**: hidden until Alt is pressed. The Help menu lists the project's `links` from
   `cockpit.yaml`.
-- **Themes**: light, dark or system, as CSS variables in `src/renderer/styles/globals.css`.
+- **Themes**: Light, Dark, Matador, Jurassic, Abyss and Sandstone; System is Light or Dark, whichever the
+  desktop prefers, and follows its changes.
+  - Each theme is a block of CSS variables, `[data-theme='<id>']`, in `src/renderer/styles/globals.css`.
+    The document carries `data-theme` and the class `light` or `dark`, the theme's base. The base decides
+    the `dark:` styles, the stage colours and the editor and diagram themes.
+  - Views use theme colours only: `success`, `warning`, `destructive` and `info` for status, `highlight` for
+    categories, `primary` for fills and `link` for text in the accent colour. Text on a tint of its own
+    colour uses a tint of at most 15 %. `test/renderer/themeClasses.test.ts` lists the exceptions.
+  - A new theme needs a block in the stylesheet and an entry in `THEMES` (`src/shared/types/config.ts`).
+    `test/renderer/themeColors.test.ts` checks that it is complete and readable.
 
 ## IPC
 

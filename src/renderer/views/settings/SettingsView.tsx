@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useConfigStore } from '@/stores/config';
-import { DEFAULT_KNOWLEDGE_SERVER_URL, EDITOR_FONT_SIZE, editorFontSize, type CockpitConfig } from '@shared/types/config';
+import { DEFAULT_KNOWLEDGE_SERVER_URL, EDITOR_FONT_SIZE, editorFontSize, type CockpitConfig, THEMES, themeSetting } from '@shared/types/config';
 import type { AiUsageSummary as AiUsageSummaryType } from '@shared/types/ai';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ import { AiKeysSection } from './AiKeysSection';
 import { CiTokenSection } from './CiTokenSection';
 import { isAcceptableEnvVarField } from '@shared/envVarName';
 import type { ProjectConfigResult } from '@shared/projectConfig';
+import { ThemeSwatch } from './ThemeSwatch';
 import { ProjectCard } from './ProjectCard';
 
 const FROM_PROJECT = 'Set by the project file (cockpit.yaml).';
@@ -75,7 +76,7 @@ export function SettingsView() {
   const handleSave = async () => {
     if (!envVarValid) return;
     // min/max on the input are only hints: save the size the editors will use, so both agree.
-    const toSave = { ...draft, general: { ...draft.general, fontSize: editorFontSize(draft.general.fontSize) } };
+    const toSave = { ...draft, general: { ...draft.general, fontSize: editorFontSize(draft.general.fontSize), theme: themeSetting(draft.general.theme) } };
     setDraft(toSave);
     await saveConfig(toSave);
     setSaved(true);
@@ -105,7 +106,7 @@ export function SettingsView() {
         </div>
       </div>
       {!envVarValid && (
-        <p className="mb-4 text-sm text-red-600 dark:text-red-400" data-testid="settings-invalid">
+        <p className="mb-4 text-sm text-destructive" data-testid="settings-invalid">
           AI → the environment variable name is not a variable name (did you paste a key?). Fix it to save.
         </p>
       )}
@@ -137,15 +138,18 @@ export function SettingsView() {
               <div className="space-y-2">
                 <Label htmlFor="theme">Theme</Label>
                 <Select
-                  value={draft.general.theme}
-                  onValueChange={(v) => updateGeneral({ theme: v as 'light' | 'dark' | 'system' })}
+                  value={themeSetting(draft.general.theme)}
+                  onValueChange={(v) => updateGeneral({ theme: themeSetting(v) })}
                 >
                   <SelectTrigger id="theme">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="light">Light</SelectItem>
-                    <SelectItem value="dark">Dark</SelectItem>
+                    {THEMES.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        <span className="flex items-center gap-2"><ThemeSwatch theme={t.id} />{t.label}</span>
+                      </SelectItem>
+                    ))}
                     <SelectItem value="system">System</SelectItem>
                   </SelectContent>
                 </Select>

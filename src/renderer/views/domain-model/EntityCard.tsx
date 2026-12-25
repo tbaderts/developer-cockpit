@@ -8,14 +8,14 @@ interface EntityCardProps {
 }
 
 const KIND_COLORS: Record<string, string> = {
-  record: 'text-blue-400 border-blue-400',
-  enum: 'text-purple-400 border-purple-400',
-  command: 'text-amber-400 border-amber-400',
+  record: 'text-info border-info',
+  enum: 'text-highlight border-highlight',
+  command: 'text-warning border-warning',
 };
 
 const SOURCE_COLORS: Record<string, string> = {
-  openapi: 'text-emerald-400 border-emerald-400',
-  avro: 'text-cyan-400 border-cyan-400',
+  openapi: 'text-success border-success',
+  avro: 'text-info border-info',
 };
 
 export function EntityCard({ entity }: EntityCardProps) {
@@ -42,7 +42,7 @@ export function EntityCard({ entity }: EntityCardProps) {
             {entity.fields.map((f, i) => (
               <span key={f.name}>
                 {i > 0 && ', '}
-                <span className="font-medium text-purple-300">{f.name}</span>
+                <span className="font-medium text-highlight">{f.name}</span>
               </span>
             ))}
           </div>
@@ -53,12 +53,12 @@ export function EntityCard({ entity }: EntityCardProps) {
                 <span className="text-foreground">{field.name}</span>
                 <span className="text-muted-foreground">:</span>
                 {field.isRef ? (
-                  <span className="font-medium text-blue-400">{field.refTarget}</span>
+                  <span className="font-medium text-info">{field.refTarget}</span>
                 ) : (
                   <span className="text-muted-foreground">{field.type}</span>
                 )}
                 {field.required && (
-                  <span className="text-red-400" title="Required">*</span>
+                  <span className="text-destructive" title="Required">*</span>
                 )}
               </div>
             ))}

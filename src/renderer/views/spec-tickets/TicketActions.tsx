@@ -64,7 +64,7 @@ export function TicketActions({ ticket }: { ticket: SpecTicketSummary }) {
           <>
             <Button
               size="sm"
-              className="bg-amber-500 text-white hover:bg-amber-500/90"
+              className="bg-warning text-warning-foreground hover:bg-warning/90"
               onClick={() => open('approve')}
               disabled={running || unsaved}
               title={unsavedTitle}

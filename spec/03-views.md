@@ -499,7 +499,7 @@ problems.
 
 | Tab | Settings |
 |---|---|
-| General | Workspace root (applies at the next start; use the workspace selector to switch now), theme (light, dark, system), font size of the editors (10–24 px, default 14; applies to open editors when saved). |
+| General | Workspace root (applies at the next start; use the workspace selector to switch now), theme (Light, Dark, Matador, Jurassic, Abyss, Sandstone, each with samples of its colours, or System; applies when saved, also to editors and diagrams), font size of the editors (10–24 px, default 14; applies to open editors when saved). |
 | SCM | Default branch. The **CI token** for the Builds view. |
 | AI | Provider (Anthropic, OpenAI, local OpenAI-compatible), model, base URL (local), knowledge server MCP URL, max tokens, temperature; **API keys** per provider, encrypted with the OS account; usage totals. |
 | Knowledge Base | Root path; **Storyboards**: roots, writable, size limits. |

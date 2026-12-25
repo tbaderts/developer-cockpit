@@ -27,7 +27,7 @@ export function UseCasesTab() {
               key={uc.id}
               onClick={() => setSelectedId(uc.id)}
               className={`w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${
-                selectedId === uc.id ? 'bg-accent text-accent-foreground' : 'hover:bg-muted'
+                selectedId === uc.id ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60'
               }`}
             >
               <div className="font-medium">{uc.id}</div>

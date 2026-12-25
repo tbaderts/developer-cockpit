@@ -38,7 +38,7 @@ function Toast({ signal }: { signal: Signal }) {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <button
-          className="rounded px-2 py-0.5 text-xs font-medium text-primary hover:bg-accent"
+          className="rounded px-2 py-0.5 text-xs font-medium text-link hover:bg-accent hover:text-accent-foreground"
           onClick={() => {
             dismiss(signal.key);
             openTicket(signal.ticketId);

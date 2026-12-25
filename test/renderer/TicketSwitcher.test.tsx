@@ -116,10 +116,9 @@ describe('TicketSwitcher', () => {
   it('marks the active option with a colour that differs from the popup, and survives clicks on the popup', () => {
     setup('SPEC-0001');
     fireEvent.click(screen.getByRole('button', { name: /switch ticket/i }));
-    // bg-accent equals bg-popover in dark mode (#1e293b), so the highlight must not rely on it.
-    expect(options()[0].className).toContain('bg-primary/15');
-    expect(options()[0].className).not.toMatch(/\bbg-accent\b/);
-    expect(options()[1].className).not.toContain('bg-primary/15');
+    // `accent` differs from the popup in every theme: themeColors.test.ts, 'hover on popup' (DC-0019).
+    expect(options()[0].className).toMatch(/\bbg-accent\b/);
+    expect(options()[1].className).not.toContain('bg-accent');
 
     // A mousedown on the popup's padding must not move focus away (which would close it).
     const popup = screen.getByRole('listbox').parentElement!;

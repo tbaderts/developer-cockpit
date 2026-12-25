@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
 import { useEditorFontSize } from '@/hooks/useEditorFontSize';
+import { useEditorTheme } from '@/hooks/useEditorTheme';
 import { Loader2, Send } from 'lucide-react';
 import { HTTP_METHODS, SAFE_METHODS, type ApiResponse } from '@shared/apiExplorer';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +14,7 @@ import { SaveTemplateDialog } from './SaveTemplateDialog';
 /** The request editor (method, URL, parameters, headers, body) and the last response. */
 export function RequestPanel() {
   const fontSize = useEditorFontSize();
+  const editorTheme = useEditorTheme();
   const s = useApiExplorerStore();
   const found = findOperation(s.catalog, s.selection);
   const params = found?.op.params.filter((p) => p.in !== 'header') ?? [];
@@ -81,7 +83,7 @@ export function RequestPanel() {
                   <React.Fragment key={`${p.in}:${p.name}`}>
                     <label htmlFor={`param-${p.in}-${p.name}`} className="font-mono text-muted-foreground" title={p.description}>
                       {p.name}
-                      {p.required && <span className="text-destructive">*</span>} <span className="opacity-60">({p.in})</span>
+                      {p.required && <span className="text-destructive">*</span>} <span className="text-muted-foreground">({p.in})</span>
                     </label>
                     <Input
                       id={`param-${p.in}-${p.name}`}
@@ -108,7 +110,7 @@ export function RequestPanel() {
           />
         </details>
 
-        {s.notice && <p className="border-b bg-amber-500/10 px-3 py-2 text-xs">{s.notice}</p>}
+        {s.notice && <p className="border-b bg-warning/10 px-3 py-2 text-xs">{s.notice}</p>}
 
         {hasBody && (
           <>
@@ -118,7 +120,7 @@ export function RequestPanel() {
                 language="json"
                 value={s.bodyText}
                 onChange={onBody}
-                theme="vs-dark"
+                theme={editorTheme}
                 options={{ minimap: { enabled: false }, fontSize, scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
               />
             </div>
@@ -128,7 +130,7 @@ export function RequestPanel() {
               ) : s.check.findings.length === 0 ? (
                 <p className="text-muted-foreground">{found?.op.requestSchema || s.variant ? 'No findings' : 'No schema to check the body against'}</p>
               ) : (
-                <ul aria-label="Findings" className="space-y-0.5 text-amber-600 dark:text-amber-400">
+                <ul aria-label="Findings" className="space-y-0.5 text-warning">
                   {s.check.findings.map((f) => (
                     <li key={`${f.path}:${f.message}`} className="font-mono">
                       {f.path} — {f.message}
@@ -167,7 +169,7 @@ export function ResponsePanel({ response, label = 'Response' }: { response: ApiR
         <span className="text-xs text-muted-foreground">{response.durationMs} ms</span>
       </div>
       {response.error && (
-        <p role="alert" className="border-b bg-red-500/10 px-3 py-2 text-xs text-destructive">
+        <p role="alert" className="border-b bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {response.error}
         </p>
       )}

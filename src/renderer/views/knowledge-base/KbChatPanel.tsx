@@ -28,7 +28,7 @@ function Turn({ turn, onOpen }: { turn: KbChatTurn; onOpen: (path: string) => vo
               <li key={path} className="flex flex-wrap items-center gap-x-2">
                 <button
                   type="button"
-                  className="flex items-center gap-1 text-left text-xs text-primary hover:underline"
+                  className="flex items-center gap-1 text-left text-xs text-link hover:underline"
                   onClick={() => onOpen(path)}
                   aria-label={`Open source ${path}`}
                 >
@@ -90,7 +90,7 @@ export function KbChatPanel({ onOpenDocument }: { onOpenDocument?: (path: string
       </div>
 
       {source === 'local' && (
-        <p className="border-b border-border bg-amber-50 px-3 py-1.5 text-xs text-amber-700 dark:bg-amber-950 dark:text-amber-300" data-testid="kb-chat-fallback">
+        <p className="border-b border-border bg-warning/10 px-3 py-1.5 text-xs text-warning" data-testid="kb-chat-fallback">
           Knowledge server unavailable — using local search
         </p>
       )}
@@ -120,9 +120,9 @@ export function KbChatPanel({ onOpenDocument }: { onOpenDocument?: (path: string
           turns.map((t) => <Turn key={t.id} turn={t} onOpen={openSource} />)
         )}
         {running && <p className="text-xs text-muted-foreground">Thinking…</p>}
-        {incomplete && !running && <p className="text-xs text-amber-600 dark:text-amber-400">The answer stopped at the step limit and may be incomplete.</p>}
+        {incomplete && !running && <p className="text-xs text-warning">The answer stopped at the step limit and may be incomplete.</p>}
         {error && !running && (
-          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300" data-testid="kb-chat-error">
+          <p className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive" data-testid="kb-chat-error">
             {error}
           </p>
         )}

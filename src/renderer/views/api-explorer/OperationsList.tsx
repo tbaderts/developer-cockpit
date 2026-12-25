@@ -3,11 +3,11 @@ import { cn } from '@/lib/utils';
 import { useApiExplorerStore } from '@/stores/apiExplorer';
 
 export const METHOD_TONE: Record<string, string> = {
-  GET: 'text-sky-600 dark:text-sky-400',
-  POST: 'text-green-600 dark:text-green-400',
-  PUT: 'text-amber-600 dark:text-amber-400',
-  PATCH: 'text-amber-600 dark:text-amber-400',
-  DELETE: 'text-red-600 dark:text-red-400',
+  GET: 'text-info',
+  POST: 'text-success',
+  PUT: 'text-warning',
+  PATCH: 'text-warning',
+  DELETE: 'text-destructive',
 };
 
 export function MethodTag({ method }: { method: string }) {
@@ -48,7 +48,7 @@ export function OperationsList() {
                     aria-current={current ? 'true' : undefined}
                     title={op.summary ?? op.id}
                     onClick={() => selectOperation(api.name, op.id)}
-                    className={cn('flex w-full items-baseline gap-1 rounded px-2 py-1 text-left hover:bg-accent', current && 'bg-primary/15 ring-1 ring-primary/40')}
+                    className={cn('flex w-full items-baseline gap-1 rounded px-2 py-1 text-left hover:bg-accent', current && 'bg-accent ring-1 ring-primary/40')}
                   >
                     <MethodTag method={op.method} />
                     <span className="min-w-0 truncate font-mono text-xs">{op.path}</span>

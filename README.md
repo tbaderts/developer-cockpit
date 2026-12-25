@@ -140,7 +140,8 @@ repository with the cockpit is like running its build: only open repositories yo
 
 ### Personal settings
 
-Theme, AI provider, the workspace list and Docker and Kubernetes options are yours, in
+Theme (Light, Dark, Matador, Jurassic, Abyss, Sandstone, or System to follow the desktop), AI provider,
+the workspace list and Docker and Kubernetes options are yours, in
 `~/.developer-cockpit/config.json`, edited in Settings. AI keys and the CI token are stored next to
 it, encrypted with your OS account. Settings that `cockpit.yaml` states are shown read-only.
 

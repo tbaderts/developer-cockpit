@@ -10,7 +10,7 @@ export function ProjectCard({ project }: { project: ProjectConfigResult | null }
   if (!project) return null;
   const { config, errors, present, file } = project;
   const status = !present ? 'not found' : errors.length ? `${errors.length} error${errors.length === 1 ? '' : 's'}` : 'valid';
-  const tone = !present ? 'text-muted-foreground' : errors.length ? 'text-destructive' : 'text-green-600 dark:text-green-400';
+  const tone = !present ? 'text-muted-foreground' : errors.length ? 'text-destructive' : 'text-success';
   const rows: [string, string][] = [
     ['Project', config.project.name],
     ['Knowledge base', config.knowledgeBase.root],

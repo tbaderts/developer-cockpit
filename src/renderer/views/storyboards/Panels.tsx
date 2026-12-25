@@ -45,12 +45,12 @@ export function ChecksPanel({ d, fixFor }: { d: StoryboardDetail; fixFor?: (p: P
       </div>
     );
   return (
-    <section aria-label="Checks" className="border-b border-border bg-amber-500/5 px-4 py-2">
+    <section aria-label="Checks" className="border-b border-border bg-warning/5 px-4 py-2">
       <button type="button" className="flex items-center gap-1 text-xs font-medium" onClick={() => setOpen(!open)} aria-expanded={open}>
         {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-        <AlertTriangle className="h-3.5 w-3.5 text-amber-500" /> {errors.length} error(s), {warnings.length} warning(s)
+        <AlertTriangle className="h-3.5 w-3.5 text-warning" /> {errors.length} error(s), {warnings.length} warning(s)
       </button>
-      {open && <div className="mt-1 max-h-36 space-y-2 overflow-auto">{group('Errors', errors, 'text-destructive')}{group('Warnings', warnings, 'text-amber-600 dark:text-amber-400')}</div>}
+      {open && <div className="mt-1 max-h-36 space-y-2 overflow-auto">{group('Errors', errors, 'text-destructive')}{group('Warnings', warnings, 'text-warning')}</div>}
     </section>
   );
 }
@@ -72,7 +72,7 @@ export function ProvenancePanel({ d }: { d: StoryboardDetail }) {
             <>
               {ev.repos.map((r) => <p key={r.module}>Pinned <code>{r.module}</code> at <code>{r.commit}</code> — <DriftBadge drift={r.drift} /></p>)}
               {ev.sources.filter((s) => s.drift !== 'current').map((s) => (
-                <p key={`${s.module}/${s.path}:${s.line}`} className="text-amber-600 dark:text-amber-400">{s.drift}: <code>{s.module}/{s.path}{s.line ? `:${s.line}-${s.endLine}` : ''}</code> {s.label}</p>
+                <p key={`${s.module}/${s.path}:${s.line}`} className="text-warning">{s.drift}: <code>{s.module}/{s.path}{s.line ? `:${s.line}-${s.endLine}` : ''}</code> {s.label}</p>
               ))}
               {ev.kbLinks.map((l) => <p key={l.path} className={cn(!l.exists && 'text-destructive')}>KB <code>{l.path}</code>{l.exists ? '' : ' (missing)'}</p>)}
               {ev.verified.map((v) => <p key={`${v.by}${v.at}`}>Verified by {v.by} {v.at && `on ${v.at.slice(0, 10)}`}</p>)}

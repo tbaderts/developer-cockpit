@@ -12,7 +12,7 @@ export function ActionOutput({ result }: { result: SpecActionResult }) {
       className={cn(
         'rounded-md border p-3 text-xs',
         tone === 'ok' && 'border-primary/30',
-        tone === 'awaiting' && 'border-amber-500/50 bg-amber-500/10',
+        tone === 'awaiting' && 'border-warning/50 bg-warning/10',
         tone === 'error' && 'border-destructive/50 bg-destructive/10',
       )}
     >

@@ -131,8 +131,7 @@ export function TicketSwitcher() {
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(t.id)}
-                // Not bg-accent: in dark mode it equals the popover background, so the highlight would vanish.
-                className={cn('flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm', i === active && 'bg-primary/15 ring-1 ring-primary/40')}
+                className={cn('flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm', i === active && 'bg-accent')}
               >
                 <span className="font-mono text-xs text-muted-foreground">{t.id}</span>{' '}
                 <span className="flex-1 truncate">{t.title}</span>{' '}

@@ -23,7 +23,7 @@ export function SketchFrame({ seedKey, emphasis, className, children }: { seedKe
   }, [seedKey, emphasis]);
   return (
     <div className={cn('relative', className)}>
-      <svg ref={ref} viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true" className={cn('pointer-events-none absolute inset-0 h-full w-full', emphasis ? 'text-primary' : 'text-muted-foreground/70')} />
+      <svg ref={ref} viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true" className={cn('pointer-events-none absolute inset-0 h-full w-full', emphasis ? 'text-link' : 'text-muted-foreground')} />
       <div className="relative h-full w-full">{children}</div>
     </div>
   );

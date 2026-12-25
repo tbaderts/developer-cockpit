@@ -12,11 +12,11 @@ export function StageBadge({ ticket }: { ticket: SpecTicketSummary }) {
   if (ticket.archived) return <Badge variant="outline">archived</Badge>;
   if (ticket.status === 'blocked') return <Badge variant="destructive">blocked</Badge>;
   if (ticket.awaiting) {
-    return <Badge className="whitespace-nowrap bg-amber-500 text-white">{ticket.awaiting} · awaiting approval</Badge>;
+    return <Badge className="whitespace-nowrap bg-warning text-warning-foreground">{ticket.awaiting} · awaiting approval</Badge>;
   }
   if (ticket.changesRequested) {
     const { stage, feedback } = ticket.changesRequested;
-    return <Badge variant="outline" className="whitespace-nowrap border-amber-500" title={feedback}>{stage} · changes requested</Badge>;
+    return <Badge variant="outline" className="whitespace-nowrap border-warning" title={feedback}>{stage} · changes requested</Badge>;
   }
   return <Badge variant={ticket.status === 'done' ? 'secondary' : 'default'}>{ticket.status}</Badge>;
 }

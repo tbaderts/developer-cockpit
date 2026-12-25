@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
 import { useEditorFontSize } from '@/hooks/useEditorFontSize';
+import { useEditorTheme } from '@/hooks/useEditorTheme';
 import { Brush, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownContent } from '@/components/MarkdownContent';
@@ -72,6 +73,7 @@ type Sketch = { name: string; svg: string | null; attach: (src: string) => void 
 /** The structured editor over one step file: everything is a draft until the explicit Save. */
 export function StepEditor({ d, stepId }: { d: StoryboardDetail; stepId: string }) {
   const fontSize = useEditorFontSize();
+  const editorTheme = useEditorTheme();
   const step = d.steps.find((s) => s.id === stepId)!;
   const links = useStoryboardsStore((s) => s.links);
   const aiAvailable = useStoryboardsStore((s) => s.aiAvailable);
@@ -255,7 +257,7 @@ export function StepEditor({ d, stepId }: { d: StoryboardDetail; stepId: string 
 
         <div className="grid min-h-[16rem] grid-cols-1 gap-3 xl:grid-cols-2">
           <div className="h-72 overflow-hidden rounded-md border border-border">
-            <Editor height="100%" language="markdown" value={draft.body} onChange={(v) => update({ body: v ?? '' })} theme="vs-dark"
+            <Editor height="100%" language="markdown" value={draft.body} onChange={(v) => update({ body: v ?? '' })} theme={editorTheme}
               options={{ minimap: { enabled: false }, fontSize, lineNumbers: 'off', wordWrap: 'on', scrollBeyondLastLine: false, automaticLayout: true }} />
           </div>
           <div role="region" className="h-72 overflow-auto rounded-md border border-border p-3" aria-label="Preview"><MarkdownContent content={draft.body} /></div>
@@ -382,7 +384,7 @@ function LinkPicker({ links, candidates, onChange }: { links: StepLinks; candida
           {links[c].map((v) => (
             <span key={v} className="inline-flex items-center gap-1 rounded-full border border-border px-2 text-xs">
               {v}
-              {candidates && candidates[c].length > 0 && !candidates[c].includes(v) && <span className="text-amber-500" title="Not found in the workspace index">?</span>}
+              {candidates && candidates[c].length > 0 && !candidates[c].includes(v) && <span className="text-warning" title="Not found in the workspace index">?</span>}
               <button type="button" aria-label={`Remove ${c} link ${v}`} onClick={() => onChange({ ...links, [c]: links[c].filter((x) => x !== v) })}><X className="h-3 w-3" /></button>
             </span>
           ))}
@@ -416,7 +418,7 @@ function DataEditor({ d, inputs, outputs, earlier, onChange, compact }: { d: Sto
       {!compact && <h3 className="text-xs font-semibold uppercase text-muted-foreground">Data</h3>}
       {inputs.map((inp, i) => (
         <div key={`in-${i}`} className="flex flex-wrap items-center gap-1">
-          <span className="w-8 text-xs text-sky-600">in</span>
+          <span className="w-8 text-xs text-info">in</span>
           <input aria-label="Input name" className="w-40 rounded-md border border-input bg-background px-2 py-0.5 text-xs" value={inp.name} onChange={(e) => setIn(i, { name: e.target.value })} />
           <input aria-label="Input shape" placeholder="{ shape }" className="w-40 rounded-md border border-input bg-background px-2 py-0.5 text-xs" value={inp.shape ?? ''} onChange={(e) => setIn(i, { shape: e.target.value || undefined })} />
           <select
@@ -444,7 +446,7 @@ function DataEditor({ d, inputs, outputs, earlier, onChange, compact }: { d: Sto
       ))}
       {outputs.map((out, i) => (
         <div key={`out-${i}`} className="flex flex-wrap items-center gap-1">
-          <span className="w-8 text-xs text-emerald-600">out</span>
+          <span className="w-8 text-xs text-success">out</span>
           <input aria-label="Output name" className="w-40 rounded-md border border-input bg-background px-2 py-0.5 text-xs" value={out.name} onChange={(e) => setOut(i, { name: e.target.value })} />
           <input aria-label="Output shape" placeholder="{ shape }" className="w-40 rounded-md border border-input bg-background px-2 py-0.5 text-xs" value={out.shape ?? ''} onChange={(e) => setOut(i, { shape: e.target.value || undefined })} />
           <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={!!out.final} onChange={(e) => setOut(i, { final: e.target.checked || undefined })} /> leaves the journey</label>

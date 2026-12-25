@@ -10,14 +10,14 @@ interface ChangedFilesProps {
 }
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
-  M: { label: 'M', className: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' },
-  A: { label: 'A', className: 'bg-green-500/20 text-green-400 border-green-500/30' },
-  D: { label: 'D', className: 'bg-red-500/20 text-red-400 border-red-500/30' },
-  R: { label: 'R', className: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
-  C: { label: 'C', className: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
-  U: { label: 'U', className: 'bg-orange-500/20 text-orange-400 border-orange-500/30' },
-  '?': { label: '?', className: 'bg-gray-500/20 text-gray-400 border-gray-500/30' },
-  '!': { label: '!', className: 'bg-gray-500/20 text-gray-400 border-gray-500/30' },
+  M: { label: 'M', className: 'bg-card text-warning border-warning/50' },
+  A: { label: 'A', className: 'bg-card text-success border-success/50' },
+  D: { label: 'D', className: 'bg-card text-destructive border-destructive/50' },
+  R: { label: 'R', className: 'bg-card text-info border-info/50' },
+  C: { label: 'C', className: 'bg-card text-highlight border-highlight/50' },
+  U: { label: 'U', className: 'bg-card text-warning border-warning/50' },
+  '?': { label: '?', className: 'bg-card text-muted-foreground border-muted-foreground/50' },
+  '!': { label: '!', className: 'bg-card text-muted-foreground border-muted-foreground/50' },
 };
 
 function FileEntry({
@@ -32,8 +32,8 @@ function FileEntry({
   const style = STATUS_STYLES[file.status] || STATUS_STYLES['?'];
   return (
     <button
-      className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-muted/50 ${
-        selected ? 'bg-muted' : ''
+      className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-accent/60 ${
+        selected ? 'bg-accent' : ''
       }`}
       onClick={onClick}
     >

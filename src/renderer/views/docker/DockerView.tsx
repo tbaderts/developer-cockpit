@@ -20,7 +20,7 @@ function Badge({ children, title, testId }: { children: React.ReactNode; title: 
     <span
       title={title}
       data-testid={testId}
-      className="rounded border border-amber-300 bg-amber-50 px-1.5 py-px text-[10px] font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300"
+      className="rounded border border-warning/40 bg-warning/10 px-1.5 py-px text-[10px] font-medium text-warning"
     >
       {children}
     </span>
@@ -57,14 +57,14 @@ function ImageCell({ c }: { c: DockerContainer }) {
 function statusColor(status: string): string {
   switch (status) {
     case 'running':
-      return 'bg-green-500';
+      return 'bg-success';
     case 'restarting':
-      return 'bg-amber-500';
+      return 'bg-warning';
     case 'exited':
     case 'dead':
-      return 'bg-red-500';
+      return 'bg-destructive';
     default:
-      return 'bg-gray-400';
+      return 'bg-muted-foreground';
   }
 }
 
@@ -88,7 +88,7 @@ function LogPanel({ container, logs, error, onClose }: { container: string; logs
         </Button>
       </div>
       <div className="max-h-64 overflow-auto p-2">
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
         {!logs && !error && <p className="text-xs text-muted-foreground">Loading…</p>}
         {logs && (
           <pre className="whitespace-pre-wrap break-all font-mono text-xs">{logs}</pre>
@@ -154,14 +154,14 @@ export function DockerView() {
       </div>
 
       {connectionLost && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300" data-testid="docker-connection-lost">
+        <div className="flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-xs text-warning" data-testid="docker-connection-lost">
           <Container className="h-3 w-3" />
           Connection lost — retrying…
         </div>
       )}
 
       {!connectionLost && error && (
-        <div className="rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300" data-testid="docker-error">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive" data-testid="docker-error">
           {error}
         </div>
       )}
@@ -171,7 +171,7 @@ export function DockerView() {
       )}
 
       {containers && containers.some(isOutdated) && (
-        <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="docker-outdated-summary">
+        <p className="text-sm text-warning" data-testid="docker-outdated-summary">
           {containers.filter(isOutdated).length} of {containers.length} containers run an outdated image
         </p>
       )}
@@ -193,7 +193,7 @@ export function DockerView() {
             </thead>
             <tbody>
               {containers.map((c: DockerContainer) => (
-                <tr key={c.id} className="border-b border-border last:border-0 hover:bg-muted/20">
+                <tr key={c.id} className="border-b border-border last:border-0 hover:bg-accent/60">
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
                       <StatusDot status={c.status} />

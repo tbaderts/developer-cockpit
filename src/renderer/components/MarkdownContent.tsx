@@ -53,7 +53,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
             <blockquote className="mb-3 border-l-4 border-primary/30 pl-4 italic text-muted-foreground">{children}</blockquote>
           ),
           a: ({ href, children }) => (
-            <a href={href} className="text-primary underline hover:no-underline" target="_blank" rel="noopener noreferrer">{children}</a>
+            <a href={href} className="text-link underline hover:no-underline" target="_blank" rel="noopener noreferrer">{children}</a>
           ),
         }}
       >

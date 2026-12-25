@@ -36,7 +36,7 @@ export function Sidebar() {
         )}
         <button
           onClick={toggleSidebar}
-          className="rounded p-1 hover:bg-sidebar-accent"
+          className="rounded p-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
@@ -58,13 +58,16 @@ export function Sidebar() {
                   key={item.id}
                   onClick={() => setActiveView(item.id)}
                   title={item.label}
+                  aria-current={activeView === item.id ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center gap-3 px-3 py-1.5 text-sm transition-colors',
+                    'relative flex w-full items-center gap-3 px-3 py-1.5 text-sm transition-colors',
                     'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                     activeView === item.id && 'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
                     sidebarCollapsed && 'justify-center',
                   )}
                 >
+                  {activeView === item.id && <span aria-hidden data-testid="active-marker" className="absolute inset-y-0 left-0 w-[3px] bg-ring" />}
                   {Icon && <Icon className="h-4 w-4 shrink-0" />}
                   {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </button>

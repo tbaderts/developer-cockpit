@@ -2,8 +2,8 @@ import React from 'react';
 import Editor from '@monaco-editor/react';
 import '@/lib/monaco';
 import { useEditorFontSize } from '@/hooks/useEditorFontSize';
+import { useEditorTheme } from '@/hooks/useEditorTheme';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
-import { useConfigStore } from '@/stores/config';
 import type { FsResult } from '@shared/types/fs';
 
 interface FilePreviewProps {
@@ -46,13 +46,12 @@ function getLanguage(filePath: string): string {
 
 export function FilePreview({ path, content, loading }: FilePreviewProps) {
   const fontSize = useEditorFontSize();
-  const theme = useConfigStore((s) => s.config.general.theme);
+  const editorTheme = useEditorTheme();
 
   if (loading) return <LoadingSpinner />;
 
   const fileName = path.split(/[/\\]/).pop() || path;
   const language = getLanguage(path);
-  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   return (
     <div className="flex h-full flex-col">
@@ -68,7 +67,7 @@ export function FilePreview({ path, content, loading }: FilePreviewProps) {
             height="100%"
             language={language}
             value={content.value}
-            theme={isDark ? 'vs-dark' : 'light'}
+            theme={editorTheme}
             options={{
               readOnly: true,
               minimap: { enabled: false },

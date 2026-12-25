@@ -44,7 +44,7 @@ function KeyRow({ id, label }: { id: AiProviderId; label: string }) {
         <Label htmlFor={`key-${id}`} className="w-24 shrink-0">
           {label}
         </Label>
-        <span className={`w-16 shrink-0 text-xs ${saved ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`} data-testid={`key-status-${id}`}>
+        <span className={`w-16 shrink-0 text-xs ${saved ? 'text-success' : 'text-muted-foreground'}`} data-testid={`key-status-${id}`}>
           {saved ? 'Saved' : 'Not set'}
         </span>
         <Input
@@ -65,7 +65,7 @@ function KeyRow({ id, label }: { id: AiProviderId; label: string }) {
         </Button>
       </div>
       {errors[id] && (
-        <p className="pl-24 text-xs text-red-600 dark:text-red-400" data-testid={`key-error-${id}`}>
+        <p className="pl-24 text-xs text-destructive" data-testid={`key-error-${id}`}>
           {errors[id]}
         </p>
       )}
@@ -98,7 +98,7 @@ export function AiKeysSection({ envVar, onEnvVarChange, onValidityChange }: Prop
         </p>
       </div>
       {status && !status.available && (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
+        <p className="text-xs text-warning">
           OS encryption is unavailable on this system, so keys cannot be saved here. Use the environment variable below.
         </p>
       )}
@@ -118,7 +118,7 @@ export function AiKeysSection({ envVar, onEnvVarChange, onValidityChange }: Prop
             Used only when no key is saved for the provider. Enter the variable's <em>name</em> (e.g. <code>ANTHROPIC_API_KEY</code>), not the key.
           </p>
         ) : (
-          <p className="text-xs text-red-600 dark:text-red-400" data-testid="env-var-error">
+          <p className="text-xs text-destructive" data-testid="env-var-error">
             This must be a variable name (letters, digits, _), not a key. To store a key, use the fields above.
           </p>
         )}

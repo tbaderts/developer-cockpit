@@ -40,7 +40,7 @@ export function MonitorView() {
         <div className="flex flex-wrap items-center gap-3">
           {services.length > 0 && poll && (
             <div className="text-right" data-testid="monitor-summary">
-              <div className={`text-2xl font-semibold tabular-nums ${up === services.length ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+              <div className={`text-2xl font-semibold tabular-nums ${up === services.length ? 'text-success' : 'text-destructive'}`}>
                 {up} of {services.length} up
               </div>
             </div>
@@ -79,7 +79,7 @@ export function MonitorView() {
       )}
 
       {connectionLost && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300" data-testid="monitor-connection-lost">
+        <div className="rounded-md border border-warning/40 bg-warning/10 p-2 text-xs text-warning" data-testid="monitor-connection-lost">
           The last poll failed — showing data from {formatTimestamp(lastUpdated)}. Retrying…
         </div>
       )}

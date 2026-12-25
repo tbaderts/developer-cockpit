@@ -88,7 +88,7 @@ export function SaveTemplateDialog({ disabled }: { disabled?: boolean }) {
               <p className="text-xs text-muted-foreground">List a template file under apiExplorer.templateSources in cockpit.yaml to save requests.</p>
             )}
             {error && (
-              <p role="alert" className="rounded bg-red-500/10 px-3 py-2 text-xs text-destructive">
+              <p role="alert" className="rounded bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {error}
               </p>
             )}

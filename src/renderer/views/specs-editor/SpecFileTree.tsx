@@ -78,12 +78,12 @@ function FileGroup({
             className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm transition-colors ${
               isSelected
                 ? 'bg-accent text-accent-foreground'
-                : 'text-foreground hover:bg-accent/50'
+                : 'text-foreground hover:bg-accent/60'
             }`}
           >
             <span className="truncate">{file.name}</span>
             {isSelected && dirty && (
-              <span className="ml-auto h-2 w-2 flex-shrink-0 rounded-full bg-orange-400" title="Unsaved changes" />
+              <span className="ml-auto h-2 w-2 flex-shrink-0 rounded-full bg-warning" title="Unsaved changes" />
             )}
           </button>
         );

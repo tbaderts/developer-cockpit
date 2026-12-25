@@ -73,7 +73,7 @@ function Tile({ label, value, accent, icon: Icon, iconTag, filterStage, detail, 
           aria-pressed={stage === filterStage}
           title={filterStage ? `Show ${stageFilterLabel(filterStage)} tickets` : 'Show all active tickets'}
           onClick={() => useSpecTicketsStore.getState().toggleStageFilter(filterStage)}
-          className={`block w-full px-4 py-3 text-left hover:bg-accent ${stage === filterStage ? 'bg-accent' : ''}`}
+          className={`block h-full w-full px-4 py-3 text-left hover:bg-accent ${stage === filterStage ? 'bg-accent' : ''}`}
         >
           {body}
         </button>

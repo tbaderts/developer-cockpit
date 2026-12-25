@@ -5,19 +5,19 @@ import type { ServiceStatus } from '@shared/types/monitor';
 /** Tailwind classes per status, shared by the badge, the strip and the timeline. */
 export const STATUS_TONE: Record<ServiceStatus, { dot: string; badge: string; cell: string }> = {
   UP: {
-    dot: 'bg-green-500',
-    badge: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
-    cell: 'bg-green-500/80',
+    dot: 'bg-success',
+    badge: 'bg-success/15 text-success',
+    cell: 'bg-success/80',
   },
   DOWN: {
-    dot: 'bg-red-500',
-    badge: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-    cell: 'bg-red-500/80',
+    dot: 'bg-destructive',
+    badge: 'bg-destructive/15 text-destructive',
+    cell: 'bg-destructive/80',
   },
   UNKNOWN: {
-    dot: 'bg-amber-500',
-    badge: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-    cell: 'bg-amber-500/80',
+    dot: 'bg-warning',
+    badge: 'bg-warning/15 text-warning',
+    cell: 'bg-warning/80',
   },
 };
 
@@ -78,7 +78,7 @@ export function Sparkline({ values, width = 120, height = 28, label, testId }: {
   }
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} data-testid={testId} className="overflow-visible">
-      <polyline points={sparkPoints(values, width, height)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className="text-primary" />
+      <polyline points={sparkPoints(values, width, height)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className="text-link" />
     </svg>
   );
 }

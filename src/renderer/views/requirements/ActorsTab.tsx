@@ -25,7 +25,7 @@ export function ActorsTab() {
           <Card key={actor.id}>
             <CardHeader className="pb-3">
               <div className="flex items-center gap-3">
-                <Icon className="h-5 w-5 text-primary" />
+                <Icon className="h-5 w-5 text-link" />
                 <CardTitle className="text-base">{actor.name || actor.id}</CardTitle>
               </div>
               <Badge variant="outline" className="w-fit">{actor.kind}</Badge>

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Check, Copy, Maximize2 } from 'lucide-react';
-import { useConfigStore } from '@/stores/config';
+import { isDarkTheme, useConfigStore } from '@/stores/config';
 import { MermaidZoomDialog } from './MermaidZoomDialog';
 
 interface MermaidDiagramProps {
@@ -42,8 +42,7 @@ export function renderMermaidSvg(source: string): Promise<string> {
 
 /** A ```mermaid block rendered as a diagram, following the cockpit theme; falls back to the source on errors. */
 export function MermaidDiagram({ source }: MermaidDiagramProps) {
-  const theme = useConfigStore((s) => s.config.general.theme);
-  const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const isDark = useConfigStore(isDarkTheme);
   const id = `mermaid-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   const [state, setState] = useState<RenderState>({ status: 'loading' });
   const [copied, setCopied] = useState(false);

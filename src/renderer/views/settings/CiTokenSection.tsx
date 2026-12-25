@@ -59,7 +59,7 @@ export function CiTokenSection() {
         </p>
       </div>
       {status && !status.encryptionAvailable && (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
+        <p className="text-xs text-warning">
           OS encryption is unavailable on this system, so a token cannot be saved here. Log in with the gh CLI instead.
         </p>
       )}
@@ -85,7 +85,7 @@ export function CiTokenSection() {
         </Button>
       </div>
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400" data-testid="ci-token-error">
+        <p className="text-xs text-destructive" data-testid="ci-token-error">
           {error}
         </p>
       )}

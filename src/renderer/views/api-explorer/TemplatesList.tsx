@@ -20,7 +20,7 @@ export function TemplatesList() {
       {templates.map((source) => (
         <section key={source.path} aria-label={`Templates in ${source.path}`}>
           <h2 className="break-all px-2 pb-1 font-mono text-[11px] text-muted-foreground">{source.path}</h2>
-          {source.missing && <p className="px-2 text-xs text-amber-600 dark:text-amber-400">missing</p>}
+          {source.missing && <p className="px-2 text-xs text-warning">missing</p>}
           {source.error && <p className="px-2 text-xs text-destructive">{source.error}</p>}
           <ul className="space-y-0.5">
             {source.file?.requests.map((r) => (

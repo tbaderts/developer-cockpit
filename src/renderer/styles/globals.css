@@ -1,32 +1,40 @@
 @import "tailwindcss";
 
+/* `dark:` styles go with a dark-based theme of the cockpit, not with the desktop's preference (DC-0019). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The colours Tailwind knows. The values are the light theme's, used until a theme is applied. */
 @theme {
-  --color-background: #ffffff;
-  --color-foreground: #0a0a0a;
+  --color-background: #f4f6fa;
+  --color-foreground: #0b1220;
   --color-card: #ffffff;
-  --color-card-foreground: #0a0a0a;
+  --color-card-foreground: #0b1220;
   --color-popover: #ffffff;
-  --color-popover-foreground: #0a0a0a;
-  --color-primary: #2563eb;
+  --color-popover-foreground: #0b1220;
+  --color-primary: #2159d6;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #f1f5f9;
-  --color-secondary-foreground: #0f172a;
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
-  --color-accent: #f1f5f9;
-  --color-accent-foreground: #0f172a;
-  --color-destructive: #ef4444;
+  --color-secondary: #d5deee;
+  --color-secondary-foreground: #0b1220;
+  --color-muted: #eceff5;
+  --color-muted-foreground: #526077;
+  --color-accent: #d5deee;
+  --color-accent-foreground: #0b1220;
+  --color-destructive: #b01818;
   --color-destructive-foreground: #ffffff;
-  --color-border: #e2e8f0;
-  --color-input: #e2e8f0;
+  --color-success: #136c38;
+  --color-warning: #8a4b06;
+  --color-warning-foreground: #ffffff;
+  --color-info: #0a6190;
+  --color-highlight: #7a35c4;
+  --color-link: #2159d6;
+  --color-border: #d5dce8;
+  --color-input: #c3ccdb;
   --color-ring: #2563eb;
-  --color-sidebar: #f8fafc;
+  --color-sidebar: #ebeff6;
   --color-sidebar-foreground: #334155;
-  --color-sidebar-border: #e2e8f0;
-  --color-sidebar-accent: #e0e7ff;
-  --color-sidebar-accent-foreground: #1e40af;
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
+  --color-sidebar-border: #d5dce8;
+  --color-sidebar-accent: #d0dcf5;
+  --color-sidebar-accent-foreground: #1a3a94;
   --radius: 0.5rem;
 }
 
@@ -35,7 +43,7 @@
    one order that keeps every neighbouring donut pair (including the blocked → proposal wrap)
    apart under protan, deutan and tritan vision in both themes; blocked keeps the reserved
    status-critical red and always comes with an icon. Measured against the card surface (#ffffff
-   light, #1e293b dark); test/renderer/stageColors.test.ts keeps it that way. In light, yellow,
+   light, #1c2740 dark); test/renderer/stageColors.test.ts keeps it that way. In light, yellow,
    aqua and magenta are below 3:1, so they are never shown without their legend label. */
 :root {
   --stage-proposal: #eda100;
@@ -57,37 +65,219 @@
   --stage-blocked: #d03b3b;
 }
 
-.dark {
-  --color-background: #0f172a;
-  --color-foreground: #f8fafc;
-  --color-card: #1e293b;
-  --color-card-foreground: #f8fafc;
-  --color-popover: #1e293b;
-  --color-popover-foreground: #f8fafc;
-  --color-primary: #3b82f6;
+/* The themes (DC-0019), chosen by `data-theme` on the document; the theme picker's samples carry it too.
+   Every block sets every colour. `primary` is for fills and `link` for text in the accent colour; status
+   colours are readable as text, also on their own tint of up to 15 %. test/renderer/themeColors.test.ts
+   checks the contrast. To add a theme: a block here and an entry in THEMES (src/shared/types/config.ts). */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: #f4f6fa;
+  --color-foreground: #0b1220;
+  --color-card: #ffffff;
+  --color-card-foreground: #0b1220;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0b1220;
+  --color-primary: #2159d6;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #1e293b;
-  --color-secondary-foreground: #f8fafc;
-  --color-muted: #1e293b;
-  --color-muted-foreground: #94a3b8;
-  --color-accent: #1e293b;
-  --color-accent-foreground: #f8fafc;
-  --color-destructive: #dc2626;
+  --color-secondary: #d5deee;
+  --color-secondary-foreground: #0b1220;
+  --color-muted: #eceff5;
+  --color-muted-foreground: #526077;
+  --color-accent: #d5deee;
+  --color-accent-foreground: #0b1220;
+  --color-destructive: #b01818;
   --color-destructive-foreground: #ffffff;
-  --color-border: #334155;
-  --color-input: #334155;
-  --color-ring: #3b82f6;
-  --color-sidebar: #0f172a;
-  --color-sidebar-foreground: #cbd5e1;
-  --color-sidebar-border: #1e293b;
-  --color-sidebar-accent: #1e3a5f;
-  --color-sidebar-accent-foreground: #93c5fd;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
+  --color-success: #136c38;
+  --color-warning: #8a4b06;
+  --color-warning-foreground: #ffffff;
+  --color-info: #0a6190;
+  --color-highlight: #7a35c4;
+  --color-link: #2159d6;
+  --color-border: #d5dce8;
+  --color-input: #c3ccdb;
+  --color-ring: #2563eb;
+  --color-sidebar: #ebeff6;
+  --color-sidebar-foreground: #334155;
+  --color-sidebar-border: #d5dce8;
+  --color-sidebar-accent: #d0dcf5;
+  --color-sidebar-accent-foreground: #1a3a94;
 }
 
-* {
-  border-color: var(--color-border);
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #0b1120;
+  --color-foreground: #eef2f9;
+  --color-card: #1c2740;
+  --color-card-foreground: #eef2f9;
+  --color-popover: #202c48;
+  --color-popover-foreground: #eef2f9;
+  --color-primary: #7aa8ff;
+  --color-primary-foreground: #0a1226;
+  --color-secondary: #2f3e5c;
+  --color-secondary-foreground: #eef2f9;
+  --color-muted: #151e31;
+  --color-muted-foreground: #a3b1c8;
+  --color-accent: #2f3e5c;
+  --color-accent-foreground: #eef2f9;
+  --color-destructive: #ff8b8b;
+  --color-destructive-foreground: #2a0707;
+  --color-success: #4fd68a;
+  --color-warning: #f5b84a;
+  --color-warning-foreground: #261700;
+  --color-info: #64c3f8;
+  --color-highlight: #c9a2ff;
+  --color-link: #7aa8ff;
+  --color-border: #2c3a55;
+  --color-input: #3c4c6b;
+  --color-ring: #7aa8ff;
+  --color-sidebar: #070c17;
+  --color-sidebar-foreground: #c3cee0;
+  --color-sidebar-border: #2c3a55;
+  --color-sidebar-accent: #1b2c4d;
+  --color-sidebar-accent-foreground: #cfe0ff;
+}
+
+[data-theme='matador'] {
+  color-scheme: dark;
+  --color-background: #14070a;
+  --color-foreground: #fbf0ea;
+  --color-card: #381a21;
+  --color-card-foreground: #fbf0ea;
+  --color-popover: #3d1d25;
+  --color-popover-foreground: #fbf0ea;
+  --color-primary: #da1e37;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #542832;
+  --color-secondary-foreground: #fbf0ea;
+  --color-muted: #230f14;
+  --color-muted-foreground: #cfaeaa;
+  --color-accent: #542832;
+  --color-accent-foreground: #fbf0ea;
+  --color-destructive: #ff9a6b;
+  --color-destructive-foreground: #2a0d02;
+  --color-success: #7fcf8a;
+  --color-warning: #f2b93f;
+  --color-warning-foreground: #261700;
+  --color-info: #8cc4ec;
+  --color-highlight: #dba6f0;
+  --color-link: #ff8f88;
+  --color-border: #4d2630;
+  --color-input: #64343f;
+  --color-ring: #f2b93f;
+  --color-sidebar: #0d0406;
+  --color-sidebar-foreground: #e3cbc6;
+  --color-sidebar-border: #4d2630;
+  --color-sidebar-accent: #43131d;
+  --color-sidebar-accent-foreground: #ffd77a;
+}
+
+[data-theme='jurassic'] {
+  color-scheme: dark;
+  --color-background: #08130c;
+  --color-foreground: #eff5e6;
+  --color-card: #182c1f;
+  --color-card-foreground: #eff5e6;
+  --color-popover: #1b3123;
+  --color-popover-foreground: #eff5e6;
+  --color-primary: #7ccf5f;
+  --color-primary-foreground: #071a08;
+  --color-secondary: #2a4834;
+  --color-secondary-foreground: #eff5e6;
+  --color-muted: #0f1e14;
+  --color-muted-foreground: #a9bfa6;
+  --color-accent: #2a4834;
+  --color-accent-foreground: #eff5e6;
+  --color-destructive: #ff9080;
+  --color-destructive-foreground: #2b0805;
+  --color-success: #6fdca0;
+  --color-warning: #f0b040;
+  --color-warning-foreground: #261700;
+  --color-info: #74c7e6;
+  --color-highlight: #cdadf5;
+  --color-link: #7ccf5f;
+  --color-border: #2a4634;
+  --color-input: #3a5c46;
+  --color-ring: #f0b040;
+  --color-sidebar: #040b07;
+  --color-sidebar-foreground: #c9d8c2;
+  --color-sidebar-border: #2a4634;
+  --color-sidebar-accent: #1d4029;
+  --color-sidebar-accent-foreground: #dff5b0;
+}
+
+[data-theme='abyss'] {
+  color-scheme: dark;
+  --color-background: #041218;
+  --color-foreground: #e8f6f7;
+  --color-card: #0e2933;
+  --color-card-foreground: #e8f6f7;
+  --color-popover: #11303b;
+  --color-popover-foreground: #e8f6f7;
+  --color-primary: #35d0c0;
+  --color-primary-foreground: #02201d;
+  --color-secondary: #1a4250;
+  --color-secondary-foreground: #e8f6f7;
+  --color-muted: #081c24;
+  --color-muted-foreground: #9cbcc4;
+  --color-accent: #1a4250;
+  --color-accent-foreground: #e8f6f7;
+  --color-destructive: #ff8f8f;
+  --color-destructive-foreground: #2a0707;
+  --color-success: #63d98f;
+  --color-warning: #f3bd55;
+  --color-warning-foreground: #261700;
+  --color-info: #72bfff;
+  --color-highlight: #c2a8ff;
+  --color-link: #35d0c0;
+  --color-border: #1b4250;
+  --color-input: #2a5868;
+  --color-ring: #35d0c0;
+  --color-sidebar: #020a0e;
+  --color-sidebar-foreground: #bcd6db;
+  --color-sidebar-border: #1b4250;
+  --color-sidebar-accent: #0e3d47;
+  --color-sidebar-accent-foreground: #b5fff4;
+}
+
+[data-theme='sandstone'] {
+  color-scheme: light;
+  --color-background: #f5ecdd;
+  --color-foreground: #2b1d12;
+  --color-card: #fffaf0;
+  --color-card-foreground: #2b1d12;
+  --color-popover: #fffcf5;
+  --color-popover-foreground: #2b1d12;
+  --color-primary: #a3431c;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e2cdae;
+  --color-secondary-foreground: #2b1d12;
+  --color-muted: #efe3d0;
+  --color-muted-foreground: #6b5440;
+  --color-accent: #e2cdae;
+  --color-accent-foreground: #2b1d12;
+  --color-destructive: #a31a1a;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #365c10;
+  --color-warning: #7f4600;
+  --color-warning-foreground: #ffffff;
+  --color-info: #195878;
+  --color-highlight: #7a3a9c;
+  --color-link: #a3431c;
+  --color-border: #dccbb0;
+  --color-input: #c8b392;
+  --color-ring: #a3431c;
+  --color-sidebar: #efe4d1;
+  --color-sidebar-foreground: #4f3b2a;
+  --color-sidebar-border: #dccbb0;
+  --color-sidebar-accent: #dfc4a4;
+  --color-sidebar-accent-foreground: #6b2508;
+}
+
+/* The default border colour; in the base layer, so that `border-<colour>` classes win over it. */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 body {
@@ -108,11 +298,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-muted-foreground);
+  background: var(--color-input);
   border-radius: 4px;
-  opacity: 0.5;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  opacity: 0.8;
+  background: var(--color-muted-foreground);
 }

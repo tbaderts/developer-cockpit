@@ -69,6 +69,9 @@ in the cockpit is like running its build: only open repositories you trust.
 The shape is `CockpitConfig` in `src/shared/types/config.ts`; `ConfigService` fills every missing
 key from `DEFAULT_CONFIG`, so older files keep loading.
 
+`general.theme` is `light`, `dark`, `matador`, `jurassic`, `abyss`, `sandstone` or `system`; any other value
+shows the dark theme.
+
 ```json
 {
   "general": {

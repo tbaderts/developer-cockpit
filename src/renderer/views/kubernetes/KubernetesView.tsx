@@ -94,14 +94,14 @@ export function KubernetesView() {
       </div>
 
       {s.connectionLost && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300" data-testid="k8s-connection-lost">
+        <div className="flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-xs text-warning" data-testid="k8s-connection-lost">
           <Ship className="h-3 w-3" />
           {`Cluster not reachable: ${s.error ?? 'unknown error'} — retrying…`}
         </div>
       )}
 
       {!s.connectionLost && s.error && (
-        <div className="rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300" data-testid="k8s-error">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive" data-testid="k8s-error">
           {`Cluster not reachable: ${s.error}`}
         </div>
       )}
@@ -145,7 +145,7 @@ function Empty({ cols }: { cols: number }) {
   );
 }
 
-const rowClass = 'border-b border-border last:border-0 hover:bg-muted/20';
+const rowClass = 'border-b border-border last:border-0 hover:bg-accent/60';
 
 function PodsTable({ pods, onLogs }: { pods: K8sPod[]; onLogs: (pod: K8sPod) => void }) {
   return (
@@ -167,7 +167,7 @@ function PodsTable({ pods, onLogs }: { pods: K8sPod[]; onLogs: (pod: K8sPod) => 
                 {p.healthy ? (
                   p.status
                 ) : (
-                  <span className="font-medium text-red-600 dark:text-red-400" data-testid={`k8s-unhealthy-${key}`}>
+                  <span className="font-medium text-destructive" data-testid={`k8s-unhealthy-${key}`}>
                     {p.status}
                   </span>
                 )}
@@ -175,7 +175,7 @@ function PodsTable({ pods, onLogs }: { pods: K8sPod[]; onLogs: (pod: K8sPod) => 
               <td className={td}>{p.ready}</td>
               <td className={td}>
                 {p.restarts > 0 ? (
-                  <span className="font-medium text-amber-600 dark:text-amber-400" data-testid={`k8s-restarts-${key}`}>
+                  <span className="font-medium text-warning" data-testid={`k8s-restarts-${key}`}>
                     {p.restarts}
                   </span>
                 ) : (
@@ -259,7 +259,7 @@ function LogPanel() {
       </div>
       <div className="max-h-96 overflow-auto p-3">
         {logError ? (
-          <p className="text-xs text-red-600 dark:text-red-400">{logError}</p>
+          <p className="text-xs text-destructive">{logError}</p>
         ) : logText === null ? (
           <p className="text-xs text-muted-foreground">Loading…</p>
         ) : (

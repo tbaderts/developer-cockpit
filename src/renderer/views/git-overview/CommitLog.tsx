@@ -45,7 +45,7 @@ export function CommitLog({ log, selectedHash, onSelect }: CommitLogProps) {
             return (
             <TableRow
               key={entry.hash}
-              className={`cursor-pointer ${selectedHash === entry.hash ? 'bg-muted' : ''}`}
+              className={`cursor-pointer ${selectedHash === entry.hash ? 'bg-accent' : ''}`}
               onClick={() => onSelect(entry)}
             >
               <TableCell className="font-mono text-xs text-muted-foreground">
