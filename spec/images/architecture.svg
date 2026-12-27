@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="Developer Cockpit architecture: an Electron app whose React renderer reaches the system only through the preload bridge. The main process holds the services, reads the project's files and cockpit.yaml, runs git, docker, kubectl and the spec CLI, calls GitHub, AI providers, MCP servers and Prometheus, keeps personal settings in the user's home folder, and sends events to its own window.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="Developer Cockpit architecture: an Electron app whose React renderer reaches the system only through the preload bridge. The main process holds the services, reads the project's files and cockpit.yaml, runs git, docker, kubectl and the spec CLI, calls GitHub, AI providers, MCP servers and a metrics API, keeps personal settings in the user's home folder, and sends events to its own window.">
   <title>Developer Cockpit architecture</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -160,8 +160,8 @@
       <text x="936" y="334" font-weight="600">kubectl</text>
       <text x="936" y="351" fill="#475569">a local cluster, read-only</text>
       <rect x="924" y="370" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#D97706"/>
-      <text x="936" y="388" font-weight="600">Services and Prometheus</text>
-      <text x="936" y="405" fill="#475569">health checks, PromQL, /metrics</text>
+      <text x="936" y="388" font-weight="600">Services and metrics API</text>
+      <text x="936" y="405" fill="#475569">health checks, PromQL queries</text>
       <rect x="924" y="424" width="230" height="44" rx="8" fill="#FFFFFF" stroke="#D97706"/>
       <text x="936" y="442" font-weight="600">Your HTTP APIs</text>
       <text x="936" y="459" fill="#475569">API Explorer requests</text>

@@ -77,6 +77,22 @@ describe('Settings', () => {
     });
   });
 
+  it('leaving the view cancels the timer that hides the saved notice', async () => {
+    mount(project({}));
+    const started = vi.spyOn(globalThis, 'setTimeout');
+    const cancelled = vi.spyOn(globalThis, 'clearTimeout');
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /Save/ }));
+      await screen.findByRole('button', { name: 'Saved!' });
+      const timer = started.mock.results[started.mock.calls.findIndex(([, ms]) => ms === 2000)].value;
+      cleanup();
+      expect(cancelled.mock.calls.map(([id]) => id)).toContain(timer);
+    } finally {
+      started.mockRestore();
+      cancelled.mockRestore();
+    }
+  });
+
   it('edits the API Explorer template files', async () => {
     window.matchMedia ??= (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     const save = vi.fn(async (_c: CockpitConfig) => {});

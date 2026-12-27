@@ -1,8 +1,8 @@
 import React from 'react';
-import type { PanelView } from '@/stores/monitor';
+import type { PanelResult } from '@shared/types/monitor';
 import { Bars, formatValue, Sparkline } from './charts';
 
-function PanelBody({ panel }: { panel: PanelView }) {
+function PanelBody({ panel }: { panel: PanelResult }) {
   if (!panel.ok) {
     return (
       <div className="text-xs text-destructive" data-testid="panel-error">
@@ -34,7 +34,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
 }
 
 /** The configured metric panels: a big number, bars per label, or a line over time. */
-export function PanelGrid({ panels }: { panels: PanelView[] }) {
+export function PanelGrid({ panels }: { panels: PanelResult[] }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {panels.map((p, i) => (

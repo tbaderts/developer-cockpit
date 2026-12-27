@@ -32,7 +32,7 @@ generators to run, which services to monitor.
 - **Source control and CI.** Status, diffs, log and branches, plus GitHub Actions runs with a job
   graph and CI dots on branches and commits.
 - **Infrastructure, read-only.** Containers with stale-image detection, pods and their logs, service
-  health tiles and Prometheus panels.
+  health tiles and metric panels.
 - **Safe by design.** Commands run without a shell, secrets are encrypted with your OS account, and
   nothing listens beyond `127.0.0.1`.
 
@@ -128,7 +128,7 @@ it. [`examples/cockpit.yaml`](examples/cockpit.yaml) is a complete, commented ex
 | `links` | Help menu, Monitoring header | list of `{ label, url }` |
 | `storyboards` | Storyboards | `roots` (default `<knowledge base>/storyboards`), `library` |
 | `apiExplorer` | API Explorer | `templateSources` (`.http` files), `apis` (list of `{ name, spec, baseUrl }`) |
-| `monitoring` | Monitoring | `intervalSeconds`, `prometheusUrl`, `services`, `panels` |
+| `monitoring` | Monitoring | `intervalSeconds`, `metricsUrl`, `services`, `panels` |
 
 The file is validated when it is read and re-read when it changes. Problems are reported with
 their path (for example `monitoring.services[2].check.url: Must be an http(s) URL`) in Settings and

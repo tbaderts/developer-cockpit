@@ -115,7 +115,7 @@ Rules every handler follows (architecture policies P-03 … P-05):
 | `CiService`, `GitHubActionsProvider`, `CiTokenStore` | `services/ci/` | GitHub Actions runs, jobs, workflow graphs and logs for the `origin` repository; the encrypted CI token. `CiProvider` is the seam for other providers. |
 | `DockerService`, `DockerFreshness` | `services/` | Containers, stats and logs from the `docker` CLI; image age and staleness against compose build contexts. |
 | `KubernetesService` | `services/KubernetesService.ts` | Contexts, nodes, namespaces, pods, deployments, services and pod logs through `kubectl`. |
-| `MonitorService` | `services/MonitorService.ts` | Health checks (`http`, `spring-actuator`, `tcp`), Prometheus queries and `/metrics` scrapes for the Monitoring view. |
+| `MonitorService` | `services/MonitorService.ts` | Health checks (`http`, `spring-actuator`, `tcp`), PromQL queries for the Monitoring view. |
 | Storyboards | `src/main/storyboards/` | Scan, parse, write, evidence and drift, link index, exports, SVG safety, AI assists. See [06 · Storyboards](06-storyboards.md). |
 | AI | `src/main/ai/` | Provider adapters, the assistant's tool loop, MCP tools, KB chat, encrypted keys, usage. See [05 · AI](05-ai.md). |
 

@@ -16,13 +16,14 @@ const poll = (at: number, checks: ServiceCheck[], panels: MonitorPoll['panels'] 
 
 const monitoring = projectConfigSchema.parse({
   monitoring: {
+    metricsUrl: 'http://localhost:2',
     services: [
-      { name: 'api', check: { kind: 'http', url: 'http://localhost:1/' }, metricsUrl: 'http://localhost:1/metrics' },
+      { name: 'api', check: { kind: 'http', url: 'http://localhost:1/' } },
       { name: 'db', check: { kind: 'tcp', host: 'localhost', port: 5432 } },
     ],
     panels: [
-      { title: 'Events/min', type: 'timeseries', unit: 'perMinute', source: { kind: 'scrape', service: 'api', metric: 'events_total', rate: true } },
-      { title: 'Queue', type: 'timeseries', source: { kind: 'scrape', service: 'api', metric: 'queue' } },
+      { title: 'Events/min', type: 'timeseries', unit: 'perMinute', source: { kind: 'promql', query: 'rate(events[1m]) * 60' } },
+      { title: 'Queue', type: 'timeseries', source: { kind: 'promql', query: 'queue' } },
     ],
   },
 }).monitoring;
@@ -31,13 +32,13 @@ const CONFIG: MonitorConfigResult = { file: '/w/cockpit.yaml', present: true, pr
 
 describe('reducePoll', () => {
   it('statusChange_addsTimelineEntryWithTime', () => {
-    let d: MonitorData = reducePoll(EMPTY_DATA, poll(1000, [check('api', 'UP', 1000), check('db', 'UP', 1000)]), []);
+    let d: MonitorData = reducePoll(EMPTY_DATA, poll(1000, [check('api', 'UP', 1000), check('db', 'UP', 1000)]));
     expect(d.timeline).toEqual([]); // the first poll records no change
 
-    d = reducePoll(d, poll(2000, [check('api', 'DOWN', 2000, { reason: 'timeout after 3000 ms' }), check('db', 'UP', 2000)]), []);
+    d = reducePoll(d, poll(2000, [check('api', 'DOWN', 2000, { reason: 'timeout after 3000 ms' }), check('db', 'UP', 2000)]));
     expect(d.timeline).toEqual([{ service: 'api', from: 'UP', to: 'DOWN', at: 2000, reason: 'timeout after 3000 ms' }]);
 
-    d = reducePoll(d, poll(3000, [check('api', 'UP', 3000), check('db', 'UNKNOWN', 3000)]), []);
+    d = reducePoll(d, poll(3000, [check('api', 'UP', 3000), check('db', 'UNKNOWN', 3000)]));
     expect(d.timeline).toHaveLength(3);
     expect(d.timeline.slice(0, 2).map((e) => `${e.service}:${e.from}->${e.to}@${e.at}`).sort()).toEqual(['api:DOWN->UP@3000', 'db:UP->UNKNOWN@3000']);
     expect(d.timeline[d.timeline.length - 1]).toMatchObject({ service: 'api', to: 'DOWN', at: 2000 });
@@ -45,27 +46,19 @@ describe('reducePoll', () => {
 
   it('historyKeepsLast30Checks', () => {
     let d: MonitorData = EMPTY_DATA;
-    for (let i = 1; i <= 40; i++) d = reducePoll(d, poll(i * 1000, [check('api', i % 2 ? 'UP' : 'DOWN', i * 1000, { latencyMs: i })]), []);
+    for (let i = 1; i <= 40; i++) d = reducePoll(d, poll(i * 1000, [check('api', i % 2 ? 'UP' : 'DOWN', i * 1000, { latencyMs: i })]));
     expect(d.history.api).toHaveLength(HISTORY_LENGTH);
     expect(d.history.api[0]).toEqual({ status: 'UP', latencyMs: 11, at: 11_000 });
     expect(d.history.api.at(-1)).toEqual({ status: 'DOWN', latencyMs: 40, at: 40_000 });
   });
 
-  it('derives a per-minute rate and a series from scraped values', () => {
-    const p = (at: number, events: number, queue: number) =>
-      poll(at, [], [
-        { title: 'Events/min', type: 'timeseries', unit: 'perMinute', ok: true, value: events },
-        { title: 'Queue', type: 'timeseries', unit: 'count', ok: true, value: queue },
-      ]);
-    let d = reducePoll(EMPTY_DATA, p(0, 100, 3), monitoring.panels);
-    expect(d.panels[0].value).toBeNull(); // no baseline yet
-    expect(d.panels[1].series).toEqual([{ t: 0, value: 3 }]);
-    d = reducePoll(d, p(30_000, 130, 5), monitoring.panels);
-    expect(d.panels[0].value).toBe(60);
-    expect(d.panels[0].series).toEqual([{ t: 30_000, value: 60 }]);
-    expect(d.panels[1].series).toEqual([{ t: 0, value: 3 }, { t: 30_000, value: 5 }]);
-    d = reducePoll(d, p(60_000, 10, 5), monitoring.panels); // counter reset
-    expect(d.panels[0].value).toBeNull();
+  it('panel results are kept as the poll returned them', () => {
+    const first = [{ title: 'Queue', type: 'timeseries' as const, unit: 'count' as const, ok: true, series: [{ t: 0, value: 3 }] }];
+    const second = [{ title: 'Queue', type: 'timeseries' as const, unit: 'count' as const, ok: true, series: [{ t: 30_000, value: 5 }] }];
+    let d = reducePoll(EMPTY_DATA, poll(0, [], first));
+    expect(d.panels).toEqual(first);
+    d = reducePoll(d, poll(30_000, [], second));
+    expect(d.panels).toEqual(second);
   });
 });
 

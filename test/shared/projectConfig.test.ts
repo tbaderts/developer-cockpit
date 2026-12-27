@@ -9,7 +9,7 @@ describe('parseProjectConfig', () => {
       `
 project: { name: Acme Shop, description: An online shop }
 monitoring:
-  prometheusUrl: http://localhost:9090
+  metricsUrl: http://localhost:9090
   services:
     - name: api
       check: { kind: http, url: http://localhost:8000/health }
@@ -29,6 +29,7 @@ monitoring:
     expect(r.config.monitoring.intervalSeconds).toBe(10);
     expect(r.config.monitoring.services[0]).toMatchObject({ name: 'api', group: 'Services', check: { kind: 'http', timeoutMs: 3000 } });
     expect(r.config.monitoring.services[1].group).toBe('Data');
+    expect(r.config.monitoring.metricsUrl).toBe('http://localhost:9090');
     expect(r.config.monitoring.panels[0].unit).toBe('count');
     expect(r.config.knowledgeBase.root).toBe('knowledge-base');
   });
@@ -47,7 +48,7 @@ monitoring:
   panels:
     - title: Orders
       type: stat
-      source: { kind: scrape, service: nope, metric: x }
+      source: { kind: promql, query: '' }
 `,
       FILE,
     );
@@ -68,20 +69,42 @@ monitoring:
     - { name: api, check: { kind: http, url: http://localhost:1/ } }
     - { name: api, check: { kind: http, url: http://localhost:2/ } }
   panels:
-    - { title: A, type: stat, source: { kind: scrape, service: api, metric: up } }
-    - { title: B, type: stat, source: { kind: scrape, service: nope, metric: up } }
-    - { title: C, type: stat, source: { kind: promql, query: up } }
+    - { title: A, type: stat, source: { kind: promql, query: up } }
 `,
       FILE,
     );
     expect(r.errors).toEqual(
       expect.arrayContaining([
         { path: 'monitoring.services[1].name', message: 'Duplicate service name "api"' },
-        { path: 'monitoring.panels[0].source.service', message: 'Service "api" has no metricsUrl' },
-        { path: 'monitoring.panels[1].source.service', message: 'Unknown service "nope"' },
-        { path: 'monitoring.panels[2].source', message: 'A promql panel needs monitoring.prometheusUrl' },
+        { path: 'monitoring.panels[0].source', message: 'A promql panel needs monitoring.metricsUrl' },
       ]),
     );
+  });
+
+  it('prometheusUrl_reportedAsRenamed', () => {
+    const r = parseProjectConfig('monitoring:\n  prometheusUrl: http://localhost:9090\n', FILE);
+    expect(r.errors).toEqual([{ path: 'monitoring.prometheusUrl', message: 'prometheusUrl was renamed; use monitoring.metricsUrl' }]);
+    expect(r.config).toEqual(defaultProjectConfig());
+  });
+
+  it('scrapeSourceAndServiceMetricsUrl_reportedAsRemoved', () => {
+    const r = parseProjectConfig(
+      `
+monitoring:
+  metricsUrl: http://localhost:9090
+  services:
+    - { name: api, check: { kind: http, url: http://localhost:1/ }, metricsUrl: http://localhost:1/metrics }
+  panels:
+    - { title: A, type: stat, source: { kind: promql, query: up } }
+    - { title: B, type: stat, source: { kind: scrape, service: api, metric: up } }
+`,
+      FILE,
+    );
+    expect(r.errors).toEqual([
+      { path: 'monitoring.services[0].metricsUrl', message: 'metricsUrl of a service was removed with the scrape source; use a promql panel' },
+      { path: 'monitoring.panels[1].source.kind', message: 'The scrape source was removed; use kind: promql' },
+      { path: 'monitoring.panels[1].source.query', message: expect.stringContaining('expected string') },
+    ]);
   });
 
   it('yamlSyntaxError_reportedWithLine', () => {
@@ -125,7 +148,7 @@ describe('examples/cockpit.yaml (SPEC-0076)', () => {
     const r = parseProjectConfig(text, file);
     expect(r.errors).toEqual([]);
     expect(r.config.monitoring.services.length).toBeGreaterThan(0);
-    expect(r.config.monitoring.panels.map((p) => p.source.kind)).toEqual(expect.arrayContaining(['promql', 'scrape']));
+    expect(r.config.monitoring.panels.map((p) => p.source.kind)).toEqual(expect.arrayContaining(['promql']));
     expect(text).not.toMatch(/(?<![a-z0-9])oms(?![a-z0-9])/i);
   });
 });

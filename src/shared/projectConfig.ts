@@ -37,26 +37,23 @@ const healthCheck = z.discriminatedUnion('kind', [
   }),
 ]);
 
+/** A setting that no longer exists: using it is reported with `message`, not silently ignored. */
+const removed = (message: string) => z.never({ error: message }).optional();
+
 const service = z.object({
   name: z.string().trim().min(1),
   group: z.string().trim().min(1).default('Services'),
   check: healthCheck,
-  metricsUrl: httpUrl.optional(),
+  metricsUrl: removed('metricsUrl of a service was removed with the scrape source; use a promql panel'),
   links: z.array(link).default([]),
 });
 
-const panelSource = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('promql'), query: z.string().trim().min(1) }),
-  z.object({
-    kind: z.literal('scrape'),
-    service: z.string().trim().min(1),
-    metric: z.string().trim().min(1),
-    labels: z.record(z.string(), z.string()).optional(),
-    by: z.string().trim().min(1).optional(),
-    quantile: z.number().gt(0).lt(1).optional(),
-    rate: z.boolean().optional(),
+const panelSource = z.object({
+  kind: z.literal('promql', {
+    error: (issue) => (issue.input === 'scrape' ? 'The scrape source was removed; use kind: promql' : undefined),
   }),
-]);
+  query: z.string().trim().min(1),
+});
 
 export const PANEL_UNITS = ['count', 'ms', 's', 'percent', 'bytes', 'perMinute'] as const;
 
@@ -65,14 +62,16 @@ const panel = z.object({
   type: z.enum(['stat', 'timeseries', 'bars']),
   unit: z.enum(PANEL_UNITS).default('count'),
   source: panelSource,
-  /** For bars from a PromQL source: the label naming each bar. */
+  /** For bars: the label naming each bar. */
   by: z.string().trim().min(1).optional(),
 });
 
 const monitoring = z
   .object({
     intervalSeconds: z.number().int().min(5).max(300).default(10),
-    prometheusUrl: httpUrl.optional(),
+    /** Base URL of the metrics store's PromQL query API (its `/api/v1` is appended). */
+    metricsUrl: httpUrl.optional(),
+    prometheusUrl: removed('prometheusUrl was renamed; use monitoring.metricsUrl'),
     services: z.array(service).default([]),
     panels: z.array(panel).default([]),
   })
@@ -82,15 +81,8 @@ const monitoring = z
       if (names.has(s.name)) ctx.addIssue({ code: 'custom', path: ['services', i, 'name'], message: `Duplicate service name "${s.name}"` });
       names.add(s.name);
     });
-    m.panels.forEach((p, i) => {
-      if (p.source.kind === 'scrape') {
-        const target = m.services.find((s) => s.name === (p.source as { service: string }).service);
-        if (!target) ctx.addIssue({ code: 'custom', path: ['panels', i, 'source', 'service'], message: `Unknown service "${p.source.service}"` });
-        else if (!target.metricsUrl)
-          ctx.addIssue({ code: 'custom', path: ['panels', i, 'source', 'service'], message: `Service "${target.name}" has no metricsUrl` });
-      } else if (!m.prometheusUrl) {
-        ctx.addIssue({ code: 'custom', path: ['panels', i, 'source'], message: 'A promql panel needs monitoring.prometheusUrl' });
-      }
+    m.panels.forEach((_, i) => {
+      if (!m.metricsUrl) ctx.addIssue({ code: 'custom', path: ['panels', i, 'source'], message: 'A promql panel needs monitoring.metricsUrl' });
     });
   });
 

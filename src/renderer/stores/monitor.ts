@@ -1,13 +1,10 @@
 import { create } from 'zustand';
-import type { PanelConfig } from '@shared/projectConfig';
-import type { MonitorConfigResult, MonitorPoll, PanelPoint, PanelResult, ServiceStatus } from '@shared/types/monitor';
+import type { MonitorConfigResult, MonitorPoll, PanelResult, ServiceStatus } from '@shared/types/monitor';
 
 /** Checks kept per service for the sparkline and the history strip. */
 export const HISTORY_LENGTH = 30;
 /** Status changes kept in the timeline. */
 export const TIMELINE_LENGTH = 50;
-/** Points kept per scrape timeseries panel. */
-export const SERIES_LENGTH = 30;
 
 export interface HistoryEntry {
   status: ServiceStatus;
@@ -23,18 +20,12 @@ export interface TimelineEntry {
   reason?: string;
 }
 
-/** What the view shows for one panel: the latest result, with values derived across polls. */
-export interface PanelView extends PanelResult {
-  /** For a scrape `rate` panel: the previous raw counter value and its time. */
-  previous?: { value: number; at: number };
-}
-
 /** The part of the state a poll changes; `reducePoll` computes it, so it is testable without timers. */
 export interface MonitorData {
   poll: MonitorPoll | null;
   history: Record<string, HistoryEntry[]>;
   timeline: TimelineEntry[];
-  panels: PanelView[];
+  panels: PanelResult[];
 }
 
 export const EMPTY_DATA: MonitorData = { poll: null, history: {}, timeline: [], panels: [] };
@@ -43,10 +34,9 @@ const push = <T>(list: T[] | undefined, item: T, max: number): T[] => [...(list 
 
 /**
  * Folds one poll into the data: appends each check to its service's history, records status
- * changes (none on a service's first check), and derives scrape rates and scrape timeseries from
- * successive values.
+ * changes (none on a service's first check), and takes the panel results as they are.
  */
-export function reducePoll(prev: MonitorData, poll: MonitorPoll, panelConfigs: PanelConfig[]): MonitorData {
+export function reducePoll(prev: MonitorData, poll: MonitorPoll): MonitorData {
   const history: Record<string, HistoryEntry[]> = {};
   const changes: TimelineEntry[] = [];
   for (const c of poll.checks) {
@@ -58,37 +48,11 @@ export function reducePoll(prev: MonitorData, poll: MonitorPoll, panelConfigs: P
     history[c.name] = push(before, { status: c.status, latencyMs: c.latencyMs, at: c.checkedAt }, HISTORY_LENGTH);
   }
 
-  const panels = poll.panels.map((result, i): PanelView => {
-    const cfg = panelConfigs[i];
-    const old = prev.panels[i];
-    const scrape = cfg?.source.kind === 'scrape' ? cfg.source : null;
-    if (!scrape || !result.ok) return result;
-
-    let value = result.value ?? null;
-    let previous: PanelView['previous'];
-    if (scrape.rate) {
-      // A counter: the per-minute increase since the previous poll; a reset (decrease) restarts it.
-      const raw = result.value;
-      if (typeof raw === 'number') {
-        previous = { value: raw, at: poll.at };
-        const p = old?.previous;
-        value = p && raw >= p.value && poll.at > p.at ? ((raw - p.value) / (poll.at - p.at)) * 60_000 : null;
-      } else {
-        value = null;
-      }
-    }
-    if (cfg.type === 'timeseries') {
-      const series: PanelPoint[] = value === null ? (old?.series ?? []) : push(old?.series, { t: poll.at, value }, SERIES_LENGTH);
-      return { ...result, value, series, ...(previous ? { previous } : {}) };
-    }
-    return { ...result, value, ...(previous ? { previous } : {}) };
-  });
-
   return {
     poll,
     history,
     timeline: [...changes.reverse(), ...prev.timeline].slice(0, TIMELINE_LENGTH),
-    panels,
+    panels: poll.panels,
   };
 }
 
@@ -173,7 +137,7 @@ export const useMonitorStore = create<MonitorState>((set, get) => {
         // The main process polls the current cockpit.yaml; when that no longer matches the config
         // on screen (the file was edited), re-read it first so tiles and panels line up again.
         if (!matchesConfig(poll, get().config)) await get().loadConfig();
-        const data = reducePoll(get(), poll, get().config?.monitoring.panels ?? []);
+        const data = reducePoll(get(), poll);
         set({ ...data, refreshing: false, connectionLost: false, error: null, lastUpdated: poll.at });
       } catch (e) {
         const message = e instanceof Error ? e.message : 'The poll failed.';

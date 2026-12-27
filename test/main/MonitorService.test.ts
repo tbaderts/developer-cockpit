@@ -7,7 +7,7 @@ import { projectConfigSchema, type MonitoringConfig } from '../../src/shared/pro
 
 type Handler = (req: { url: string }, res: http.ServerResponse) => void;
 
-/** A stand-in for a monitored service or a Prometheus API on an ephemeral port. */
+/** A stand-in for a monitored service or a metrics query API on an ephemeral port. */
 async function stub(respond: Handler) {
   const server = http.createServer((req, res) => respond({ url: req.url! }, res));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -137,26 +137,26 @@ describe('MonitorService', () => {
   describe('panels', () => {
     it('promqlStatBarsAndRange_fromStubbedApi', async () => {
       const seen: string[] = [];
-      const prom = await stub((req, res) => {
+      const api = await stub((req, res) => {
         seen.push(req.url);
         const u = new URL(req.url, 'http://x');
         const q = u.searchParams.get('query');
-        if (u.pathname === '/prometheus/api/v1/query' && q === 'sum(up)') {
+        if (u.pathname === '/metrics-store/api/v1/query' && q === 'sum(up)') {
           json(res, 200, { status: 'success', data: { resultType: 'vector', result: [{ metric: {}, value: [1, '7'] }] } });
-        } else if (u.pathname === '/prometheus/api/v1/query' && q === 'sum by (state) (jobs)') {
+        } else if (u.pathname === '/metrics-store/api/v1/query' && q === 'sum by (state) (jobs)') {
           json(res, 200, {
             status: 'success',
             data: { resultType: 'vector', result: [{ metric: { state: 'queued' }, value: [1, '4'] }, { metric: { state: 'running' }, value: [1, '2'] }] },
           });
-        } else if (u.pathname === '/prometheus/api/v1/query_range') {
+        } else if (u.pathname === '/metrics-store/api/v1/query_range') {
           json(res, 200, { status: 'success', data: { resultType: 'matrix', result: [{ metric: {}, values: [[100, '1'], [130, '3']] }] } });
         } else {
           json(res, 400, { status: 'error', errorType: 'bad_data', error: 'parse error' });
         }
       });
-      cleanups.push(prom.close);
+      cleanups.push(api.close);
       const m = monitoring({
-        prometheusUrl: `${prom.base}/prometheus`,
+        metricsUrl: `${api.base}/metrics-store`,
         panels: [
           { title: 'Up', type: 'stat', source: { kind: 'promql', query: 'sum(up)' } },
           { title: 'Jobs', type: 'bars', by: 'state', source: { kind: 'promql', query: 'sum by (state) (jobs)' } },
@@ -174,60 +174,37 @@ describe('MonitorService', () => {
       expect(range.get('step')).toBe('30');
     });
 
-    it('scrapePanels_sumGroupQuantile', async () => {
-      let scrapes = 0;
-      const app = await stub((req, res) => {
-        if (req.url === '/metrics') {
-          scrapes++;
-          text(res, 200, 'jobs{state="queued"} 4\njobs{state="running"} 2\nlat_bucket{le="1"} 50\nlat_bucket{le="2"} 100\nlat_bucket{le="+Inf"} 100\n');
-        } else json(res, 200, { status: 'UP' });
-      });
-      cleanups.push(app.close);
-      const m = monitoring({
-        services: [{ name: 'app', check: { kind: 'http', url: `${app.base}/health` }, metricsUrl: `${app.base}/metrics` }],
-        panels: [
-          { title: 'Jobs', type: 'stat', source: { kind: 'scrape', service: 'app', metric: 'jobs' } },
-          { title: 'Queued', type: 'stat', source: { kind: 'scrape', service: 'app', metric: 'jobs', labels: { state: 'queued' } } },
-          { title: 'By state', type: 'bars', source: { kind: 'scrape', service: 'app', metric: 'jobs', by: 'state' } },
-          { title: 'p50', type: 'stat', unit: 's', source: { kind: 'scrape', service: 'app', metric: 'lat', quantile: 0.5 } },
-          { title: 'Missing', type: 'stat', source: { kind: 'scrape', service: 'app', metric: 'nope' } },
-        ],
-      });
-      const { panels } = await svc().poll(m);
-      expect(panels.map((p) => (p.bars ? p.bars : p.value))).toEqual([6, 4, [{ label: 'queued', value: 4 }, { label: 'running', value: 2 }], 1, null]);
-      expect(panels.every((p) => p.ok)).toBe(true);
-      expect(scrapes).toBe(1); // one scrape per service per poll
-    });
-
-    it('failingPanelSource_errorOnlyOnThatPanel', async () => {
+    it('unreachableQueryApi_errorOnEachPanel_checksStillReturned', async () => {
       const port = await closedPort();
-      const app = await stub((_req, res) => text(res, 200, 'jobs 3\n'));
+      const app = await stub((_req, res) => json(res, 200, { status: 'UP' }));
       cleanups.push(app.close);
       const m = monitoring({
-        prometheusUrl: `http://127.0.0.1:${port}`,
-        services: [
-          { name: 'app', check: { kind: 'http', url: `${app.base}/` }, metricsUrl: `${app.base}/metrics` },
-          { name: 'dead', check: { kind: 'http', url: `http://127.0.0.1:${port}/` }, metricsUrl: `http://127.0.0.1:${port}/metrics` },
-        ],
+        metricsUrl: `http://127.0.0.1:${port}`,
+        services: [{ name: 'app', check: { kind: 'http', url: `${app.base}/` } }],
         panels: [
-          { title: 'Good', type: 'stat', source: { kind: 'scrape', service: 'app', metric: 'jobs' } },
-          { title: 'Dead scrape', type: 'stat', source: { kind: 'scrape', service: 'dead', metric: 'jobs' } },
-          { title: 'Dead prometheus', type: 'stat', source: { kind: 'promql', query: 'up' } },
+          { title: 'A', type: 'stat', source: { kind: 'promql', query: 'up' } },
+          { title: 'B', type: 'timeseries', source: { kind: 'promql', query: 'up' } },
         ],
       });
-      const { panels } = await svc().poll(m);
-      expect(panels[0]).toMatchObject({ ok: true, value: 3 });
-      expect(panels[1].ok).toBe(false);
-      expect(panels[1].error).toMatch(new RegExp(`^http://127.0.0.1:${port}/metrics: not reachable`));
-      expect(panels[2].ok).toBe(false);
-      expect(panels[2].error).toMatch(new RegExp(`^http://127.0.0.1:${port}: not reachable`));
-      expect(logs.at(-1)).toMatch(/panels=3 failed=2/);
+      const { checks, panels } = await svc().poll(m);
+      expect(checks.map((c) => c.status)).toEqual(['UP']);
+      expect(panels.map((p) => p.ok)).toEqual([false, false]);
+      for (const p of panels) expect(p.error).toMatch(new RegExp(`^http://127.0.0.1:${port}: not reachable`));
+      expect(logs.at(-1)).toMatch(/up=1 panels=2 failed=2/);
     });
 
-    it('a promql panel without prometheusUrl fails on its own', async () => {
+    it('an answer that is not JSON fails that panel with the URL and status', async () => {
+      const api = await stub((_req, res) => text(res, 502, '<html>bad gateway</html>'));
+      cleanups.push(api.close);
+      const m = monitoring({ metricsUrl: api.base, panels: [{ title: 'X', type: 'stat', source: { kind: 'promql', query: 'up' } }] });
+      const { panels } = await svc().poll(m);
+      expect(panels[0]).toMatchObject({ ok: false, error: `${api.base}: HTTP 502, not a metrics query API answer` });
+    });
+
+    it('a promql panel without metricsUrl fails on its own', async () => {
       const m = { intervalSeconds: 10, services: [], panels: [{ title: 'X', type: 'stat' as const, unit: 'count' as const, source: { kind: 'promql' as const, query: 'up' } }] };
       const r = await svc().queryPanel(m.panels[0], m);
-      expect(r).toMatchObject({ ok: false, error: 'No monitoring.prometheusUrl configured' });
+      expect(r).toMatchObject({ ok: false, error: 'No monitoring.metricsUrl configured' });
     });
   });
 });

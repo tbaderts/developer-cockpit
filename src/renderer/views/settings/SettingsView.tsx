@@ -42,6 +42,12 @@ export function SettingsView() {
     setDraft(config);
   }, [config]);
 
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
   const updateGeneral = (patch: Partial<CockpitConfig['general']>) => {
     setDraft((d) => ({ ...d, general: { ...d.general, ...patch } }));
   };
@@ -80,7 +86,6 @@ export function SettingsView() {
     setDraft(toSave);
     await saveConfig(toSave);
     setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
   };
 
   const handleReset = () => {
@@ -373,7 +378,7 @@ export function SettingsView() {
               </div>
               <Separator />
               <p className="text-xs text-muted-foreground">
-                Monitoring targets, Prometheus and Grafana links are set per project in cockpit.yaml (<code>monitoring</code>, <code>links</code>).
+                Monitoring targets, the metrics query API and links are set per project in cockpit.yaml (<code>monitoring</code>, <code>links</code>).
               </p>
               <div className="space-y-2">
                 <Label htmlFor="apiTemplateSources">API Explorer template files</Label>

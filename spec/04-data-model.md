@@ -50,9 +50,9 @@ is a complete, commented example.
 | `apiExplorer.templateSources` | `[]` | `.http` template files. |
 | `apiExplorer.apis` | `[]` | `{ name, spec, baseUrl }`: the OpenAPI specs the API Explorer lists. |
 | `monitoring.intervalSeconds` | `10` | Poll interval, 5–300 s. |
-| `monitoring.prometheusUrl` | none | Any Prometheus-compatible HTTP API; required by `promql` panels. |
-| `monitoring.services` | `[]` | `{ name, group?, check, metricsUrl?, links? }`; `check` is `http` or `spring-actuator` with `url`, or `tcp` with `host` and `port`, each with an optional `timeoutMs` (100–30 000, default 3000). Names must be unique. |
-| `monitoring.panels` | `[]` | `{ title, type: stat \| timeseries \| bars, unit?, source, by? }`; `source` is `{ kind: promql, query }` or `{ kind: scrape, service, metric, labels?, by?, quantile?, rate? }`. A scrape panel needs a service with a `metricsUrl`. |
+| `monitoring.metricsUrl` | none | Base URL of a PromQL query API (`/api/v1` is appended); required by panels. |
+| `monitoring.services` | `[]` | `{ name, group?, check, links? }`; `check` is `http` or `spring-actuator` with `url`, or `tcp` with `host` and `port`, each with an optional `timeoutMs` (100–30 000, default 3000). Names must be unique. |
+| `monitoring.panels` | `[]` | `{ title, type: stat \| timeseries \| bars, unit?, source, by? }`; `source` is `{ kind: promql, query }`. |
 
 **Validation.** `ProjectConfigService` reads the file when it is first needed and again whenever
 its modification time or size changes. An invalid entry is reported with its path (for example

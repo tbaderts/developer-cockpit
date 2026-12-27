@@ -42,10 +42,10 @@ export interface PanelResult {
   unit: PanelUnit;
   ok: boolean;
   error?: string;
-  /** stat (and scrape timeseries, which the renderer accumulates): null when there is no data. */
+  /** stat: null when there is no data. */
   value?: number | null;
   bars?: PanelBar[];
-  /** timeseries from PromQL: the points of the range query. */
+  /** timeseries: the points of the range query. */
   series?: PanelPoint[];
 }
 

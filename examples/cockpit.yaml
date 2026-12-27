@@ -47,12 +47,11 @@ apiExplorer:
 
 monitoring:
   intervalSeconds: 10
-  prometheusUrl: http://localhost:9090       # any Prometheus-compatible HTTP API (Prometheus, Mimir, …)
+  metricsUrl: http://localhost:9090          # the metrics store's PromQL query API (/api/v1 is appended)
   services:
     - name: api
       group: Application
       check: { kind: http, url: "http://localhost:8000/health" }
-      metricsUrl: http://localhost:8000/metrics
       links:
         - { label: Docs, url: "http://localhost:8000/docs" }
     - name: web
@@ -74,7 +73,6 @@ monitoring:
       type: stat
       unit: s
       source: { kind: promql, query: "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))" }
-    # Read straight from the service's /metrics, without a Prometheus server.
     - title: Open baskets
       type: stat
-      source: { kind: scrape, service: api, metric: shop_baskets_open }
+      source: { kind: promql, query: "sum(shop_baskets_open)" }

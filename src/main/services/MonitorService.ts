@@ -1,11 +1,10 @@
 import * as net from 'net';
 import type { MonitoredService, MonitoringConfig, PanelConfig } from '../../shared/projectConfig';
 import type { MonitorPoll, PanelResult, ServiceCheck, ServiceStatus } from '../../shared/types/monitor';
-import { groupBy, histogramQuantile, parsePrometheusText, sumMatching, type Sample } from '../../shared/prometheusParser';
 
-/** Response cap for health bodies, scrapes and Prometheus answers. */
+/** Response cap for health bodies and query answers. */
 const MAX_BODY_CHARS = 5 * 1024 * 1024;
-/** Timeout for scrapes and Prometheus API calls (health checks use their own `timeoutMs`). */
+/** Timeout for query API calls (health checks use their own `timeoutMs`). */
 export const QUERY_TIMEOUT_MS = 5_000;
 /** The window and step of a timeseries panel's range query. */
 export const RANGE_MINUTES = 15;
@@ -29,8 +28,7 @@ export interface MonitorServiceOptions {
  *   OUT_OF_SERVICE are DOWN, anything else is UNKNOWN. Components are reported.
  * - `tcp`: UP when the port accepts a connection.
  *
- * Panels read a Prometheus-compatible HTTP API (`promql`) or a service's Prometheus text endpoint
- * (`scrape`, fetched once per poll however many panels use it).
+ * Panels read the PromQL query API at `monitoring.metricsUrl`.
  */
 export class MonitorService {
   private fetchImpl: typeof fetch;
@@ -48,10 +46,9 @@ export class MonitorService {
   /** All checks and panels in parallel; one log line per poll. */
   async poll(monitoring: MonitoringConfig): Promise<MonitorPoll> {
     const started = performance.now();
-    const scrapes = new Map<string, Promise<Sample[] | string>>();
     const [checks, panels] = await Promise.all([
       Promise.all(monitoring.services.map((s) => this.checkService(s))),
-      Promise.all(monitoring.panels.map((p) => this.queryPanel(p, monitoring, scrapes))),
+      Promise.all(monitoring.panels.map((p) => this.queryPanel(p, monitoring))),
     ]);
     const up = checks.filter((c) => c.status === 'UP').length;
     const failed = panels.filter((p) => !p.ok).length;
@@ -87,37 +84,13 @@ export class MonitorService {
     return done(...actuatorStatus(r.status, r.body));
   }
 
-  async queryPanel(panel: PanelConfig, monitoring: MonitoringConfig, scrapes = new Map<string, Promise<Sample[] | string>>()): Promise<PanelResult> {
+  async queryPanel(panel: PanelConfig, monitoring: MonitoringConfig): Promise<PanelResult> {
     const base: PanelResult = { title: panel.title, type: panel.type, unit: panel.unit, ok: false };
     const fail = (error: string): PanelResult => ({ ...base, error });
     const source = panel.source;
 
-    if (source.kind === 'scrape') {
-      const service = monitoring.services.find((s) => s.name === source.service);
-      if (!service?.metricsUrl) return fail(`No metrics endpoint for service "${source.service}"`);
-      const url = service.metricsUrl;
-      if (!scrapes.has(url)) {
-        scrapes.set(
-          url,
-          this.get(url, this.queryTimeoutMs, 'text/plain').then((r) =>
-            r.error !== undefined ? `${url}: ${r.error}` : r.status >= 400 ? `${url}: HTTP ${r.status}` : parsePrometheusText(r.body),
-          ),
-        );
-      }
-      const samples = await scrapes.get(url)!;
-      if (typeof samples === 'string') return fail(samples);
-      if (panel.type === 'bars') {
-        return { ...base, ok: true, bars: groupBy(samples, source.metric, source.by ?? panel.by ?? '', source.labels) };
-      }
-      const value =
-        source.quantile !== undefined
-          ? histogramQuantile(samples, source.metric, source.quantile, source.labels)
-          : sumMatching(samples, source.metric, source.labels);
-      return { ...base, ok: true, value };
-    }
-
-    if (!monitoring.prometheusUrl) return fail('No monitoring.prometheusUrl configured');
-    const api = `${monitoring.prometheusUrl.replace(/\/+$/, '')}/api/v1`;
+    if (!monitoring.metricsUrl) return fail('No monitoring.metricsUrl configured');
+    const api = `${monitoring.metricsUrl.replace(/\/+$/, '')}/api/v1`;
     let url: string;
     if (panel.type === 'timeseries') {
       const end = Math.floor(this.now() / 1000);
@@ -127,12 +100,12 @@ export class MonitorService {
       url = `${api}/query?${new URLSearchParams({ query: source.query })}`;
     }
     const r = await this.get(url, this.queryTimeoutMs, 'application/json');
-    if (r.error !== undefined) return fail(`${monitoring.prometheusUrl}: ${r.error}`);
-    let body: PromResponse;
+    if (r.error !== undefined) return fail(`${monitoring.metricsUrl}: ${r.error}`);
+    let body: QueryResponse;
     try {
-      body = JSON.parse(r.body ?? '') as PromResponse;
+      body = JSON.parse(r.body ?? '') as QueryResponse;
     } catch {
-      return fail(`${monitoring.prometheusUrl}: HTTP ${r.status}, not a Prometheus API answer`);
+      return fail(`${monitoring.metricsUrl}: HTTP ${r.status}, not a metrics query API answer`);
     }
     if (body.status !== 'success' || !body.data) return fail(`Query failed: ${body.error ?? `HTTP ${r.status}`}`);
     const result = Array.isArray(body.data.result) ? body.data.result : [];
@@ -166,15 +139,15 @@ export class MonitorService {
   }
 }
 
-interface PromSeries {
+interface QuerySeries {
   metric?: Record<string, string>;
   value?: [number, string];
   values?: [number, string][];
 }
-interface PromResponse {
+interface QueryResponse {
   status?: string;
   error?: string;
-  data?: { resultType?: string; result?: PromSeries[] };
+  data?: { resultType?: string; result?: QuerySeries[] };
 }
 
 function actuatorStatus(status: number, body: string | null): [ServiceStatus, Partial<ServiceCheck>] {

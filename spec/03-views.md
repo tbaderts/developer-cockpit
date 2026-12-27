@@ -471,14 +471,9 @@ change. History is kept in memory for the session (it survives switching views, 
 Grafana for long-term history.
 
 Panels show metrics as a single value (`stat`), a line over time (`timeseries`) or one bar per
-label value (`bars`), in the units `count`, `ms`, `s`, `percent`, `bytes` or `perMinute`. A panel
-reads either:
-
-- `source: { kind: promql, query }` from `monitoring.prometheusUrl` (Prometheus, Mimir or any
-  compatible API); a timeseries panel covers the last 15 minutes; or
-- `source: { kind: scrape, service, metric, labels?, by?, quantile?, rate? }` from a service's
-  `metricsUrl` (Prometheus text format), fetched once per poll. `quantile` reads a histogram's
-  `_bucket` series; `rate` turns a counter into a per-minute rate.
+label value (`bars`), in the units `count`, `ms`, `s`, `percent`, `bytes` or `perMinute`. Every
+panel has `source: { kind: promql, query }` and reads the metrics store's PromQL query API at
+`monitoring.metricsUrl`, for example Mimir; a timeseries panel covers the last 15 minutes.
 
 A panel whose source fails shows its error; the others are unaffected. All requests are made by the
 main process, only to the URLs in the file.
