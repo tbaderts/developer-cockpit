@@ -179,7 +179,7 @@ describe('MonitorService', () => {
       const app = await stub((_req, res) => json(res, 200, { status: 'UP' }));
       cleanups.push(app.close);
       const m = monitoring({
-        metricsUrl: `http://127.0.0.1:${port}`,
+        metricsUrl: `http://127.0.0.1:${port}/metrics-store`,
         services: [{ name: 'app', check: { kind: 'http', url: `${app.base}/` } }],
         panels: [
           { title: 'A', type: 'stat', source: { kind: 'promql', query: 'up' } },
@@ -189,16 +189,16 @@ describe('MonitorService', () => {
       const { checks, panels } = await svc().poll(m);
       expect(checks.map((c) => c.status)).toEqual(['UP']);
       expect(panels.map((p) => p.ok)).toEqual([false, false]);
-      for (const p of panels) expect(p.error).toMatch(new RegExp(`^http://127.0.0.1:${port}: not reachable`));
+      for (const p of panels) expect(p.error).toMatch(new RegExp(`^metrics store 127\\.0\\.0\\.1:${port}: not reachable`));
       expect(logs.at(-1)).toMatch(/up=1 panels=2 failed=2/);
     });
 
-    it('an answer that is not JSON fails that panel with the URL and status', async () => {
+    it('an answer that is not JSON fails that panel with the host and status', async () => {
       const api = await stub((_req, res) => text(res, 502, '<html>bad gateway</html>'));
       cleanups.push(api.close);
-      const m = monitoring({ metricsUrl: api.base, panels: [{ title: 'X', type: 'stat', source: { kind: 'promql', query: 'up' } }] });
+      const m = monitoring({ metricsUrl: `${api.base}/metrics-store`, panels: [{ title: 'X', type: 'stat', source: { kind: 'promql', query: 'up' } }] });
       const { panels } = await svc().poll(m);
-      expect(panels[0]).toMatchObject({ ok: false, error: `${api.base}: HTTP 502, not a metrics query API answer` });
+      expect(panels[0]).toMatchObject({ ok: false, error: `metrics store ${new URL(api.base).host}: HTTP 502, not a metrics query API answer` });
     });
 
     it('a promql panel without metricsUrl fails on its own', async () => {

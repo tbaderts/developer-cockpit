@@ -90,6 +90,8 @@ export class MonitorService {
     const source = panel.source;
 
     if (!monitoring.metricsUrl) return fail('No monitoring.metricsUrl configured');
+    // Errors name the host only: the path is the store's own and says nothing about the fault.
+    const store = `metrics store ${new URL(monitoring.metricsUrl).host}`;
     const api = `${monitoring.metricsUrl.replace(/\/+$/, '')}/api/v1`;
     let url: string;
     if (panel.type === 'timeseries') {
@@ -100,12 +102,12 @@ export class MonitorService {
       url = `${api}/query?${new URLSearchParams({ query: source.query })}`;
     }
     const r = await this.get(url, this.queryTimeoutMs, 'application/json');
-    if (r.error !== undefined) return fail(`${monitoring.metricsUrl}: ${r.error}`);
+    if (r.error !== undefined) return fail(`${store}: ${r.error}`);
     let body: QueryResponse;
     try {
       body = JSON.parse(r.body ?? '') as QueryResponse;
     } catch {
-      return fail(`${monitoring.metricsUrl}: HTTP ${r.status}, not a metrics query API answer`);
+      return fail(`${store}: HTTP ${r.status}, not a metrics query API answer`);
     }
     if (body.status !== 'success' || !body.data) return fail(`Query failed: ${body.error ?? `HTTP ${r.status}`}`);
     const result = Array.isArray(body.data.result) ? body.data.result : [];
