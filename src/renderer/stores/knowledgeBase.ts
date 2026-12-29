@@ -18,6 +18,8 @@ interface KnowledgeBaseState {
   typeGroups: KbTypeGroup[];
 
   loadCategories: () => Promise<void>;
+  /** Re-reads what is on screen after a change on disk, without the loading state (it would lose the scroll position). */
+  refresh: () => Promise<void>;
   loadDocuments: (category: string) => Promise<void>;
   setTreeView: (view: KbTreeView) => void;
   loadTypeGroups: () => Promise<void>;
@@ -26,7 +28,7 @@ interface KnowledgeBaseState {
   clearSearch: () => void;
 }
 
-export const useKnowledgeBaseStore = create<KnowledgeBaseState>((set) => ({
+export const useKnowledgeBaseStore = create<KnowledgeBaseState>((set, get) => ({
   categories: [],
   bases: [],
   documents: [],
@@ -48,6 +50,23 @@ export const useKnowledgeBaseStore = create<KnowledgeBaseState>((set) => ({
     } catch {
       set({ loading: false });
     }
+  },
+
+  refresh: async () => {
+    const { selectedDocument: open, searchQuery } = get();
+    try {
+      const [categories, bases, doc] = await Promise.all([
+        window.cockpit.kb.getCategories(),
+        window.cockpit.kb.getBases().catch(() => []),
+        open ? window.cockpit.kb.getDocument(open.path) : null,
+      ]);
+      set({ categories, bases });
+      // A deleted or moved document closes; one picked meanwhile stays.
+      if (open && get().selectedDocument === open) set({ selectedDocument: doc ?? null });
+    } catch {
+      return; // keep what is shown
+    }
+    if (searchQuery.trim() && get().searchQuery === searchQuery) await get().search(searchQuery);
   },
 
   loadDocuments: async (category: string) => {

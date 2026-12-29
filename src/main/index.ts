@@ -7,7 +7,7 @@ import { WatcherService } from './services/WatcherService';
 import { windowBroadcast } from './windowBroadcast';
 import { registerConfigIpc } from './ipc/config.ipc';
 import { registerShellIpc } from './ipc/shell.ipc';
-import { registerKbIpc, resetKbIpc } from './ipc/kb.ipc';
+import { registerKbIpc, rescanKbIpc, resetKbIpc } from './ipc/kb.ipc';
 import { registerFsIpc, resetFsIpc } from './ipc/fs.ipc';
 import { registerRequirementsIpc, resetRequirementsIpc } from './ipc/requirements.ipc';
 import { registerGitIpc, resetGitIpc } from './ipc/git.ipc';
@@ -25,6 +25,7 @@ import { registerMonitorIpc } from './ipc/monitor.ipc';
 import { PROJECT_CONFIG_FILE } from '../shared/projectConfig';
 import { setKbBundlePrefix } from '../shared/kbPath';
 import { KbService } from './services/KbService';
+import { kbLiveRefresh } from './services/KbLiveRefresh';
 import { AiUsageTracker } from './ai/AiUsageTracker';
 import { KeyStore, electronKeyCrypto } from './ai/KeyStore';
 import { migrateAiKeys } from './ai/keyMigration';
@@ -226,6 +227,14 @@ function registerAllIpc(): void {
     },
   });
   watcherService.onPath((filePath, kind) => storyboards.onWatcherPath(filePath, kind));
+  // The Knowledge Base view and the assistant each hold a scanned copy; both follow the disk.
+  watcherService.onPath(kbLiveRefresh({
+    roots: () => [configService.getKnowledgeBasePath(), ...configService.getAdditionalKnowledgeRoots().map((r) => r.path)],
+    rescan: async () => {
+      await Promise.all([rescanKbIpc(), aiKb?.scan()]);
+    },
+    events,
+  }));
   // An edited cockpit.yaml applies at once: the Help menu and the KB citation prefix follow it (the
   // views read the file per call). Watched folders apply on the next start.
   watcherService.onPath((filePath) => {

@@ -301,6 +301,9 @@ Browse, search, check and chat with the project's Markdown knowledge base: `cock
 - **Centre**: **Document**, **Chat** or **Health**, one at a time, so each gets the full width.
 - **Right**: the open document's table of contents.
 
+The tree, the search and the open document follow changes on disk within about a second, for every
+root. An open document that is deleted or moved closes.
+
 ### Tree
 
 A **Folders / Types** toggle above the tree switches how it browses:

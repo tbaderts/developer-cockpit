@@ -30,6 +30,7 @@ const EXAMPLES: CockpitEvent[] = [
   event('file:deleted', { path: '/ws/a.md', kind: 'unlink' }),
   event('specs:tickets-changed', { path: '/ws/specs/changes/X-1' }),
   event('storyboards:changed', { reason: 'external' }),
+  event('kb:changed', {}),
   event('ai:message', { runId: 'r', type: 'message', text: 'hello' }),
   event('ai:tool-call', { runId: 'r', type: 'tool-call', name: 'search', input: { q: ['a', 1, null] } }),
   event('ai:tool-result', { runId: 'r', type: 'tool-result', output: 'x' }),

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useKnowledgeBaseStore } from '@/stores/knowledgeBase';
+import { useEventBus } from '@/hooks/useEventBus';
 import { KbTree } from './KbTree';
 import { DocumentViewer } from './DocumentViewer';
 import { TableOfContents } from './TableOfContents';
@@ -21,15 +22,17 @@ const VIEWS: { id: CentreView; label: string; icon: typeof FileText }[] = [
 ];
 
 export function KnowledgeBaseView() {
-  const { categories, bases, selectedDocument, loading, loadCategories, selectDocument } = useKnowledgeBaseStore();
+  const { categories, bases, selectedDocument, loading, loadCategories, refresh, selectDocument } = useKnowledgeBaseStore();
   const [tocHeadings, setTocHeadings] = useState<{ level: number; text: string; id: string }[]>([]);
   // One pane at a time, so the chat and the health panel get the full width. The chat keeps its
   // conversation in its store, so switching away and back loses nothing.
   const [view, setView] = useState<CentreView>('document');
 
   useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+    // The store outlives the view: what it still holds may have changed on disk while the view was closed.
+    void (useKnowledgeBaseStore.getState().categories.length > 0 ? refresh() : loadCategories());
+  }, [loadCategories, refresh]);
+  useEventBus('kb:changed', refresh);
 
   /** Picking a document in the tree, the search, a chat source or a finding shows it. */
   const openDocument = (path: string) => {

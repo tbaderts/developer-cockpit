@@ -28,10 +28,16 @@ function CategoryNode({ category, onSelect }: { category: KbCategory; onSelect: 
   const [documents, setDocuments] = useState<KbDocument[]>([]);
 
   useEffect(() => {
-    if (expanded && documents.length === 0) {
-      window.cockpit.kb.getDocuments(category.id ?? category.name).then(setDocuments).catch(() => {});
-    }
-  }, [expanded, category.id, category.name, documents.length]);
+    if (!expanded) return;
+    let current = true;
+    window.cockpit.kb.getDocuments(category.id ?? category.name).then((docs) => {
+      if (current) setDocuments(docs);
+    }).catch(() => {});
+    return () => {
+      current = false;
+    };
+    // `category` is a new object after every reload of the tree, so an open folder lists its documents again.
+  }, [expanded, category]);
 
   return (
     <div>

@@ -107,6 +107,7 @@ Rules every handler follows (architecture policies P-03 … P-05):
 | `TicketFoldersWatcher` | `services/TicketFoldersWatcher.ts` | Watches `specs/changes` and `specs/archive` for `WatcherService` without locking them: one recursive handle on `specs` on Windows and macOS, chokidar elsewhere. Waits for `specs` when it does not exist, and reopens after a failure. |
 | `SpecTicketsService`, `SpecCli` | `services/` | Lists and reads tickets through `spec list/status/gate --json`, runs workflow actions, saves stage documents and ticks tasks with conflict checks. |
 | `KbService`, `OkfCli` | `services/` | Scans the knowledge base and additional roots, builds the folder and type trees, searches with Fuse.js; runs the project's knowledge-base checker. |
+| `kbLiveRefresh` | `services/KbLiveRefresh.ts` | Rescans the Knowledge Base view's and the assistant's copies of the knowledge base when their files change on disk, then sends `kb:changed`. |
 | `RequirementsService` | `services/RequirementsService.ts` | Reads capabilities, use cases, actors and requirements from the folders in `kbLayout.ts`. |
 | `SpecsService`, `CodeGenService` | `services/` | Contract files under `specs.openApiPaths` / `specs.avroPaths`: list, validate, save, parse the domain model; run the project's `codegen` commands. |
 | `ApiCatalogService`, `ApiTemplateService`, `ApiHistoryService`, `HttpRequestService` | `services/` | API Explorer: operations and schemas from `apiExplorer.apis`, `.http` templates, request history, sending requests. |
@@ -135,10 +136,11 @@ dispatches to subscribers (`useEventBus`).
 | `file:changed`, `file:created`, `file:deleted` | `WatcherService` | A watched file changed (debounced 300 ms per path). |
 | `specs:tickets-changed` | `WatcherService` | Anything under `specs/changes` or `specs/archive` changed, except the logs of a verify run (`evidence/*.log`); one event per burst. |
 | `storyboards:changed` | storyboards | A storyboard root changed, or its configuration did. |
+| `kb:changed` | `kbLiveRefresh` | A Markdown file or folder under a knowledge base root changed, and the knowledge base was rescanned; one event per burst. |
 | `connection:status` | event bus | The page started or stopped receiving events. |
 | `ai:message`, `ai:tool-call`, `ai:tool-result`, `ai:done`, `ai:error` | AI | Streaming events of an assistant or KB-chat run, scoped by `runId`. |
 
-The types are in `src/shared/types/events.ts`; each one has a sender in the table above. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; other views re-read when they open or on Refresh. Events travel only from the main process to the
+The types are in `src/shared/types/events.ts`; each one has a sender in the table above. Git Overview and the API Explorer refresh on `file:changed`; the Dashboard, Spec Tickets and the status bar on `specs:tickets-changed`; Storyboards on `storyboards:changed`; the Knowledge Base on `kb:changed`; other views re-read when they open or on Refresh. Events travel only from the main process to the
 page; actions are IPC calls.
 
 ## Configuration

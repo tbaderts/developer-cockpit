@@ -95,6 +95,11 @@ export function registerKbIpc(ipcMain: TrustedIpc, configService: ConfigService,
   });
 }
 
+/** Reads the knowledge base from disk again; nothing to do before its first use, which scans. */
+export async function rescanKbIpc(): Promise<void> {
+  await kbService?.scan();
+}
+
 /** Drops the cached service, so the next call builds it on the current workspace (DC-0002). */
 export function resetKbIpc(): void {
   kbService = null;

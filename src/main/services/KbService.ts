@@ -23,14 +23,16 @@ export class KbService {
   }
 
   async scan(): Promise<void> {
-    this.documents = [];
+    // Built aside and swapped in when complete, so overlapping scans never mix their documents.
+    const documents: KbDocument[] = [];
     this.missingRoots = new Set(
       [this.kbPath, ...this.additionalRoots.map((r) => r.path)].filter((p) => !fs.existsSync(p)),
     );
-    await this.scanDirectory(this.kbPath, '');
+    await this.scanDirectory(this.kbPath, '', documents);
     for (const root of this.additionalRoots) {
-      await this.scanDirectory(root.path, root.name);
+      await this.scanDirectory(root.path, root.name, documents);
     }
+    this.documents = documents;
     this.fuse = new Fuse(this.documents, {
       keys: [
         { name: 'title', weight: 2 },
@@ -44,7 +46,7 @@ export class KbService {
     });
   }
 
-  private async scanDirectory(dirPath: string, relativeTo: string): Promise<void> {
+  private async scanDirectory(dirPath: string, relativeTo: string, documents: KbDocument[]): Promise<void> {
     if (!fs.existsSync(dirPath)) return;
 
     const entries = fs.readdirSync(dirPath, { withFileTypes: true });
@@ -56,7 +58,7 @@ export class KbService {
         // storyboards/ at the bundle root is outside the OKF bundle and has its own view (SPEC-0014).
         const isStoryboards = relPath === 'storyboards';
         if (!entry.name.startsWith('.') && entry.name !== 'node_modules' && !isStoryboards) {
-          await this.scanDirectory(fullPath, relPath);
+          await this.scanDirectory(fullPath, relPath, documents);
         }
       } else if (entry.name.endsWith('.md') || entry.name.endsWith('.mdx')) {
         try {
@@ -67,7 +69,7 @@ export class KbService {
           const folder = relativeTo || 'root';
           const title = (frontmatter.title as string) || this.titleFromFilename(entry.name);
 
-          this.documents.push({
+          documents.push({
             path: fullPath,
             relativePath: relPath,
             title,
