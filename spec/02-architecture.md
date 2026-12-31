@@ -162,7 +162,7 @@ Both are described in [04 · Data model](04-data-model.md).
 |---|---|
 | `npm run dev` | Copies the Excalidraw assets, starts Vite on port 5180 and Electron with the compiled main process. |
 | `npm run build` | `tsc -p tsconfig.node.json` (main) and `vite build` (renderer) into `dist/`. |
-| `npm run package` | Build, then installers with electron-builder (`electron-builder.yml`, NSIS on Windows) into `release/`. The app id is `io.github.tbaderts.developer-cockpit` (also the shortcuts' AppUserModelID, so a taskbar pin from an older build may need re-pinning once). `nsis.guid` is pinned to the GUID of the previous id, so a new installer upgrades an existing install in place. Settings do not depend on either: they stay in `~/.developer-cockpit/`. |
+| `npm run package` | Build, then installers with electron-builder (`electron-builder.yml`, NSIS on Windows) into `release/`. The app id is `io.github.tbaderts.developer-cockpit` (also the shortcuts' AppUserModelID, so a taskbar pin from an older build may need re-pinning once). `nsis.guid` is pinned to the GUID of the previous id, so a new installer upgrades an existing install in place. Settings do not depend on either: they stay in `~/.developer-cockpit/`. The app icon is `src/renderer/public/icon.png`, for the installers and the window (`src/main/windowIcon.ts`); it is `spec/images/icon.svg` rendered at 1024 × 1024. |
 | `npm test` | Vitest: `test/main/` (node), `test/renderer/` (jsdom), `test/shared/`, `test/docs/`; then the `.perf.test` files. |
 | `npm run typecheck` | Both tsconfig projects, no emit. |
 | `npm run test:e2e` | Build, then Playwright against the built Electron app (`e2e/`). |

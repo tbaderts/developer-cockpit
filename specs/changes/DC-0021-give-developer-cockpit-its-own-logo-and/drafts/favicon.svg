@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Developer Cockpit">
+  <title>Developer Cockpit</title>
+  <rect width="64" height="64" rx="14" fill="#0b1120"/>
+  <g transform="translate(8 9.05) scale(0.75)">
+  <path d="M13.61 51.43A24 24 0 0 1 38.21 12.82" fill="none" stroke="#eef2f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50.91 21.22A24 24 0 0 1 50.39 51.43" fill="none" stroke="#4d8dff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 26L36 36L26 46" fill="none" stroke="#eef2f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

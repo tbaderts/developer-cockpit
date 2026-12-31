@@ -6,6 +6,8 @@ const REPO = path.resolve(__dirname, '..', '..');
 const SRC = path.join(REPO, 'src');
 /** Packaging files at the repository root (DC-0006): the app id and package metadata users see. */
 const PACKAGING = ['electron-builder.yml', 'package.json'];
+/** The logo files (DC-0021): shown on GitHub and in the README. */
+const LOGO_FILES = ['banner', 'logo-dark', 'logo-light', 'link-preview', 'icon'].map((n) => `spec/images/${n}.svg`);
 const TEXT = /\.(ts|tsx|js|mjs|cjs|html|css|json|md)$/;
 /** Generated or vendored assets copied in at build time; not written by us. */
 const SKIP = [path.join('renderer', 'public', 'excalidraw-assets')];
@@ -44,6 +46,11 @@ describe('the cockpit carries no project-specific names (SPEC-0076 AC-6)', () =>
 
   it('the packaging files carry no project-specific names', () => {
     const hits = PACKAGING.flatMap((file) => hitsIn(file, fs.readFileSync(path.join(REPO, file), 'utf8')));
+    expect(hits).toEqual([]);
+  });
+
+  it('the logo files carry no project-specific names', () => {
+    const hits = LOGO_FILES.flatMap((file) => hitsIn(file, fs.readFileSync(path.join(REPO, file), 'utf8')));
     expect(hits).toEqual([]);
   });
 

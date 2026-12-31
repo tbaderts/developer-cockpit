@@ -38,6 +38,7 @@ import { createApplicationMenu } from './menu';
 import { guardWindow } from './security/navigation';
 import { isOwnPageCall, trustedIpc } from './security/trustedIpc';
 import { nextAssistantKb, runSwitchSteps, switchSteps } from './workspaceSwitch';
+import { windowIconPath } from './windowIcon';
 import type { CockpitConfig } from '../shared/types/config';
 
 /** Extra API Explorer template files live outside the watched folders; watch them by path. */
@@ -84,6 +85,7 @@ async function createWindow(): Promise<void> {
     minWidth: 900,
     minHeight: 600,
     title: 'Developer Cockpit',
+    icon: windowIconPath(isDev, __dirname),
     // The menu bar stays out of the way: Alt shows it, and its shortcuts work while it is hidden.
     autoHideMenuBar: true,
     webPreferences: {

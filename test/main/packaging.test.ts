@@ -24,6 +24,29 @@ function sources(dir: string): string[] {
   });
 }
 
+/** Width and height of the largest image in a PNG or ICO file. */
+function largestImage(file: string): [number, number] {
+  const b = fs.readFileSync(file);
+  if (b.toString('latin1', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  // ICO: the image count at 4, then 16 bytes per image; a size of 0 means 256.
+  const sizes = Array.from({ length: b.readUInt16LE(4) }, (_, i): [number, number] => [b[6 + i * 16] || 256, b[7 + i * 16] || 256]);
+  return sizes.sort((x, y) => y[0] - x[0])[0];
+}
+
+describe('packaging icon (DC-0021)', () => {
+  it('the configured icons exist and are large enough', () => {
+    const icons = [builder.icon, builder.win?.icon, builder.mac?.icon, builder.linux?.icon].filter(Boolean) as string[];
+    expect(icons.length).toBeGreaterThan(0);
+    for (const icon of icons) {
+      const file = path.join(REPO, icon);
+      expect(fs.existsSync(file), icon).toBe(true);
+      const [width, height] = largestImage(file);
+      const min = icon.endsWith('.ico') ? 256 : 512;
+      expect(Math.min(width, height), icon).toBeGreaterThanOrEqual(min);
+    }
+  });
+});
+
 describe('packaging identity', () => {
   it('the app id is project-neutral', () => {
     expect(builder.appId).toBe(APP_ID);

@@ -21,7 +21,9 @@ workflow's tickets, policies and engine.
 | [06 · Storyboards](06-storyboards.md) | Process journeys: user experience, storage model, evidence and drift, backend, exports, configuration. |
 
 Diagrams are in [`images/`](images/), hand-written SVG checked by the documentation check
-([`scripts/docs-check`](../scripts/docs-check/README.md)).
+([`scripts/docs-check`](../scripts/docs-check/README.md)). The logo is there too: `banner.svg`, `logo-dark.svg` and
+`logo-light.svg` (for dark and light backgrounds), `link-preview.svg` (the source of GitHub's social preview image) and
+`icon.svg`, the source of the app icon.
 
 ## History
 

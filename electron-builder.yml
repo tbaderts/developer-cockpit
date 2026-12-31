@@ -4,13 +4,14 @@ copyright: Copyright (c) 2026 Toni Badertscher
 directories:
   output: release
   buildResources: build
+# For every platform; the main window shows the same file (src/main/windowIcon.ts).
+icon: src/renderer/public/icon.png
 files:
   - dist/**/*
   - node_modules/**/*
   - package.json
 win:
   target: nsis
-  icon: build/icon.ico
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true

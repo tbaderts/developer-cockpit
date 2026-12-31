@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="spec/images/banner.svg" alt="Developer Cockpit: a desktop workbench for spec-driven development, configured per project by cockpit.yaml" width="100%">
+  <img src="spec/images/banner.svg" alt="Developer Cockpit: a desktop workbench for spec-driven development" width="100%">
 </p>
 
 <p align="center">

@@ -53,3 +53,6 @@ Diagrams are hand-written SVG in `spec/images/`, so they diff and review like co
 - Colours by group: blue `#2563EB`, violet `#7C3AED`, teal `#0F766E`, amber `#D97706`,
   slate `#64748B`.
 - Embed with `![alt text](spec/images/<name>.svg)` (or `<img src=… alt=…>`), always with alt text.
+
+The logo files (`banner.svg`, `logo-*.svg`, `link-preview.svg`, `icon.svg`) are not diagrams: they have
+their own colours, and the name is drawn as outlines. `test/docs/brand.test.ts` checks them.
