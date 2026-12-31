@@ -46,6 +46,14 @@ describe.each(THEMES.map((t) => [t.id, t.base] as const))('theme colours (%s)', 
     for (const s of ['background', 'card', 'sidebar', 'sidebar-accent']) atLeast(3, c.ring, c[s], `ring on ${s}`);
   });
 
+  it(`logo contrast (${id})`, () => {
+    // DC-0022: the logo is drawn in the text colour and the link colour.
+    for (const s of ['sidebar', 'background']) {
+      atLeast(3, c.foreground, c[s], `foreground on ${s}`);
+      atLeast(3, c.link, c[s], `link on ${s}`);
+    }
+  });
+
   it(`surface levels (${id})`, () => {
     expect(new Set([c.background, c.card, c.accent, c.sidebar]).size).toBe(4);
     atLeast(1.15, c.accent, c.card, 'hover on card');

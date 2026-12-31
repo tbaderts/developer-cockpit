@@ -5,6 +5,7 @@ import {
   Container, Ship, Activity, Bot, Settings, ListChecks, Workflow,
   ChevronLeft, ChevronRight,
 } from 'lucide-react';
+import { Logo, LogoMark } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { useNavigationStore, NAV_ITEMS, type ViewId } from '@/stores/navigation';
 
@@ -30,16 +31,22 @@ export function Sidebar() {
         sidebarCollapsed ? 'w-14' : 'w-56',
       )}
     >
-      <div className="flex h-12 items-center justify-between border-b border-sidebar-border px-3">
-        {!sidebarCollapsed && (
-          <span className="text-sm font-semibold tracking-tight">Dev Cockpit</span>
-        )}
+      <div className={cn('flex h-12 items-center border-b border-sidebar-border px-3', sidebarCollapsed ? 'justify-center' : 'justify-between')}>
+        {!sidebarCollapsed && <Logo className="h-7 w-auto" />}
         <button
           onClick={toggleSidebar}
-          className="rounded p-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group flex shrink-0 items-center justify-center rounded p-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {sidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          {sidebarCollapsed ? (
+            // The mark, and the arrow in its place while the button is hovered or focused.
+            <span className="flex h-7 w-7 items-center justify-center">
+              <LogoMark className="h-7 w-7 group-hover:hidden group-focus-visible:hidden" />
+              <ChevronRight size={16} className="hidden group-hover:block group-focus-visible:block" />
+            </span>
+          ) : (
+            <ChevronLeft size={16} />
+          )}
         </button>
       </div>
 

@@ -8,7 +8,11 @@
 <text x="600" y="29" font-size="12" fill="#64748B" text-anchor="middle">Developer Cockpit</text>
 <rect x="13" y="39" width="180" height="642" rx="0" fill="#F8FAFC"/>
 <line x1="193" y1="38" x2="193" y2="682" stroke="#CBD5E1"/>
-<text x="26" y="62" font-size="13" fill="#0F172A" font-weight="700">Dev Cockpit</text>
+<g transform="translate(23 47) scale(0.33)" fill="none" stroke="#0F172A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12.85 52.07A25 25 0 0 1 41.37 12.82M23 27L32 36L23 45"/>
+  <path d="M50.58 19.27A25 25 0 0 1 51.15 52.07M37 45H45" stroke="#2563EB"/>
+</g>
+<text x="49" y="62" font-size="13" fill="#0F172A" font-weight="700">Developer Cockpit</text>
 <text x="26" y="92" font-size="9.5" fill="#64748B" font-weight="600" letter-spacing="0.8">DEVELOPMENT</text>
 <rect x="20" y="97" width="166" height="20" rx="5" fill="#FFFFFF" stroke="#2563EB"/>
 <rect x="20" y="97" width="4" height="20" rx="2" fill="#2563EB"/>

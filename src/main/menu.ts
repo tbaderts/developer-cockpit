@@ -1,6 +1,7 @@
-import { Menu, shell, app, BrowserWindow } from 'electron';
+import { Menu, shell, app, BrowserWindow, dialog, nativeImage } from 'electron';
 import type { ProjectLink } from '../shared/projectConfig';
 import { openExternalSafely } from './security/navigation';
+import { windowIconPath } from './windowIcon';
 
 /** The project's links from cockpit.yaml as Help menu items, after a separator; none when empty. */
 export function helpLinkItems(links: ProjectLink[], open: (url: string) => unknown = (url) => openExternalSafely(url, (safe) => shell.openExternal(safe))): Electron.MenuItemConstructorOptions[] {
@@ -72,9 +73,10 @@ export function createApplicationMenu(links: ProjectLink[] = []): void {
           click: () => {
             const win = BrowserWindow.getFocusedWindow();
             if (win) {
-              const { dialog } = require('electron');
+              const icon = nativeImage.createFromPath(windowIconPath(process.env.DEV_SERVER === 'true', __dirname));
               dialog.showMessageBox(win, {
                 type: 'info',
+                icon: icon.resize({ width: 64, height: 64 }),
                 title: 'Developer Cockpit',
                 message: `Developer Cockpit v${app.getVersion()}`,
                 detail: 'Unified workbench for spec-driven development.',

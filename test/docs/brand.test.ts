@@ -7,6 +7,8 @@ import * as path from 'path';
 const REPO = path.resolve(__dirname, '..', '..');
 const read = (rel: string) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 const NAMED = ['banner', 'logo-dark', 'logo-light', 'link-preview'].map((n) => `spec/images/${n}.svg`);
+/** The logo inside the app (DC-0022). */
+const COMPONENT = 'src/renderer/components/Logo.tsx';
 const ALL = [...NAMED, 'spec/images/icon.svg'];
 
 /** The `d` of every filled path: the letters. The mark's own paths are stroked. */
@@ -49,7 +51,13 @@ describe('the logo files (DC-0021)', () => {
   it('the mark is the same drawing everywhere', () => {
     // The white arc, the accent arc, the chevron and the cursor.
     const mark = ['M12.85 52.07A25 25 0 0 1 41.37 12.82', 'M50.58 19.27A25 25 0 0 1 51.15 52.07', 'M23 27L32 36L23 45', 'M37 45H45'];
-    for (const f of ALL) for (const part of mark) expect(read(f), f).toContain(`<path d="${part}"`);
+    for (const f of [...ALL, COMPONENT]) for (const part of mark) expect(read(f), f).toContain(`<path d="${part}"`);
+  });
+
+  it("the app's lettering is the logo's", () => {
+    const words = lettering(read('spec/images/logo-dark.svg'));
+    expect(words).toHaveLength(2);
+    for (const d of words) expect(read(COMPONENT)).toContain(`<path d="${d}"`);
   });
 
   it('every logo file is titled and self-contained', () => {
@@ -57,6 +65,15 @@ describe('the logo files (DC-0021)', () => {
       expect(read(f), f).toMatch(/<title>[^<]*Developer Cockpit[^<]*<\/title>/);
       expect(read(f), f).not.toMatch(/<(image|script|style|use|foreignObject)\b|@font-face|@import|url\(|href\s*=/i);
     }
+  });
+
+  it('the mark fills the app icon', () => {
+    // DC-0022: readable at 16 pixels. The mark's box in its own 64 × 64 units, strokes included.
+    const mark = { left: 4.5, right: 59.5, top: 8.5, bottom: 54.6 };
+    const [, x, y, scale] = read('spec/images/icon.svg').match(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/)!.map(Number);
+    expect((mark.right - mark.left) * scale).toBeGreaterThanOrEqual(0.7 * 1024);
+    expect(Math.min(x + mark.left * scale, y + mark.top * scale)).toBeGreaterThan(0);
+    expect(Math.max(x + mark.right * scale, y + mark.bottom * scale)).toBeLessThan(1024);
   });
 
   it('the link preview is 1280 × 640', () => {

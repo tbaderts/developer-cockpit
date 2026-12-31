@@ -3,6 +3,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { ContentArea } from '@/components/layout/ContentArea';
 import { StatusBar } from '@/components/layout/StatusBar';
 import { CommandPalette } from '@/components/CommandPalette';
+import { Logo } from '@/components/Logo';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SignalsWatcher } from '@/components/SignalsWatcher';
 import { Toaster } from '@/components/Toaster';
@@ -50,7 +51,7 @@ export function App() {
     return (
       <div className="flex h-screen items-center justify-center bg-background text-foreground">
         <div className="text-center">
-          <div className="mb-2 text-lg font-medium">Developer Cockpit</div>
+          <Logo className="mb-2 h-10 w-auto" />
           <div className="text-sm text-muted-foreground">Loading...</div>
         </div>
       </div>

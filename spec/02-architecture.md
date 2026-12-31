@@ -35,11 +35,12 @@ a local server for all of that anyway.
 
 ## Window layout
 
-- **Sidebar**: the 16 views in five groups (Development, Source Control, Knowledge,
-  Infrastructure, System), declared once in `src/renderer/stores/navigation.ts` → `NAV_ITEMS`.
-  It collapses to icons. One view is shown at a time; stores keep each view's state while you
-  switch.
-  The active view's entry is marked by a bar at its left edge and `aria-current="page"`.
+- **Sidebar**: the 16 views in five groups (Development, Source Control, Knowledge, Infrastructure,
+  System), declared once in `src/renderer/stores/navigation.ts` → `NAV_ITEMS`. The logo heads it, in
+  the theme's colours (`src/renderer/components/Logo.tsx`). It collapses to icons; the logo's mark
+  is then the button that expands it. One view is shown at a time; stores keep each view's state
+  while you switch. The active view's entry is marked by a bar at its left edge and
+  `aria-current="page"`.
 - **Content area**: the active view. Views with a list and a detail use a master-detail layout;
   wider views (Spec Tickets, Storyboards) use the whole area with a side rail.
 - **Status bar**: the event connection, the workspace root, the signals indicator (unseen
