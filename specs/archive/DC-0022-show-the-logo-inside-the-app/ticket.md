@@ -35,3 +35,4 @@ can we also apply the logo / branding to developer-cockpit itself?
 - 2026-12-31 11:45 — implement → verify
 - 2026-12-31 11:55 — verify run: pass
 - 2026-12-31 11:56 — verify → done
+- 2026-12-31 12:38 — archived
